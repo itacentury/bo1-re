@@ -601,9 +601,9 @@ static const opd_t bo1_opd_SV_ServerThread = { 0x003EFD68u, BO1_TOC };
 typedef void (*SV_WaitServer_t)(void);
 static const opd_t bo1_opd_SV_WaitServer = { 0x003F0650u, BO1_TOC };
 
-/* guess: main thread: sets 0x170ECEC = 1 and signals the server thread (0x3D6440) */
+/* guess: main thread: sets 0x170ECEC = 1 and signals the server thread (0x3D6440). Copies r4 (mr r27,r4 at 0x3F0744) and returns it unchanged while sv_running is off (extsw r3,r27 at 0x3F0790). Callers: Com_Frame 0x3A43E4 (r4 = r29, likely the frame time, result kept), 0x1CF074 in 0x1CEF40 and 0x1D1430 in 0x1D11A0 (r4 = 0). Possibly SV_Frame */
 #define BO1_ADDR_SV_WakeServer 0x003F0708u
-typedef void (*SV_WakeServer_t)(void);
+typedef int (*SV_WakeServer_t)(int unknown, int msec);
 static const opd_t bo1_opd_SV_WakeServer = { 0x003F0708u, BO1_TOC };
 
 /* likely: "EXE_SERVERMESSAGEOVERFLOW"; forum list */
@@ -668,6 +668,11 @@ static const opd_t bo1_opd_Dvar_GetString = { 0x004C7370u, BO1_TOC };
 #define BO1_ADDR_Dvar_SetVariant 0x004C8570u
 typedef void (*Dvar_SetVariant_t)(dvar_t *dvar, DvarValue value, DvarSetSource source);
 static const opd_t bo1_opd_Dvar_SetVariant = { 0x004C8570u, BO1_TOC };
+
+/* guess: takes g_dvarReadLock, then for each of the g_dvarCount dvars (array at 0x18F01B0) with flag 0x80 (lhz +0xC, rlwinm at 0x4C9200) calls Dvar_SetVariant with its reset value (+0x38). Callers: G_InitGame 0x2EF628, and 0x1D86F0 in 0x1D8510 when the systeminfo key sv_cheats (0x8F1D50) is 0. Name inferred */
+#define BO1_ADDR_Dvar_ResetCheats 0x004C9120u
+typedef void (*Dvar_ResetCheats_t)(void);
+static const opd_t bo1_opd_Dvar_ResetCheats = { 0x004C9120u, BO1_TOC };
 
 /* confirmed: Pool alloc, hash insert, "Can't create dvar '%s': %i dvars already exist"; value/domain passed by value in GPR pairs */
 #define BO1_ADDR_Dvar_RegisterNew 0x004C9B98u
