@@ -7,6 +7,7 @@ addr,name,type,size,subsystem,confidence,notes
 0x00BD877C,bg_weaponDefs,WeaponDef *[],,bgame,likely,"weapon table indexed by BG_GetWeaponDef without a bounds check (""C <n>"" server command, re-journal 41)"
 0x00C3DFB8,cg_ptr,cg_t *,,cgame,confirmed,pointer to cg_t[4] (stride 0x6B100); +0x0 clientNum; client name at + i*0x5D0 + 0x5DB04
 0x00D223C8,clientConnections,clientConnection_t *,4,client,confirmed,"+ localClientNum * 0x35890, see structs.json clientConnection_t; read by CL_CGameNeedsServerCommand"
+0x00D24DE4,debugLineBuffer,void *,4,client,guess,"CL_AddDebugLine returns at once while this is 0 (0xD24CE0 + 0x104); 5 more readers 0x1CBCC0, 0x1DC0C8, 0x39F430, 0x3A4A64, 0x3C8C68. Set only in debug builds (unverified). Name inferred"
 0x00DD8C68,g_materialPool,Material[],,db,likely,"XAsset pool of type 6 (g_assetPools[6]) in the eboot BSS, so a real Material* has a 0 high byte; size unverified"
 0x00EC8C74,g_assetEntryPool,XAssetEntry[30000],0x75300,db,likely,"16-byte entries, index 0 is never used (DB_LoadXAssets builds the free list from 1, 0x26183C); see structs.json XAssetEntry"
 0x00F3E97C,db_hashTable,unsigned short[30000],0xEA60,db,likely,"entry index per hash bucket (hash mod 30000), 0 ends a chain; 62 refs in the DB code"
@@ -22,6 +23,7 @@ addr,name,type,size,subsystem,confidence,notes
 0x0170ECEC,sv_serverFrameRunning,int,,sv,guess,"set by SV_WakeServer, cleared by the server thread when its frame is done and by SV_WaitServer"
 0x018950A8,playlistTable,PlaylistEntry[64],,ui,likely,"stride 0x98, the base 0x440910 / 0x43F020 address it from; +0x54 first rotation entry, +0x58 rotation entry count. Silinium's T5_PlaylistEntries (0x18950B8, +0 rule string, +0x58 there = max players) is the same table 0x10 further in. Name inferred"
 0x01898250,playlistRotationEntries,PlaylistRotationEntry[],,ui,likely,"16 bytes each, +0 map name, +4 gametype name (read by 0x440910). Name inferred"
+0x018F019C,dvar_modifiedFlags,int,4,dvar,likely,"Dvar_SetVariant ORs the flags of every changed dvar in (0x4C8788). Name from CoD4"
 0x018F01A0,g_dvarCount,int,4,dvar,confirmed,compared against 0x1000
 0x018F01A4,g_dvarReadLock,volatile int,4,dvar,likely,lwarx/stwcx reader counter
 0x018F01A8,g_dvarWriteLock,volatile int,4,dvar,likely,lwarx/stwcx writer counter

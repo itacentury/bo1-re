@@ -12,6 +12,7 @@
 #define BO1_bg_weaponDefs 0x00BD877Cu /* WeaponDef *[] (likely) */
 #define BO1_cg_ptr 0x00C3DFB8u /* cg_t * (confirmed) */
 #define BO1_clientConnections 0x00D223C8u /* clientConnection_t * (confirmed) */
+#define BO1_debugLineBuffer 0x00D24DE4u /* void * (guess) */
 #define BO1_g_materialPool 0x00DD8C68u /* Material[] (likely) */
 #define BO1_g_assetEntryPool 0x00EC8C74u /* XAssetEntry[30000] (likely) */
 #define BO1_db_hashTable 0x00F3E97Cu /* unsigned short[30000] (likely) */
@@ -25,6 +26,7 @@
 #define BO1_sv_maxclients 0x014B4A88u /* dvar_t * (guess) */
 #define BO1_svs 0x01695280u /* serverStatic_t (likely) */
 #define BO1_sv_serverFrameRunning 0x0170ECECu /* int (guess) */
+#define BO1_dvar_modifiedFlags 0x018F019Cu /* int (likely) */
 #define BO1_g_dvarCount 0x018F01A0u /* int (confirmed) */
 #define BO1_g_dvarReadLock 0x018F01A4u /* volatile int (likely) */
 #define BO1_g_dvarWriteLock 0x018F01A8u /* volatile int (likely) */

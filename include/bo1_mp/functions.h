@@ -54,6 +54,15 @@ static const opd_t bo1_opd_BG_GetNumWeapons = { 0x000C0A68u, BO1_TOC };
 typedef WeaponDef * (*BG_GetWeaponDef_t)(unsigned int weaponIndex);
 static const opd_t bo1_opd_BG_GetWeaponDef = { 0x000C0A98u, BO1_TOC };
 
+/* guess: cg_overheadNames* (Font, TagUpdateInterval at 0xF3CF0, NearDist, Size, Glow, FarDist, FarScale), voice_on icons; callers 0xF4490 (3x). Name inferred */
+#define BO1_ADDR_CG_DrawOverheadNames 0x000F3B38u
+
+/* guess: cg_drawFriendlyNames, cg_oneFriendlyHeadTracePerFrame, cg_drawThroughWalls, cg_friendlyNameFade*, cg_canSeeFriendlyFrustum*; only caller 0xF1C68. Name inferred */
+#define BO1_ADDR_CG_UpdateFriendlyNameVisibility 0x000F5440u
+
+/* guess: leaf: 0 unless ragdoll_enable is set, else 1 for an entity type (byte at r3+0) of 12..14 (cmplwi 0xB / 0xE). Callers 0x100D88, 0x101930, 0x528038 (2x), 0x528A58. Types 12-14 likely the corpse types (unverified). Name inferred */
+#define BO1_ADDR_CG_IsRagdollEntity 0x00111C50u
+
 /* guess: forum list */
 #define BO1_ADDR_CG_GameMessage 0x00113550u
 typedef void (*CG_GameMessage_t)(int localClientNum, const char *msg);
@@ -97,6 +106,14 @@ static const opd_t bo1_opd_CL_CGameNeedsServerCommand = { 0x001A6F00u, BO1_TOC }
 
 /* guess: kill feed entry ('CGAME_QUAKE_SUICIDE'), only caller 0x105420; stores the text icons (Material pointers) of the message as they are. Name from CoD4 */
 #define BO1_ADDR_CG_Obituary 0x001B0CD8u
+
+/* guess: returns at once while the pointer at 0xD24DE4 (0xD24CE0 + 0x104) is 0, else calls 0x1B25E8. 106 callers; reached through the thunk 0xF9330 (b) by 62 more, incl. the phys debug functions 0x53F1A8 / 0x53F690. Name from CoD4 (unverified) */
+#define BO1_ADDR_CL_AddDebugLine 0x001B3320u
+
+/* likely: reads clientConnections and cl_maxpackets; callers 0x136D00, 0x1CDC80, 0x1DC160. Per silinium a packet goes out only once 1000 / cl_maxpackets ms passed, loopback and local netchans skip the check (unverified). Name from CoD4 */
+#define BO1_ADDR_CL_ReadyToSendPacket 0x001B7C88u
+typedef bool (*CL_ReadyToSendPacket_t)(int localClientNum);
+static const opd_t bo1_opd_CL_ReadyToSendPacket = { 0x001B7C88u, BO1_TOC };
 
 /* confirmed: "fonts/normalfont", "fonts/bigDevFont" ... from UI/CG asset setup */
 #define BO1_ADDR_CL_RegisterFont 0x001C5FA0u
@@ -384,6 +401,9 @@ static const opd_t bo1_opd_Com_Error = { 0x003A2B38u, BO1_TOC };
 typedef void (*Com_Frame_t)(void);
 static const opd_t bo1_opd_Com_Frame = { 0x003A3A50u, BO1_TOC };
 
+/* likely: dvar walk callback (no direct callers, not a Ghidra start: stdu after b/nop at 0x3A7910): skips cl_cdkey (I_stricmp), writes the latched value through 0x4C4840, uses g_dvarCount. Name from CoD4 */
+#define BO1_ADDR_Dvar_WriteSingleVariable 0x003A7918u
+
 /* guess: 152 callers, bit-writer sized like WriteBit loop */
 #define BO1_ADDR_MSG_WriteBits 0x003AF830u
 typedef void (*MSG_WriteBits_t)(msg_t *msg, int value, unsigned int bits);
@@ -463,6 +483,9 @@ static const opd_t bo1_opd_Sys_Sleep = { 0x003D2B20u, BO1_TOC };
 #define BO1_ADDR_Sys_GetValue 0x003D2C40u
 typedef void * (*Sys_GetValue_t)(int valueIndex);
 static const opd_t bo1_opd_Sys_GetValue = { 0x003D2C40u, BO1_TOC };
+
+/* guess: called by SV_WaitServer (0x3F06B8) and SV_WakeServer (0x3F0BE0, 0x3F0D24, 0x3F0E00). Name inferred */
+#define BO1_ADDR_Sys_SignalServerThread 0x003D53D0u
 
 /* likely: "EXE_CANNOTKICKHOSTPLAYER" */
 #define BO1_ADDR_SV_KickClient 0x003DFD90u
@@ -606,6 +629,11 @@ static const opd_t bo1_opd_SV_WaitServer = { 0x003F0650u, BO1_TOC };
 typedef int (*SV_WakeServer_t)(int unknown, int msec);
 static const opd_t bo1_opd_SV_WakeServer = { 0x003F0708u, BO1_TOC };
 
+/* likely: caps the client rate with sv_maxRate, sv_debugRate prints, 'mdata'. Callers 0x3F3670 (2x) and SV_SendClientMessages (4x). Name from CoD4 */
+#define BO1_ADDR_SV_RateMsec 0x003F3158u
+typedef int (*SV_RateMsec_t)(client_t *client, int messageSize);
+static const opd_t bo1_opd_SV_RateMsec = { 0x003F3158u, BO1_TOC };
+
 /* likely: "EXE_SERVERMESSAGEOVERFLOW"; forum list */
 #define BO1_ADDR_SV_SendClientSnapshot 0x003F62A8u
 typedef void (*SV_SendClientSnapshot_t)(client_t *client);
@@ -615,6 +643,11 @@ static const opd_t bo1_opd_SV_SendClientSnapshot = { 0x003F62A8u, BO1_TOC };
 #define BO1_ADDR_SV_BuildClientSnapshot 0x003F64E8u
 typedef void (*SV_BuildClientSnapshot_t)(client_t *client);
 static const opd_t bo1_opd_SV_BuildClientSnapshot = { 0x003F64E8u, BO1_TOC };
+
+/* likely: server thread (SV_ServerThread 0x3F0450): SV_BuildClientSnapshot / SV_SendClientSnapshot per client, SV_RateMsec, sv_showAverageBPS; calls Demo_ShouldRecordSnapshot 0x6FEFD8 (0x3F78E4, 0x3F85B0). Name from CoD4 */
+#define BO1_ADDR_SV_SendClientMessages 0x003F7508u
+typedef void (*SV_SendClientMessages_t)(void);
+static const opd_t bo1_opd_SV_SendClientMessages = { 0x003F7508u, BO1_TOC };
 
 /* guess: maxChars=0x7FFFFFFF at 30 sites */
 #define BO1_ADDR_UI_DrawText 0x0042E2E8u
@@ -644,10 +677,20 @@ static const opd_t bo1_opd_CopyString = { 0x004BC0C8u, BO1_TOC };
 typedef bool (*Dvar_IsValidName_t)(const char *name);
 static const opd_t bo1_opd_Dvar_IsValidName = { 0x004C44A0u, BO1_TOC };
 
+/* likely: stb 0 to dvar->modified (+0x14); 12 callers */
+#define BO1_ADDR_Dvar_ClearModified 0x004C4570u
+typedef void (*Dvar_ClearModified_t)(dvar_t *dvar);
+static const opd_t bo1_opd_Dvar_ClearModified = { 0x004C4570u, BO1_TOC };
+
 /* likely: result copied via CopyString when converting external dvars */
 #define BO1_ADDR_Dvar_ValueToString 0x004C45D0u
 typedef const char * (*Dvar_ValueToString_t)(const dvar_t *dvar, DvarValue value);
 static const opd_t bo1_opd_Dvar_ValueToString = { 0x004C45D0u, BO1_TOC };
+
+/* guess: leaf: returns dvar->latched (+0x28, 16 bytes). Callers Dvar_WriteSingleVariable 0x3A7988, 0x3A73C0, CG_Obituary, 0x560FB0. Name inferred */
+#define BO1_ADDR_Dvar_GetLatchedValue 0x004C4840u
+typedef DvarValue (*Dvar_GetLatchedValue_t)(const dvar_t *dvar);
+static const opd_t bo1_opd_Dvar_GetLatchedValue = { 0x004C4840u, BO1_TOC };
 
 /* likely: takes dvar_t* (forum prototype with a name is wrong): bool type -> current.enabled, else strtol(current.string) != 0 */
 #define BO1_ADDR_Dvar_GetBool 0x004C4FF0u
@@ -664,7 +707,7 @@ static const opd_t bo1_opd_Dvar_Reregister = { 0x004C61C0u, BO1_TOC };
 typedef const char * (*Dvar_GetString_t)(const char *dvarName);
 static const opd_t bo1_opd_Dvar_GetString = { 0x004C7370u, BO1_TOC };
 
-/* likely: used to force reset value for cheat/latched dvars */
+/* likely: used to force reset value for cheat/latched dvars. Writes current and latched; 0x4C8788 ORs dvar->flags into dvar_modifiedFlags (0x18F019C), which marks archive dvars for the config write */
 #define BO1_ADDR_Dvar_SetVariant 0x004C8570u
 typedef void (*Dvar_SetVariant_t)(dvar_t *dvar, DvarValue value, DvarSetSource source);
 static const opd_t bo1_opd_Dvar_SetVariant = { 0x004C8570u, BO1_TOC };
@@ -768,6 +811,15 @@ static const opd_t bo1_opd_I_strncat = { 0x004DD0E8u, BO1_TOC };
 #define BO1_ADDR_I_stricmp 0x004DD8C0u
 typedef int (*I_stricmp_t)(const char *s0, const char *s1);
 static const opd_t bo1_opd_I_stricmp = { 0x004DD8C0u, BO1_TOC };
+
+/* guess: returns unless phys_debugDangerousRigidBodies is set, then adds a debug line (CL_AddDebugLine via 0xF9330). Callers 0x28CEE0 (2x), 0x2FE360, 0x54EE98. Name inferred */
+#define BO1_ADDR_Phys_DebugDangerousRigidBody 0x0053F1A8u
+
+/* guess: returns unless phys_debugDangerousRigidBodies is set, then adds debug lines (CL_AddDebugLine via 0xF9330). Only caller 0x5577B8. Name inferred */
+#define BO1_ADDR_Phys_DebugDangerousRigidBodies 0x0053F690u
+
+/* guess: reads ragdoll_enable and cl_paused; only caller 0x540C68 (0x540D00). Per silinium returns early without ragdolls (unverified). Name inferred */
+#define BO1_ADDR_Ragdoll_Update 0x00553200u
 
 /* likely: reflected CRC-32: builds its 256-entry table from 0xEDB88320 on first use (starts with ~seed). 19 callers incl. NetMsg_mdata and the stats CRC at buffer + 0 */
 #define BO1_ADDR_Crc32 0x005598D0u
@@ -919,6 +971,36 @@ static const opd_t bo1_opd_Actor_GetMethod = { 0x0060EB80u, BO1_TOC };
 typedef void (*InspectCmd_Dispatch_t)(int controller);
 static const opd_t bo1_opd_InspectCmd_Dispatch = { 0x00650DC0u, BO1_TOC };
 
+/* guess: per local client (r3 * 0x6728 + 0x1F60AB0); sorts the friends with qsort 0x41970 (0x673BB0, comparator OPD 0xB4D3B0 = 0x674848, element size 0x108). Called twice from the live update 0x695940 (ps3live_updateFriends). Name inferred */
+#define BO1_ADDR_Friends_RefreshList 0x00673798u
+
+/* guess: per local client (r3 * 0x6728 + 0x1F60AB0, count +0x6720); compares the 64-bit id at +0x28 with r4, calls sceNpBasicGetFriendPresenceByNpId (0x8C7C18). 10 callers incl. 0x684600, 0x690D98, 0x691E90. Name inferred */
+#define BO1_ADDR_Friends_FindByXuid 0x00673C28u
+
+/* guess: not a Ghidra start (mfcr after b/nop); per local client like 0x673C28, calls the presence import. Callers only 0x404298 (4x, a UI feeder text function: ping, hostname, mapname). Role from silinium (unverified). Name inferred */
+#define BO1_ADDR_Friends_GetItemXuid 0x00674050u
+
+/* guess: per local client like 0x673C28, calls the presence import twice; 36 callers, mostly UI code 0x403800-0x413BCC. Role from silinium (unverified). Name inferred */
+#define BO1_ADDR_Friends_GetItem 0x00674278u
+
+/* guess: per local client like 0x673C28, calls the presence import; 8 callers incl. 0x695940. Role from silinium (unverified). Name inferred */
+#define BO1_ADDR_Friends_GetCount 0x00674608u
+
+/* likely: qsort comparator of Friends_RefreshList (OPD 0xB4D3B0 passed at 0x673BA8); calls the presence import once per side. Not a Ghidra start (stdu after b/nop). Name inferred */
+#define BO1_ADDR_Friends_ComparePresence 0x00674848u
+#define BO1_GAME_OPD_Friends_ComparePresence 0x00B4D3B0u /* the game's own descriptor */
+typedef int (*Friends_ComparePresence_t)(const void *a, const void *b);
+static const opd_t bo1_opd_Friends_ComparePresence = { 0x00674848u, BO1_TOC };
+
+/* guess: reads friendsNewsLastFetchTime, calls Friends_FindByXuid 5x; only caller 0x695940. Name inferred */
+#define BO1_ADDR_Live_UpdateFriendsNews 0x00684600u
+
+/* guess: MENU_GAME_INVITE / MENU_GAME_INVITE_MESSAGE, PLATFORM_INVITE_ALREADY_INGAME, sv_running; calls Friends_FindByXuid. Callers 0x216A00 (2x). Silinium calls it sessinfo (unverified). Name inferred */
+#define BO1_ADDR_Live_SendGameInvite 0x00690D98u
+
+/* guess: 'Error loading trophy module %08X', NPWR01247, PLATFORM_INVITE_FRIEND_OFFLINE / _NOT_JOINABLE; calls Friends_FindByXuid. Only caller 0x3A1468. Name inferred */
+#define BO1_ADDR_Live_HandleInvite 0x00691E90u
+
 /* guess: tail call of Crc32 with seed 0; LiveStats_UploadStats uses it for the stats CRC (re-journal 44) */
 #define BO1_ADDR_Crc32_Buffer 0x0069F110u
 typedef unsigned int (*Crc32_Buffer_t)(const void *data, unsigned int size);
@@ -941,6 +1023,19 @@ static const opd_t bo1_opd_LiveStats_GetStatsBufferPtr = { 0x006B2400u, BO1_TOC 
 
 /* guess: name inferred: clears buffer[8] bit 0 (dirty), stores Crc32_Buffer(buffer + 4, 0x9964) at buffer + 0, then creates a task of 0x9968 bytes (0x4BFD20); sets the dirty bit again if that fails. No direct callers (re-journal 44) */
 #define BO1_ADDR_LiveStats_UploadStats 0x006B97D8u
+
+/* guess: onlinegame, demo_enabled, demo_recordBasicTraining, demo_recordPrivateMatch, Com_SessionModeIs; 11 callers incl. G_InitGame (0x2EEE0C) and Demo_ShouldRecordSnapshot. Name inferred */
+#define BO1_ADDR_Demo_IsRecordingEnabled 0x006DEE78u
+typedef bool (*Demo_IsRecordingEnabled_t)(void);
+static const opd_t bo1_opd_Demo_IsRecordingEnabled = { 0x006DEE78u, BO1_TOC };
+
+/* guess: demo_recordingrate, Demo_IsRecordingEnabled; called per snapshot from SV_SendClientMessages (0x3F78E4, 0x3F85B0). Name inferred */
+#define BO1_ADDR_Demo_ShouldRecordSnapshot 0x006FEFD8u
+
+/* likely: returns dvar->modified and clears it (Dvar_ClearModified); 14 callers. Name from CoD4 */
+#define BO1_ADDR_R_CheckDvarModified 0x0072D568u
+typedef bool (*R_CheckDvarModified_t)(dvar_t *dvar);
+static const opd_t bo1_opd_R_CheckDvarModified = { 0x0072D568u, BO1_TOC };
 
 /* guess: forum list */
 #define BO1_ADDR_R_RegisterFont 0x00734350u
@@ -996,6 +1091,9 @@ static const opd_t bo1_opd_R_AddCmdDrawTextWithEffects = { 0x00754108u, BO1_TOC 
 #define BO1_ADDR_R_AddCmdDrawText 0x00754410u
 typedef void (*R_AddCmdDrawText_t)(const char *text, int maxChars, Font_s *font, float x, float y, float xScale, float yScale, float rotation, const float *color, int style);
 static const opd_t bo1_opd_R_AddCmdDrawText = { 0x00754410u, BO1_TOC };
+
+/* guess: checks r_texFilterAnisoMax (0x790868), r_vsync, r_stereo3DMode, r_occlusionReports with R_CheckDvarModified; callers 0x7521E0, 0x797B48. Per silinium rebuilds the sampler states (unverified). Name inferred */
+#define BO1_ADDR_R_UpdateDvarState 0x007906C8u
 
 /* guess: text draw loop of the backend, only caller is the draw-text command handler 0x79AB78. Text icons are '^', type, width, height, Material* (8 bytes); only types 1 and 2 are icons ((b - 1) & 0xFF <= 1 at 0x799014) and the Material pointer is used unchecked. Name inferred */
 #define BO1_ADDR_RB_DrawText 0x00798490u
