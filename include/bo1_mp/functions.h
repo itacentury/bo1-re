@@ -44,15 +44,28 @@ static const opd_t bo1_opd_longjmp = { 0x00048CF0u, BO1_TOC };
 typedef unsigned int (*BG_GetPerkIndexForName_t)(const char *perkName);
 static const opd_t bo1_opd_BG_GetPerkIndexForName = { 0x0007B720u, BO1_TOC };
 
+/* likely: name inferred. Only caller 0xB7AC0 (Pmove path, runs on the server and for the cgame prediction). ps = pm->ps (+0x0); zoom button bit 0x20000000 in pm->cmd.buttons (+0x8); 40 ms debounce with ps+0x5A0 (last change time) and ps+0x5A4 (byte); needs the variant def +0x8C flag and ps.fWeaponPosFrac (ps+0x168) at least 0x8D6860. With cg_useWeaponBasedVariableZoom it cycles the current weapon's ps.heldWeapons[i].zoomLevel (+0x10; (level + 1) % 3 with cg_adsZoomToggleStyle = rotate), otherwise it increments ps+0x59C. Ends with the predictable event 0xC4 (0x7CB80). The spawn clears the playerState, so the level resets every life */
+#define BO1_ADDR_PM_UpdateVariableZoom 0x000AD7E0u
+typedef void (*PM_UpdateVariableZoom_t)(pmove_t *pm);
+static const opd_t bo1_opd_PM_UpdateVariableZoom = { 0x000AD7E0u, BO1_TOC };
+
 /* likely: *(int*)0xBD8778 + 1, 51 callers; bound of the table BG_GetWeaponDef reads */
 #define BO1_ADDR_BG_GetNumWeapons 0x000C0A68u
 typedef int (*BG_GetNumWeapons_t)(void);
 static const opd_t bo1_opd_BG_GetNumWeapons = { 0x000C0A68u, BO1_TOC };
 
+/* likely: name from T5 PC. bg_weaponDefs[weaponIndex] (0xBD877C), unchecked; BG_GetWeaponDef reads its +0x8 (weapDef). +0x0 is probably szInternalName (T5 PC layout, unverified) */
+#define BO1_ADDR_BG_GetWeaponVariantDef 0x000C0A80u
+typedef WeaponVariantDef * (*BG_GetWeaponVariantDef_t)(unsigned int weaponIndex);
+static const opd_t bo1_opd_BG_GetWeaponVariantDef = { 0x000C0A80u, BO1_TOC };
+
 /* likely: forum list; ((int**)0xBD877C)[weaponIndex][2], no bounds check (CG_ServerCommand 'C' passes strtol(argv1)) */
 #define BO1_ADDR_BG_GetWeaponDef 0x000C0A98u
 typedef WeaponDef * (*BG_GetWeaponDef_t)(unsigned int weaponIndex);
 static const opd_t bo1_opd_BG_GetWeaponDef = { 0x000C0A98u, BO1_TOC };
+
+/* guess: name from CoD4. Only caller 0xD50B8. Reads cg_useWeaponBasedVariableZoom and cg_adsZoomToggleStyle and picks adsZoomFov1/2/3 (weaponDef +0x64/+0x68/+0x6C) by ps.heldWeapons[i].zoomLevel (+0x10) */
+#define BO1_ADDR_CG_CalcFov 0x000D2FC0u
 
 /* guess: cg_overheadNames* (Font, TagUpdateInterval at 0xF3CF0, NearDist, Size, Glow, FarDist, FarScale), voice_on icons; callers 0xF4490 (3x). Name inferred */
 #define BO1_ADDR_CG_DrawOverheadNames 0x000F3B38u
@@ -335,9 +348,9 @@ static const opd_t bo1_opd_G_Spawn = { 0x00373488u, BO1_TOC };
 typedef int (*G_GetWeaponIndexForName_t)(const char *name);
 static const opd_t bo1_opd_G_GetWeaponIndexForName = { 0x00375548u, BO1_TOC };
 
-/* guess: forum list */
+/* likely: forum list. Called by PlayerCmd_giveweapon (0x2D3878) and the item pickup paths (0x2E6F58, 0x2E9680). Looks weaponIndex up in ps.heldWeapons and fills a slot if missing; r6 is used too (meaning unknown). The loadout GSC gives every weapon through it after a spawn */
 #define BO1_ADDR_G_GivePlayerWeapon 0x00377208u
-typedef int (*G_GivePlayerWeapon_t)(playerState_t *ps, int weaponIndex, char altModelIndex);
+typedef int (*G_GivePlayerWeapon_t)(playerState_t *ps, int weaponIndex, char altModelIndex, int unknown);
 static const opd_t bo1_opd_G_GivePlayerWeapon = { 0x00377208u, BO1_TOC };
 
 /* confirmed: "Could not load turret '%s'" */

@@ -276,6 +276,23 @@ of RTM tools use these.
     the end. A cache of looked-up pointers therefore has to be cleared in a
     `DB_LoadXAssets` hook.
 
+## Variable zoom (MP)
+
+Found while making Silinium keep the zoom level across respawns.
+
+45. **The zoom level is per weapon in the playerState.** `PM_UpdateVariableZoom` (`0xAD7E0`,
+    only caller `0xB7AC0` in the Pmove path) runs on the server and for the cgame
+    prediction. On the zoom button (bit `0x20000000` of `pm->cmd.buttons`) while in ADS it
+    looks the current weapon (`ps + 0x144`) up in `ps.heldWeapons` (`ps + 0x1D8`, 15
+    entries of `0x1C`, weapon index at `+0x0`) and cycles `zoomLevel` at `+0x10` (0..2,
+    `(level + 1) % 3` with `cg_adsZoomToggleStyle` = rotate). The change is latched by
+    `ps + 0x5A4` and debounced by 40 ms against `ps + 0x5A0`. With
+    `cg_useWeaponBasedVariableZoom` 0 it increments `ps + 0x59C` instead. `CG_CalcFov`
+    (`0xD2FC0`) picks `adsZoomFov1/2/3` by that level. The spawn clears the playerState and
+    the loadout GSC gives the weapons again through `PlayerCmd_giveweapon` →
+    `G_GivePlayerWeapon` (`0x377208`), so the level resets to 0 every life. A host can
+    write it back into the slot after `G_GivePlayerWeapon` returns.
+
 ## Open questions
 
 - Meaning of dvar flags `0x100`, `0x1000`, `0x2000`; field at `dvar_t+0x48`.
@@ -302,3 +319,5 @@ of RTM tools use these.
 - Names of the DB helpers `0x25E2C8` (zone free), `0x25E918` (links a default entry),
   `0x3D4410` / `0x3D3FD8` / `0x3D6388` (DB thread queue) and `0x265F60` (loadzone path).
 - `XAssetEntry` field names other than `nextHash` are taken from the IW engine.
+- Variable zoom: the variant def flag at `+0x8C` that `PM_UpdateVariableZoom` requires, the
+  `+0x0` name of `WeaponVariantDef`, and how the level wraps with `cg_adsZoomToggleStyle` 0.

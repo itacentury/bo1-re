@@ -96,9 +96,17 @@ struct gclient_t
     /* +0x0 playerState_t ps (likely) - not laid out */
     char _pad0000[0x144];
     unsigned short ps_weapon; /* +0x144 likely */
-    char _pad0146[0x3A];
+    char _pad0146[0x22];
+    float ps_fWeaponPosFrac; /* +0x168 guess */
+    char _pad016C[0x14];
     float ps_viewangles[3]; /* +0x180 confirmed */
-    char _pad018C[0x256C];
+    char _pad018C[0x4C];
+    char ps_heldWeapons[420]; /* +0x1D8 likely */
+    char _pad037C[0x220];
+    int ps_weaponZoomCounter; /* +0x59C guess */
+    int ps_weaponZoomChangeTime; /* +0x5A0 likely */
+    unsigned char ps_weaponZoomButtonHeld; /* +0x5A4 guess */
+    char _pad05A5[0x2153];
     int weaponOverride; /* +0x26F8 guess */
     char _pad26FC[0x200];
     int buttonsSinceLastFrame; /* +0x28FC confirmed */
@@ -109,7 +117,12 @@ struct gclient_t
     char _pad291C[0x11C];
 };
 _Static_assert(offsetof(struct gclient_t, ps_weapon) == 0x144, "gclient_t.ps_weapon");
+_Static_assert(offsetof(struct gclient_t, ps_fWeaponPosFrac) == 0x168, "gclient_t.ps_fWeaponPosFrac");
 _Static_assert(offsetof(struct gclient_t, ps_viewangles) == 0x180, "gclient_t.ps_viewangles");
+_Static_assert(offsetof(struct gclient_t, ps_heldWeapons) == 0x1D8, "gclient_t.ps_heldWeapons");
+_Static_assert(offsetof(struct gclient_t, ps_weaponZoomCounter) == 0x59C, "gclient_t.ps_weaponZoomCounter");
+_Static_assert(offsetof(struct gclient_t, ps_weaponZoomChangeTime) == 0x5A0, "gclient_t.ps_weaponZoomChangeTime");
+_Static_assert(offsetof(struct gclient_t, ps_weaponZoomButtonHeld) == 0x5A4, "gclient_t.ps_weaponZoomButtonHeld");
 _Static_assert(offsetof(struct gclient_t, weaponOverride) == 0x26F8, "gclient_t.weaponOverride");
 _Static_assert(offsetof(struct gclient_t, buttonsSinceLastFrame) == 0x28FC, "gclient_t.buttonsSinceLastFrame");
 _Static_assert(offsetof(struct gclient_t, buttonsSinceLastFrame2) == 0x2900, "gclient_t.buttonsSinceLastFrame2");

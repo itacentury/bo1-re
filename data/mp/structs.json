@@ -192,10 +192,45 @@
         "confidence": "likely"
       },
       {
+        "offset": "0x0168",
+        "type": "float",
+        "name": "ps.fWeaponPosFrac",
+        "confidence": "guess",
+        "evidence": "PM_UpdateVariableZoom and CG_CalcFov only allow a zoom change at or above the constant at 0x8D6860 (ADS fraction, name from the IW engines)"
+      },
+      {
         "offset": "0x0180",
         "type": "float[3]",
         "name": "ps.viewangles",
         "confidence": "confirmed"
+      },
+      {
+        "offset": "0x01D8",
+        "type": "char[420]",
+        "name": "ps.heldWeapons",
+        "confidence": "likely",
+        "evidence": "15 entries of 0x1C, searched by weapon index (+0x0, int) in PM_UpdateVariableZoom, G_GivePlayerWeapon and CG_CalcFov; +0x10 int zoomLevel 0..2 selects adsZoomFov1/2/3"
+      },
+      {
+        "offset": "0x059C",
+        "type": "int",
+        "name": "ps.weaponZoomCounter",
+        "confidence": "guess",
+        "evidence": "incremented by PM_UpdateVariableZoom instead of the per-weapon zoomLevel while cg_useWeaponBasedVariableZoom is 0"
+      },
+      {
+        "offset": "0x05A0",
+        "type": "int",
+        "name": "ps.weaponZoomChangeTime",
+        "confidence": "likely",
+        "evidence": "PM_UpdateVariableZoom stores cmd.serverTime and ignores the zoom button for 40 ms after it"
+      },
+      {
+        "offset": "0x05A4",
+        "type": "unsigned char",
+        "name": "ps.weaponZoomButtonHeld",
+        "confidence": "guess",
+        "evidence": "PM_UpdateVariableZoom sets it on a zoom change and clears it once the button is released, so a held button changes the level once"
       },
       {
         "offset": "0x26F8",

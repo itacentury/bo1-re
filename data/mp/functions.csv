@@ -7,8 +7,11 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x000471A8,,vsnprintf,"int vsnprintf(char *buf, size_t n, const char *fmt, va_list ap)",libc,guess,shared formatting core
 0x00048CF0,0x00B4F670,longjmp,"void longjmp(jmp_buf env, int val)",libc,likely,Scr_Error unwinds with val=-1
 0x0007B720,,BG_GetPerkIndexForName,unsigned int BG_GetPerkIndexForName(const char *perkName),bgame,guess,forum list
+0x000AD7E0,,PM_UpdateVariableZoom,void PM_UpdateVariableZoom(pmove_t *pm),bgame,likely,"name inferred. Only caller 0xB7AC0 (Pmove path, runs on the server and for the cgame prediction). ps = pm->ps (+0x0); zoom button bit 0x20000000 in pm->cmd.buttons (+0x8); 40 ms debounce with ps+0x5A0 (last change time) and ps+0x5A4 (byte); needs the variant def +0x8C flag and ps.fWeaponPosFrac (ps+0x168) at least 0x8D6860. With cg_useWeaponBasedVariableZoom it cycles the current weapon's ps.heldWeapons[i].zoomLevel (+0x10; (level + 1) % 3 with cg_adsZoomToggleStyle = rotate), otherwise it increments ps+0x59C. Ends with the predictable event 0xC4 (0x7CB80). The spawn clears the playerState, so the level resets every life"
 0x000C0A68,,BG_GetNumWeapons,int BG_GetNumWeapons(void),bgame,likely,"*(int*)0xBD8778 + 1, 51 callers; bound of the table BG_GetWeaponDef reads"
+0x000C0A80,,BG_GetWeaponVariantDef,WeaponVariantDef *BG_GetWeaponVariantDef(unsigned int weaponIndex),bgame,likely,"name from T5 PC. bg_weaponDefs[weaponIndex] (0xBD877C), unchecked; BG_GetWeaponDef reads its +0x8 (weapDef). +0x0 is probably szInternalName (T5 PC layout, unverified)"
 0x000C0A98,,BG_GetWeaponDef,WeaponDef *BG_GetWeaponDef(unsigned int weaponIndex),bgame,likely,"forum list; ((int**)0xBD877C)[weaponIndex][2], no bounds check (CG_ServerCommand 'C' passes strtol(argv1))"
+0x000D2FC0,,CG_CalcFov,,cgame,guess,name from CoD4. Only caller 0xD50B8. Reads cg_useWeaponBasedVariableZoom and cg_adsZoomToggleStyle and picks adsZoomFov1/2/3 (weaponDef +0x64/+0x68/+0x6C) by ps.heldWeapons[i].zoomLevel (+0x10)
 0x000F3B38,,CG_DrawOverheadNames,,cgame,guess,"cg_overheadNames* (Font, TagUpdateInterval at 0xF3CF0, NearDist, Size, Glow, FarDist, FarScale), voice_on icons; callers 0xF4490 (3x). Name inferred"
 0x000F5440,,CG_UpdateFriendlyNameVisibility,,cgame,guess,"cg_drawFriendlyNames, cg_oneFriendlyHeadTracePerFrame, cg_drawThroughWalls, cg_friendlyNameFade*, cg_canSeeFriendlyFrustum*; only caller 0xF1C68. Name inferred"
 0x00111C50,,CG_IsRagdollEntity,,cgame,guess,"leaf: 0 unless ragdoll_enable is set, else 1 for an entity type (byte at r3+0) of 12..14 (cmplwi 0xB / 0xE). Callers 0x100D88, 0x101930, 0x528038 (2x), 0x528A58. Types 12-14 likely the corpse types (unverified). Name inferred"
@@ -67,7 +70,7 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x00371DB0,0x00B4AA88,G_FreeEntity,void G_FreeEntity(gentity_t *ent),game,likely,tail of delete() method
 0x00373488,,G_Spawn,gentity_t *G_Spawn(void),game,confirmed,"""G_Spawn: no free entities"""
 0x00375548,,G_GetWeaponIndexForName,int G_GetWeaponIndexForName(const char *name),game,guess,forum list
-0x00377208,,G_GivePlayerWeapon,"int G_GivePlayerWeapon(playerState_t *ps, int weaponIndex, char altModelIndex)",game,guess,forum list
+0x00377208,,G_GivePlayerWeapon,"int G_GivePlayerWeapon(playerState_t *ps, int weaponIndex, char altModelIndex, int unknown)",game,likely,"forum list. Called by PlayerCmd_giveweapon (0x2D3878) and the item pickup paths (0x2E6F58, 0x2E9680). Looks weaponIndex up in ps.heldWeapons and fills a slot if missing; r6 is used too (meaning unknown). The loadout GSC gives every weapon through it after a spawn"
 0x0037FE50,,G_SpawnTurret,"void G_SpawnTurret(gentity_t *self, const char *weaponinfoname)",game,confirmed,"""Could not load turret '%s'"""
 0x003996D8,0x00B4AAD0,Cbuf_AddServerText_f,void Cbuf_AddServerText_f(void),cmd,likely,empty stub registered as client handler of every server command
 0x003996E8,,SV_Cmd_EndTokenizedString,void SV_Cmd_EndTokenizedString(void),cmd,guess,forum list
