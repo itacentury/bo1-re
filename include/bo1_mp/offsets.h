@@ -26,6 +26,8 @@
 #define BO1_sv_maxclients 0x014B4A88u /* dvar_t * (guess) */
 #define BO1_svs 0x01695280u /* serverStatic_t (likely) */
 #define BO1_sv_serverFrameRunning 0x0170ECECu /* int (guess) */
+#define BO1_playlistTable 0x018950A8u /* PlaylistEntry[64] (likely) */
+#define BO1_playlistRotationEntries 0x01898250u /* PlaylistRotationEntry[] (likely) */
 #define BO1_dvar_modifiedFlags 0x018F019Cu /* int (likely) */
 #define BO1_g_dvarCount 0x018F01A0u /* int (confirmed) */
 #define BO1_g_dvarReadLock 0x018F01A4u /* volatile int (likely) */

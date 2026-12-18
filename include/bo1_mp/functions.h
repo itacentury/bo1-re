@@ -125,6 +125,11 @@ static const opd_t bo1_opd_CL_RegisterFont = { 0x001C5FA0u, BO1_TOC };
 typedef void (*CL_CheckForResend_t)(int localClientNum);
 static const opd_t bo1_opd_CL_CheckForResend = { 0x001C7748u, BO1_TOC };
 
+/* guess: OOB dispatcher for v (0x1E1780), vt (0x1E04E8) and relay, called by CL_ConnectionlessPacket at 0x1CC3C0 with the packet tokenized (Sys_GetValue(4)). relay <n>: strtol(argv1) used unchecked as party member index (party + 0x1210 + n * 0x220, then 0x1E13C8 reads 0x2023500 + 0x3C0 + n * 0x38); crash with n = -1234567 from a freeze tool. v/vt check their byte index <= 0x11. Returns 1 if handled. Name inferred */
+#define BO1_ADDR_CL_RelayPacket 0x001CB160u
+typedef int (*CL_RelayPacket_t)(int localClientNum, msg_t *msg);
+static const opd_t bo1_opd_CL_RelayPacket = { 0x001CB160u, BO1_TOC };
+
 /* likely: handles challengeResponse/connectResponse/connectResponseMigration/disconnect */
 #define BO1_ADDR_CL_ConnectionlessPacket 0x001CC320u
 typedef bool (*CL_ConnectionlessPacket_t)(int localClientNum, netadr_t from, msg_t *msg, int time);
@@ -150,6 +155,11 @@ static const opd_t bo1_opd_Party_BanName = { 0x001E7338u, BO1_TOC };
 typedef int (*Party_IsBanned_t)(const char *name);
 static const opd_t bo1_opd_Party_IsBanned = { 0x001E7830u, BO1_TOC };
 
+/* guess: public online game only (0x39EC58): picks the next rotation index (0x441930), pushes it into the LobbyParty map ring (+0x676D, current slot +0x6778, 8 entries), Party_UpdateState, then 0x440910 for the host. Name inferred */
+#define BO1_ADDR_Party_NextRotationMap 0x001F0268u
+typedef void (*Party_NextRotationMap_t)(int localClientNum);
+static const opd_t bo1_opd_Party_NextRotationMap = { 0x001F0268u, BO1_TOC };
+
 /* likely: Lobby NetMsg dispatcher. Walks descriptor array at 0xB31AF0 ({name_ptr, slot_ptr} pairs, null-terminated), matches arg name+1 against each with I_stricmp (case-insensitive), then calls [slot_ptr][0] via bctrl. Name-keyed, no numeric packet index -> no index-OOB/fn-ptr hijack; unknown name returns 0. Handler table slots at 0xB47xxx hold {code_ptr, 0xB576E8}. */
 #define BO1_ADDR_NetMsg_Dispatch 0x00203AD8u
 typedef int (*NetMsg_Dispatch_t)(int chan, const char *name, int srcMember, ...);
@@ -159,6 +169,11 @@ static const opd_t bo1_opd_NetMsg_Dispatch = { 0x00203AD8u, BO1_TOC };
 #define BO1_ADDR_Party_WriteMembers 0x00204820u
 typedef void (*Party_WriteMembers_t)(PartyData_s *party, int unknown, int firstMember, int targetMember, msg_t *msg);
 static const opd_t bo1_opd_Party_WriteMembers = { 0x00204820u, BO1_TOC };
+
+/* likely: returns unless the local player hosts the party (0x1E7068); copies ui_mapname / ui_gametype into party_mapname / party_gametype (0x1EAE70 / 0x1EAE38) and sends partystate. Name inferred */
+#define BO1_ADDR_Party_UpdateState 0x00207770u
+typedef void (*Party_UpdateState_t)(PartyData_s *party);
+static const opd_t bo1_opd_Party_UpdateState = { 0x00207770u, BO1_TOC };
 
 /* guess: host side partystate sender ('%ipartystate' at 0x209188/0x2094C0), only caller of Party_WriteMembers; 29 callers incl. NetMsg_memberJoin, NetMsg_leaderdis. Name inferred */
 #define BO1_ADDR_Party_SendPartyState 0x00208DB0u
@@ -390,6 +405,16 @@ static const opd_t bo1_opd_Cmd_ExecuteSingleCommand = { 0x0039C258u, BO1_TOC };
 #define BO1_ADDR_Cbuf_Execute 0x0039C890u
 typedef void (*Cbuf_Execute_t)(int localClientNum, int controller);
 static const opd_t bo1_opd_Cbuf_Execute = { 0x0039C890u, BO1_TOC };
+
+/* likely: switch over 0..6 (jump table 0x39EAF8): 2 online (onlinegame && !privatematch && !basictraining), 3 xblive_privatematch, 4 xblive_wagermatch, 5 xblive_basictraining, 6 xblive_theater. Name inferred */
+#define BO1_ADDR_Com_SessionModeIs 0x0039EAD0u
+typedef bool (*Com_SessionModeIs_t)(int mode);
+static const opd_t bo1_opd_Com_SessionModeIs = { 0x0039EAD0u, BO1_TOC };
+
+/* likely: onlinegame && !xblive_privatematch && !xblive_basictraining && !xblive_theater (dvars 0x14B4B50/0x14B4B58/0x1FE0784/0x1FE0774); wager matches pass. Name inferred */
+#define BO1_ADDR_Com_IsPublicOnlineGame 0x0039EC58u
+typedef bool (*Com_IsPublicOnlineGame_t)(void);
+static const opd_t bo1_opd_Com_IsPublicOnlineGame = { 0x0039EC58u, BO1_TOC };
 
 /* likely: "Can't create dvar..." with code 0; 138 call sites with format strings in r4 */
 #define BO1_ADDR_Com_Error 0x003A2B38u
@@ -658,6 +683,16 @@ static const opd_t bo1_opd_UI_DrawText = { 0x0042E2E8u, BO1_TOC };
 #define BO1_ADDR_UI_AssetCache 0x00430770u
 typedef void (*UI_AssetCache_t)(void);
 static const opd_t bo1_opd_UI_AssetCache = { 0x00430770u, BO1_TOC };
+
+/* likely: slot of the playlist-th entry of the playlist table 0x18950A8 (stride 0x98) whose rotation count (+0x58) is non-zero; 1 when not found, 0 (and popup_gettingdata) when the playlists are not loaded (0x6BC268). Name inferred */
+#define BO1_ADDR_Playlist_GetSlot 0x0043F020u
+typedef int (*Playlist_GetSlot_t)(int localClientNum, int playlist);
+static const opd_t bo1_opd_Playlist_GetSlot = { 0x0043F020u, BO1_TOC };
+
+/* likely: sets ui_mapname / ui_gametype (and xblive_rankedmatch, party_teambased, ...) from rotation entry 0x1898250 + (first + rotationIndex) * 16 of the current playlist (first +0x54, count +0x58 of the playlist slot); 0xFF = none. Wager matches use wagerCategory instead. Name inferred */
+#define BO1_ADDR_Playlist_SetRotationEntry 0x00440910u
+typedef void (*Playlist_SetRotationEntry_t)(int localClientNum, int rotationIndex);
+static const opd_t bo1_opd_Playlist_SetRotationEntry = { 0x00440910u, BO1_TOC };
 
 /* guess: "fps: %f", "menu: %s", "ui_showlist: "; forum FPS toggle patches the branch at 0x466298; text pos 5.0 @0x91BF38, scale 0.5 @0x91BF34 */
 #define BO1_ADDR_UI_DrawDebugOverlay 0x00465368u
