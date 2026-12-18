@@ -303,11 +303,27 @@ Found while making Silinium keep the zoom level across respawns.
     hook left in r7. In Silinium's Variable Zoom hook that sent every MP map start to that
     path, and the game failed with "Unable to read game data … wrong version".
 
+## Client limit (MP)
+
+47. **Max players (18) is compiled in.** The question was whether a host can force 24 or
+    more players. The dvar maxima (`com_maxclients`, `party_maxplayers*`,
+    `sv_privateClients*`, all 18) could be patched, but `g_clients` is a static
+    `gclient_t[18]`: `G_InitGame` walks it with the end pointer `0x13C48B8`
+    (`0x2EF7FC` / `0x2EF800`), and the next game globals start right there with their own
+    refs (`0x2EB5B0`, `0x2F1B3C`, `0x2F2D10`, …). This settles the count that was inferred
+    from `party_maxplayers` before. Likewise `0x1369290` = `g_entities + 1024 * 0x2F8` has
+    its own refs from `G_InitGame` (`0x2EEFB8` stores it to `level + 0x2C`), so
+    `MAX_GENTITIES` is likely 1024. Only `svs.clients` is sized at runtime
+    (`SV_AllocClients` `0x3EB7D8`). Players are entities `0..17`, `CL_RelayPacket` checks
+    `<= 0x11`, and the party, cgame and netcode most likely carry 18-entry arrays too (not
+    checked one by one). Going above 18 would need every such array moved and every bound
+    patched, on all consoles in the lobby. Not worth it; Silinium's Max Players stays at 18.
+
 ## Open questions
 
 - Meaning of dvar flags `0x100`, `0x1000`, `0x2000`; field at `dvar_t+0x48`.
 - `MSG_WriteBits` / `MSG_ReadBits` identification is pattern-based only.
-- Exact size of `level_locals_t`, `MAX_GENTITIES` and the `g_clients` element count.
+- Exact size of `level_locals_t`; confirm `MAX_GENTITIES` = 1024 (47).
 - Section 14 (`0x974100`, writable, 1.7 MB) — SPU images? Not analysed.
 - SP/ZM: `G_InitGame` not located (MP anchor string is not referenced the same way);
   `CL_RegisterFont`, `Netchan_Transmit`, `SV_BuildClientSnapshot`, `SV_GetGuid`

@@ -19,7 +19,7 @@
 #define BO1_g_hudelems 0x011F2738u /* game_hudelem_t[] (likely) */
 #define BO1_level 0x01213800u /* level_locals_t (confirmed) */
 #define BO1_g_entities 0x012AB290u /* gentity_t[] (confirmed) */
-#define BO1_g_clients 0x013950C8u /* gclient_t[18] (likely) */
+#define BO1_g_clients 0x013950C8u /* gclient_t[18] (confirmed) */
 #define BO1_sv_cmd_args 0x01461F74u /* CmdArgs (likely) */
 #define BO1_cmd_functions 0x014648ACu /* cmd_function_t * (confirmed) */
 #define BO1_sv_cmd_functions 0x014648B0u /* cmd_function_t * (confirmed) */

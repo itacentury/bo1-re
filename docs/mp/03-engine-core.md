@@ -119,6 +119,8 @@ Traced over the direct call graph (indirect calls are not covered):
 | `0x46E64` / `0x471A8` | `snprintf` / `vsnprintf` core |
 | `0x44824` | `strtol` |
 | `0x48CF0` | `longjmp` |
+| `0x49494` | `memset` (959 callers, mostly `(ptr, 0, size)`) |
+| `0x4D5320` | named allocator `(allocType, size, align, name)`, e.g. `"svs.clients"` (name guess: `Alloc_Named`) |
 
 No high-traffic `Com_Printf(channel, fmt)` was found — retail appears to have most console
 printing compiled out (see the journal).
@@ -127,9 +129,9 @@ printing compiled out (see the journal).
 
 | Address | Item |
 |---|---|
-| `0x012AB290` | `g_entities`, `gentity_t` = `0x2F8` bytes, `client` at `+0x144` |
+| `0x012AB290` | `g_entities`, `gentity_t` = `0x2F8` bytes, `client` at `+0x144`; likely 1024 entries (`0x1369290` = end, its own refs in `G_InitGame`) |
 | `0x01213800` | `level`, `level.clients` at `+0x0` |
-| `0x013950C8` | `g_clients`, `gclient_t` = `0x2A38` bytes |
+| `0x013950C8` | `g_clients`, `gclient_t[18]`, `gclient_t` = `0x2A38` bytes, end `0x13C48B8` |
 | `0x2EEC80` | `G_InitGame` |
 | `0x2ECBF0` | `G_RegisterDvars` |
 | `0x373488` | `G_Spawn` |
@@ -156,6 +158,28 @@ More forum-sourced names are in `functions.csv` with confidence `guess` and note
 
 `gclient_t`: `ps.viewangles` at `+0x180` (confirmed via `getplayerangles`), current weapon
 index (u16) at `+0x144`.
+
+### Client limit (`MAX_CLIENTS` = 18)
+
+18 players is compiled into the MP EBOOT, not only a dvar maximum (re-journal 47):
+
+- `com_maxclients`, `party_maxplayers` and its `_*` variants, `sv_privateClients` and
+  `sv_privateClientsForClients` are all registered with max 18 (`dvars.csv`).
+- `g_clients` is a static `gclient_t[18]`: `G_InitGame` walks it up to the end pointer
+  `0x13C48B8` (`0x2EF7FC` / `0x2EF800`), and other game globals with their own refs start
+  right there (`0x2EB5B0`, `0x2F1B3C`, `0x2F2D10`, …). A 19th client would overwrite them.
+- Players are entities `0..17` of `g_entities`; entity 18 on is ordinary entities.
+- `CL_RelayPacket` checks the `v` / `vt` index with `<= 0x11`
+  ([05 network](05-network.md)).
+- Only `svs.clients` is sized at runtime (`SV_AllocClients` `0x3EB7D8`, count from its
+  caller), so the server side alone would scale.
+- Not checked one by one, but very likely fixed as well: the party member array, the
+  per-client data in `cg_t` (names at `+ i * 0x5D0 + 0x5DB04`), the scoreboard and the bit
+  widths the netcode uses for client numbers.
+
+More than 18 players would mean moving every 18-entry array into a bigger buffer and
+patching each loop bound, stride and end pointer in server, game, cgame, UI, party and
+netcode, and every console in the lobby would need the same patches.
 
 ### Buttons
 

@@ -70,6 +70,12 @@ count byte, then the data. `SV_ReceiveStats` looks the client up by address
 - `svs.clients` is 0 while no server runs: `0x3EB7D8` allocates and clears the array, `0x3EA990`
   frees it and stores 0 (`0x3EAA0C`). `0x3EA990` is reached from `0x3ECE60` (`hostquit`,
   `EXE_DISCONNECTED`) via `0x1C7038`. These are the only stores to `svs + 0x1C`.
+- `0x3EB7D8` (`SV_AllocClients`, name inferred, only caller `0x1C7310`) sizes the array at
+  runtime: `count * 0x651C8` bytes, `count` = its third argument, or with `splitscreen`
+  (`0xD24CBC`) the second argument plus `splitscreen_botCount` (`0xD24CC4`). It then
+  allocates `svs.snapshotMatchStates` (`svs + 0x44`, count at `svs + 0x2C`) and
+  `svs.snapshotEntities`. The argument meanings are unverified. `g_clients` on the game
+  side is a fixed `[18]` (see [03 engine core](03-engine-core.md#client-limit-max_clients--18)).
 - `getdstat` on a player reads this buffer via `SV_GetClientStatInt` (also `0x3E2500` uint64,
   `0x3E2600` string). It returns 0 until the mask is complete and `client->state > 1`.
 - `DDL_ValidateBuffer` only checks the buffer size and the DDL version in the header, there is

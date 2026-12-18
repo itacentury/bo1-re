@@ -14,12 +14,12 @@ addr,name,type,size,subsystem,confidence,notes
 0x011F2738,g_hudelems,game_hudelem_t[],,game,likely,stride 0x7C; address of the in-use byte the newhudelem builtins scan (HudElem_Alloc is inlined); the array may start a few bytes lower
 0x01213800,level,level_locals_t,,game,confirmed,level.clients at +0x0 (indexed with sizeof(gclient_t)=0x2A38)
 0x012AB290,g_entities,gentity_t[],,game,confirmed,stride 0x2F8 (setclientdvar)
-0x013950C8,g_clients,gclient_t[18],0x2F9F0,game,likely,assigned to level.clients in G_InitGame; count 18 inferred from party_maxplayers max
+0x013950C8,g_clients,gclient_t[18],0x2F9F0,game,confirmed,"assigned to level.clients in G_InitGame. Exactly 18 entries (MAX_CLIENTS): G_InitGame walks it up to the end pointer 0x13C48B8 (0x2EF7FC/0x2EF800), and 0x13C48B8.. holds other game globals with their own refs (0x2EB5B0, 0x2F1B3C, 0x2F2D10). See re-journal 47"
 0x01461F74,sv_cmd_args,CmdArgs,,cmd,likely,"server side CmdArgs read by SV_Cmd_ArgvBuffer and ClientCommand (127 refs), same layout as the client CmdArgs at Sys_GetValue(4). SV_Cmd_Argc is inlined"
 0x014648AC,cmd_functions,cmd_function_t *,4,cmd,confirmed,client command list head
 0x014648B0,sv_cmd_functions,cmd_function_t *,4,cmd,confirmed,server command list head
 0x014B4A88,sv_maxclients,dvar_t *,,server,guess,SV_FindClientByAddress loops svs.clients up to ->current.integer (+0x18)
-0x01695280,svs,serverStatic_t,,server,likely,"+0x1C clients (client_t *, stride 0x651C8), read by SV_GetClientStatInt / SV_FindClientByAddress"
+0x01695280,svs,serverStatic_t,,server,likely,"+0x1C clients (client_t *, stride 0x651C8), read by SV_GetClientStatInt / SV_FindClientByAddress; allocated by SV_AllocClients (0x3EB7D8) together with +0x44 snapshotMatchStates (count at +0x2C) and snapshotEntities"
 0x0170ECEC,sv_serverFrameRunning,int,,sv,guess,"set by SV_WakeServer, cleared by the server thread when its frame is done and by SV_WaitServer"
 0x018950A8,playlistTable,PlaylistEntry[64],,ui,likely,"stride 0x98, the base 0x440910 / 0x43F020 address it from; +0x54 first rotation entry, +0x58 rotation entry count. Silinium's T5_PlaylistEntries (0x18950B8, +0 rule string, +0x58 there = max players) is the same table 0x10 further in. Name inferred"
 0x01898250,playlistRotationEntries,PlaylistRotationEntry[],,ui,likely,"16 bytes each, +0 map name, +4 gametype name (read by 0x440910). Name inferred"

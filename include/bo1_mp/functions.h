@@ -39,6 +39,11 @@ static const opd_t bo1_opd_vsnprintf = { 0x000471A8u, BO1_TOC };
 typedef void (*longjmp_t)(jmp_buf env, int val);
 static const opd_t bo1_opd_longjmp = { 0x00048CF0u, BO1_TOC };
 
+/* likely: 959 callers, called as (ptr, 0, size), e.g. after Alloc_Named in SV_AllocClients and in G_InitGame */
+#define BO1_ADDR_memset 0x00049494u
+typedef void * (*memset_t)(void *dst, int c, size_t n);
+static const opd_t bo1_opd_memset = { 0x00049494u, BO1_TOC };
+
 /* guess: forum list */
 #define BO1_ADDR_BG_GetPerkIndexForName 0x0007B720u
 typedef unsigned int (*BG_GetPerkIndexForName_t)(const char *perkName);
@@ -91,6 +96,21 @@ static const opd_t bo1_opd_CG_LocalClientForClientNum = { 0x00116D30u, BO1_TOC }
 #define BO1_ADDR_CG_RegisterGraphics 0x0011C6D8u
 typedef void (*CG_RegisterGraphics_t)(int localClientNum, const char *mapname);
 static const opd_t bo1_opd_CG_RegisterGraphics = { 0x0011C6D8u, BO1_TOC };
+
+/* likely: returns cg + clientNum*0x5D0 + 0x5DB58 (clientinfo + 0x60), NULL if clientinfo + 0x8 (infoValid) is 0. score_t: +0x0 ping (scoreboard ping graph 0x140234 divides it by cg_ScoresPing_MaxBars), +0x8 place, +0xC score (tie compare in 0x49CE80), layout as T5 score_s (unverified). Name inferred */
+#define BO1_ADDR_CG_GetClientScore 0x0013A830u
+typedef score_t * (*CG_GetClientScore_t)(int localClientNum, int clientNum);
+static const opd_t bo1_opd_CG_GetClientScore = { 0x0013A830u, BO1_TOC };
+
+/* guess: rank 1..18 indexes the sorted client list at cg + 0x5D5FC + rank*4, then like CG_GetClientScore. Name inferred */
+#define BO1_ADDR_CG_GetClientScoreByRank 0x0013BB28u
+typedef score_t * (*CG_GetClientScoreByRank_t)(int localClientNum, int rank);
+static const opd_t bo1_opd_CG_GetClientScoreByRank = { 0x0013BB28u, BO1_TOC };
+
+/* likely: CG_GetClientScore for cg.clientNum (cg_t + 0x0). Read by the UI ownerdraw switch 0x49C560 (+0x0). Name inferred; whether score.ping updates without the scoreboard open is unverified */
+#define BO1_ADDR_CG_GetLocalClientScore 0x0013D1D8u
+typedef score_t * (*CG_GetLocalClientScore_t)(int localClientNum);
+static const opd_t bo1_opd_CG_GetLocalClientScore = { 0x0013D1D8u, BO1_TOC };
 
 /* likely: scans csc_methods (0xB311D8) */
 #define BO1_ADDR_CScr_GetMethod 0x001448B0u
@@ -631,6 +651,11 @@ static const opd_t bo1_opd_SV_SetConfigstring = { 0x003EAD98u, BO1_TOC };
 typedef void (*SV_SetConfigValueForKey_t)(int start, int max, const char *key, const char *value);
 static const opd_t bo1_opd_SV_SetConfigValueForKey = { 0x003EB208u, BO1_TOC };
 
+/* guess: name inferred. Only caller 0x1C7310. Allocates and clears svs.clients ('svs.clients', count * 0x651C8) via Alloc_Named (0x4D5320); with splitscreen (0xD24CBC) the count is arg2 + splitscreen_botCount (0xD24CC4) instead of arg3. Then svs.snapshotMatchStates (svs+0x44, count svs+0x2C) and svs.snapshotEntities. Argument meanings unverified; the server side scales with the count, g_clients does not */
+#define BO1_ADDR_SV_AllocClients 0x003EB7D8u
+typedef void (*SV_AllocClients_t)(int allocType, int splitscreenClients, int count);
+static const opd_t bo1_opd_SV_AllocClients = { 0x003EB7D8u, BO1_TOC };
+
 /* likely: creates the server thread (entry OPD 0xB4ADE8 -> 0x3EFD68) via 0x3D7248; 'Failed to create server thread' */
 #define BO1_ADDR_Sys_SpawnServerThread 0x003ED9A8u
 typedef void (*Sys_SpawnServerThread_t)(void);
@@ -829,6 +854,11 @@ static const opd_t bo1_opd_Dvar_RegisterInt = { 0x004CAA80u, BO1_TOC };
 #define BO1_ADDR_Dvar_RegisterBool 0x004CAAE0u
 typedef dvar_t * (*Dvar_RegisterBool_t)(const char *name, bool value, unsigned short flags, const char *description);
 static const opd_t bo1_opd_Dvar_RegisterBool = { 0x004CAAE0u, BO1_TOC };
+
+/* guess: name inferred (Hunk-style allocator with a debug name, e.g. 'svs.clients', 'svs.snapshotEntities'); 46 callers. Argument meanings from SV_AllocClients only */
+#define BO1_ADDR_Alloc_Named 0x004D5320u
+typedef void * (*Alloc_Named_t)(int allocType, int size, int align, const char *name);
+static const opd_t bo1_opd_Alloc_Named = { 0x004D5320u, BO1_TOC };
 
 /* guess: bracketing Cbuf_AddText */
 #define BO1_ADDR_Sys_EnterCriticalSection 0x004D7ED8u
