@@ -293,6 +293,16 @@ Found while making Silinium keep the zoom level across respawns.
     `G_GivePlayerWeapon` (`0x377208`), so the level resets to 0 every life. A host can
     write it back into the slot after `G_GivePlayerWeapon` returns.
 
+## Game init (MP)
+
+46. **`G_InitGame` takes five arguments, not four.** The only caller (`0x3E8AC0`) passes
+    r3–r7 and the prolog saves r7 (`mr r31,r7`). Arg 4 (r6) != 0 calls `G_RegisterDvars`
+    (`0x2ECBF0`), so it is `registerDvars`, not `savepersist`. Arg 5 (r7) != 0 calls
+    `0x300DC8` with a pointer to it, likely the savegame load (names inferred). A hook
+    declared with four arguments does not pass r7 on, so the original gets whatever the
+    hook left in r7. In Silinium's Variable Zoom hook that sent every MP map start to that
+    path, and the game failed with "Unable to read game data … wrong version".
+
 ## Open questions
 
 - Meaning of dvar flags `0x100`, `0x1000`, `0x2000`; field at `dvar_t+0x48`.

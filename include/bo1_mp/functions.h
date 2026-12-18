@@ -251,9 +251,9 @@ static const opd_t bo1_opd_HudElem_GetMethod = { 0x002DEE70u, BO1_TOC };
 typedef void (*G_RegisterDvars_t)(void);
 static const opd_t bo1_opd_G_RegisterDvars = { 0x002ECBF0u, BO1_TOC };
 
-/* likely: assigns level.clients = g_clients */
+/* likely: assigns level.clients = g_clients; only caller 0x3E8AC0 passes 5 args (r3-r7); arg4 != 0 calls G_RegisterDvars (0x2ECBF0); arg5 != 0 calls 0x300DC8 with &arg5, likely the savegame load (name inferred) */
 #define BO1_ADDR_G_InitGame 0x002EEC80u
-typedef void (*G_InitGame_t)(int levelTime, int randomSeed, int restart, int savepersist);
+typedef void (*G_InitGame_t)(int levelTime, int randomSeed, int restart, int registerDvars, int loadGame);
 static const opd_t bo1_opd_G_InitGame = { 0x002EEC80u, BO1_TOC };
 
 /* likely: scans scriptent/vehicle methods (0xB33918) */
