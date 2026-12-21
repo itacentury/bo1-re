@@ -366,7 +366,12 @@ Found while making Silinium's Max Players apply without waiting for the next map
     e.g. `party_minplayers 6;party_maxplayers 12;...`), yet a member in a public lobby keeps
     the host's value (seen on two consoles: Max Players counted 12 → 1, one change per step,
     the member's lobby followed). Why its rules at `0x200A14` don't set it back is not traced;
-    ring index `0xFF` or the check at `0x200874` (`0x6ABB18 > 3`) are guesses. `0x440910` runs three command sources: `exec
+    ring index `0xFF` or the check at `0x200874` (`0x6ABB18 > 3`, which skips the ring path)
+    are guesses. At the match start it does run them: `NetMsg_go` calls `0x440910` with the
+    rotation index (`0x1F5348`), and the member is back at its stock maximum (seen on the
+    console: 18 in the lobby, 12 after the start, with more than 12 players in the match). Only
+    its display (e.g. `MPUI_PLAYERSRATIO_CAPS` in the team menu); the limit is the host's
+    `sv_maxclients`. `0x440910` runs three command sources: `exec
     default_xboxlive.cfg` and a string of the gametype entry (`0x18976A8 + gt * 0x34 + 0x28`)
     through `0x39C880` (`0x440F30`, `0x440F60`, queued, likely `Cbuf_AddText`), then the
     playlist rules at once (`0x440FDC`). Wager matches take `0x441340` and rejoin at
