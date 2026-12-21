@@ -58,7 +58,8 @@ what to do about it.
     both modes; ZM is selected at runtime (`zombiemode`). Hence one `sp_zm` target, no `zm` folder.
 18. **Section indices shift.** SP/ZM has 32 sections instead of 31: an extra executable
     section after PRX_PARAM (`0xA222E8`, 0x1CC bytes) issues raw `sc` 0x1E0/0x1E1
-    (`sys_prx_load_module`/`sys_prx_start_module`). Section names therefore live per target in
+    (`sys_prx_load_module`/`sys_prx_start_module`). That section is the SPRX loader patch of
+    the database's EBOOT, not game code (54). Section names therefore live per target in
     `target.json`; bounds the tools need are read from the ELF section headers.
 19. **Masked-code matching works across EBOOTs.** Masking `bl`/`b` targets, `lis` immediates,
     TOC-relative displacements and every instruction the scanner resolved to an absolute address
@@ -406,6 +407,48 @@ Found from a Silinium crash when Max Players called `Dvar_SetInt` on its own men
     `va`, so the dvar setters (and everything else that formats with `va`) only work on
     game threads. A module has to queue such calls for a hook on the main thread.
 
+## Voice chat and runtime module loads
+
+Found for Silinium's voice chat removal, which skips both runtime module loads below to free
+their memory. Addresses are MP; the SP/ZM ones are in `data/sp_zm`.
+
+51. **Voice runs off one flag and loads libvoice once at boot.** `Voice_Init` (`0x56ADF0`,
+    ZM `0x37F118`) runs once from `Com_Init` (`bl` at `0x3A265C`): it loads libvoice through
+    `Sys_LoadSysModule(0x46)` (`0x56AE48`), sets up the cellVoice ports, stores 0 to
+    `voiceDisabled` (`0x1B29451`, `0x56AEF8`) and sets `voiceInitialized` (`0x1B29450`) as its
+    last store; that byte guards `Voice_Shutdown` (`0x56A750`). While `voiceDisabled` is set,
+    the mic read (`0x56B3F8`) and the incoming voice (`0x56AA80`) are skipped, and every frame
+    `Voice_CheckChatRestriction` (`0x56ABF8`) shows XBOXLIVE_VOICECHATRESTRICTED once per
+    session when `menu_xboxlive` is open (seen on console). Everything else writes the flag
+    through `Voice_SetDisabled` (`0x56A450`, leaf: lis / stb / blr): StartServer, `0x435E34`,
+    `0x68E4EC` and the PSN chat restriction at `0x26D218`. Silinium skips the load (`li r3,0`),
+    makes the 12 cellVoice stubs return 0, keeps the flag at 1 (setter `blr`, init store
+    `nop`; with it cleared the mic read would send the stubbed port's 0xFF bytes of
+    uninitialized data) and branches past the popup. The init then runs on against the stubs.
+52. **cellRec loads at boot, recording looks unreachable.** `Rec_Init` (`0x567390`), called
+    from `main` (`0x566150`) right after the `Com_Init` path, registers `recordvid` and
+    tail-calls `Sys_LoadSysModule(0x35)` (`0x5673D0`). Every cellRec call is guarded by
+    `recActive` (`0x1B28A08`), a BSS byte that only `Rec_Callback` (`0x5678A0`) writes, with 0;
+    no store of a 1 was found (a store through an unresolved base register would be missed).
+    ZM imports no cellRec.
+53. **Runtime module loads take what is left of the game's memory.** `Sys_LoadSysModule`
+    (`0x565718`) fails with ENOMEM (`0x80010004` in the log) when a module doesn't fit.
+    Measured on console in MP with a 4-page Silinium (2 text + 2 data pages of 64 KB):
+    libvoice and cellRec take 128 kB each and only one of them fit, so the cellRec load always
+    failed; one module page more made the libvoice load fail too, and the game then crashed
+    in its voice code (`0x56B3F8`, `0x56B4EC`). With both loads skipped, 248 kB stay free in
+    the main menu; 1, 2 and 3 extra module pages still booted with 184, 116 and 56 kB left.
+    Not measured: ZM, a match, the store's NP commerce module (`0x44`, loaded at `0x678080`).
+54. **A loader EBOOT starts its SPRX before `main`.** `_start` calls `main` (`0x565B30`, ZM
+    `0x379F08`) at `0x104D4`. In the SP/ZM ELF of this database that `bl` goes to
+    `0xA222E8` instead, the SPRX loader patch (correcting 18: that section is not game code).
+    The stub loads the SPRX whose path is at `0xA223B4` (`sc 0x1E0`), starts it (`sc 0x1E1`),
+    calls its start entry (`bctrl` at `0xA22378`) and tail-branches to `main`. So a module's
+    `module_start` runs on the main thread before any game code. Work done there is ahead of
+    `Com_Init` on every boot; a thread it creates races the main thread (Silinium's launcher
+    thread, which polls the module list once a second, ran the voice removal before it moved
+    into `module_start`).
+
 ## Open questions
 
 - Meaning of dvar flags `0x100`, `0x1000`, `0x2000`; field at `dvar_t+0x48`.
@@ -437,3 +480,6 @@ Found from a Silinium crash when Max Players called `Dvar_SetInt` on its own men
 - UAV Shows Ghost (48): who writes the ping position (`actor + 4` / `+ 8`) of players outside
   the snapshot. Their dot might show an old position; test on console. Names of `0xEBC28`,
   `0xEC290` and `0xEB4F8`.
+- Module memory (53): how much is left in ZM, in a match and with the store's NP commerce
+  module (`0x44`) loaded. Whether anything stores a 1 to `recActive` (`0x1B28A08`, 52). What
+  `Voice_IsTalking` (`0x56AD20`) returns, and the names of the voice functions (all inferred).

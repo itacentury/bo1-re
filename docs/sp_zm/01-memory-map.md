@@ -17,7 +17,7 @@ shifts every later index by one. Names are reconstructed and kept per target in
 | 12 | `.rodata` | `0x007DD640` | `0xA0830` | |
 | 14 | `.spu_image?` | `0x0087DF00` | `0x1A4380` | |
 | 16 | `.sys_proc_prx_param` | `0x00A222A8` | `0x40` | |
-| 17 | `.text.prx_loader?` | `0x00A222E8` | `0x1CC` | **SP/ZM only**: raw `sc` calls 0x1E0/0x1E1 (`sys_prx_load_module` / `sys_prx_start_module`) |
+| 17 | `.text.prx_loader?` | `0x00A222E8` | `0x1CC` | **SP/ZM only**: the SPRX loader patch of the database's EBOOT, not game code: raw `sc` calls 0x1E0/0x1E1 (`sys_prx_load_module` / `sys_prx_start_module`), called instead of `main` from `_start` (journal 54) |
 | 21 | `.data.rel.ro?` | `0x00A30330` | `0x13308` | builtin tables |
 | 23 | `.opd` | `0x00A43A90` | `0x8A20` | 4420 descriptors |
 | 24 | `.toc` | `0x00A4C4B0` | `0x10F4` | r2 = **`0x00A544B0`** |
