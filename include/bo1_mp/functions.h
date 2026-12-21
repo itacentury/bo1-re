@@ -465,6 +465,9 @@ static const opd_t bo1_opd_Com_SessionModeIs = { 0x0039EAD0u, BO1_TOC };
 typedef bool (*Com_IsPublicOnlineGame_t)(void);
 static const opd_t bo1_opd_Com_IsPublicOnlineGame = { 0x0039EC58u, BO1_TOC };
 
+/* guess: called once at boot from 0x3A48D0 (bl at 0x3A4910), before the main loop; ~180 calls (dvar registration, config execution) before Voice_Init (bl at 0x3A265C). Name inferred (journal 54) */
+#define BO1_ADDR_Com_Init 0x003A1468u
+
 /* likely: "Can't create dvar..." with code 0; 138 call sites with format strings in r4 */
 #define BO1_ADDR_Com_Error 0x003A2B38u
 typedef void (*Com_Error_t)(errorParm_t code, const char *fmt, ...);
@@ -924,6 +927,42 @@ static const opd_t bo1_opd_I_stricmp = { 0x004DD8C0u, BO1_TOC };
 #define BO1_ADDR_Crc32 0x005598D0u
 typedef unsigned int (*Crc32_t)(const void *data, unsigned int size, unsigned int seed);
 static const opd_t bo1_opd_Crc32 = { 0x005598D0u, BO1_TOC };
+
+/* likely: loads a system module at runtime (cellSysmoduleLoadModule path), returns <0 on failure. Callers pass 0x35 (cellRec, Rec_Init 0x5673D0), 0x46 (cellVoice, Voice_Init 0x56AE48), 0x44 (0x678080), 0x16/0x0/0x14 (0x68E39C ff.), 0x691ED0. Fails with ENOMEM 0x80010004 when the module does not fit in what is left of the game's memory (journal 53). Name inferred */
+#define BO1_ADDR_Sys_LoadSysModule 0x00565718u
+
+/* likely: called from _start (bl at 0x104D4); calls 0x3A48D0 (0x56614C, reaches Com_Init) and then Rec_Init (0x566150) before the main loop. Name inferred (journal 54) */
+#define BO1_ADDR_main 0x00565B30u
+
+/* likely: called from main (0x566150) right after the Com_Init path; registers the recordvid command (handler 0x5679C8) and tail-calls Sys_LoadSysModule(0x35, cellRec) at 0x5673D0 (li r3,0x35 at 0x5673C4). The load takes 128 kB of the game's memory (measured, journal 52). Name inferred */
+#define BO1_ADDR_Rec_Init 0x00567390u
+
+/* guess: cellRec callback: calls Close (0x567984) and is the only writer of recActive (0x1B28A08, stores 0). Name inferred */
+#define BO1_ADDR_Rec_Callback 0x005678A0u
+#define BO1_GAME_OPD_Rec_Callback 0x00B4C950u /* the game's own descriptor */
+
+/* likely: stores the byte to voiceDisabled (0x1B29451); leaf of 4 words (lis, stb, blr, nop). Called from StartServer (0x4362BC, 0x43636C), 0x435E34, 0x68E4EC and the chat restriction update at 0x26D218. Name inferred (journal 51) */
+#define BO1_ADDR_Voice_SetDisabled 0x0056A450u
+typedef void (*Voice_SetDisabled_t)(uint8_t disabled);
+static const opd_t bo1_opd_Voice_SetDisabled = { 0x0056A450u, BO1_TOC };
+
+/* likely: cellVoiceStop ... cellVoiceEnd, only while voiceInitialized is set. Name inferred */
+#define BO1_ADDR_Voice_Shutdown 0x0056A750u
+
+/* guess: from the receive path 0x1E1780; hands incoming voice to cellVoiceWriteToIPort unless voiceDisabled is set. Name inferred */
+#define BO1_ADDR_Voice_IncomingData 0x0056AA80u
+
+/* guess: every frame from 0x696D74; while voiceDisabled is set (beq at 0x56AC78 skips to the return 0x56AC1C otherwise) and once per session when menu_xboxlive is open (marker 0x1B29468) shows XBOXLIVE_VOICECHATRESTRICTED in error_popmenu_party (seen on console). Name inferred (journal 51) */
+#define BO1_ADDR_Voice_CheckChatRestriction 0x0056ABF8u
+
+/* guess: returns 0 while voiceDisabled is set, likely 'not talking' (unverified) */
+#define BO1_ADDR_Voice_IsTalking 0x0056AD20u
+
+/* likely: runs once at boot from Com_Init (0x3A265C): loads libvoice (Sys_LoadSysModule 0x46 at 0x56AE48), sets up the cellVoice ports, stores 0 (the cellVoiceSetNotifyEventQueue result) to voiceDisabled at 0x56AEF8 and sets voiceInitialized as its last store. Name inferred (journal 51) */
+#define BO1_ADDR_Voice_Init 0x0056ADF0u
+
+/* guess: reads the microphone with cellVoiceReadFromOPort (preset size 0xFF) unless voiceDisabled is set. Name inferred */
+#define BO1_ADDR_Voice_ReadMicrophone 0x0056B3F8u
 
 /* confirmed: arg-count checks in getentarray/spawn/iprintlnbold */
 #define BO1_ADDR_Scr_GetNumParam 0x005CB210u

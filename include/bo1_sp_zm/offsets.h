@@ -7,6 +7,8 @@
 #define BO1_g_hudelems 0x00EE7BF2u /* game_hudelem_t[] (likely) */
 #define BO1_level 0x00FA2800u /* level_locals_t (confirmed) */
 #define BO1_g_entities 0x00FA805Cu /* gentity_t[] (confirmed) */
+#define BO1_voiceInitialized 0x011E5E88u /* uint8_t (likely) */
+#define BO1_voiceDisabled 0x011E5E89u /* uint8_t (likely) */
 #define BO1_cmd_functions 0x011FC92Cu /* cmd_function_t * (likely) */
 #define BO1_g_dvarCount 0x013DF850u /* int (likely) */
 #define BO1_g_dvarReadLock 0x013DF854u /* volatile int (likely) */

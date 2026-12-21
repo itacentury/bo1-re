@@ -18,10 +18,10 @@ static const opd_t bo1_opd_atof = { 0x00043D74u, BO1_TOC };
 typedef long (*strtol_t)(const char *s, char **end, int base);
 static const opd_t bo1_opd_strtol = { 0x00044850u, BO1_TOC };
 
-/* likely: matched from mp 0x00046390 (exact). command/builtin/dvar name compares (case-insensitive lookups) */
-#define BO1_ADDR_I_stricmp 0x000463BCu
-typedef int (*I_stricmp_t)(const char *s0, const char *s1);
-static const opd_t bo1_opd_I_stricmp = { 0x000463BCu, BO1_TOC };
+/* likely: matched from mp 0x00046390 (exact). case-sensitive, compares 8 bytes at a time with no case folding (was labeled I_stricmp) */
+#define BO1_ADDR_strcmp 0x000463BCu
+typedef int (*strcmp_t)(const char *s0, const char *s1);
+static const opd_t bo1_opd_strcmp = { 0x000463BCu, BO1_TOC };
 
 /* likely: matched from mp 0x00046E64 (exact). fmt in r5, calls vsnprintf core 0x471A8 */
 #define BO1_ADDR_snprintf 0x00046E90u
@@ -196,6 +196,32 @@ static const opd_t bo1_opd_Sentient_GetMethod = { 0x00323C08u, BO1_TOC };
 typedef void (*G_SpawnTurret_t)(gentity_t *self, const char *weaponinfoname);
 static const opd_t bo1_opd_G_SpawnTurret = { 0x003249A8u, BO1_TOC };
 
+/* likely: matched from mp 0x00565718 (exact). Voice_Init loads cellVoice (0x46) through it at 0x37F170 */
+#define BO1_ADDR_Sys_LoadSysModule 0x00379760u
+
+/* likely: matched from mp 0x00565B30 (strings). In the database's ELF _start (bl at 0x104D4) goes to the SPRX loader patch at 0xA222E8 (not game code), which tail-calls main (journal 54) */
+#define BO1_ADDR_main 0x00379F08u
+
+/* likely: lis r9,0x11E / stb r3,0x5E89(r9) / blr (MP 0x56A450) */
+#define BO1_ADDR_Voice_SetDisabled 0x0037E888u
+typedef void (*Voice_SetDisabled_t)(uint8_t disabled);
+static const opd_t bo1_opd_Voice_SetDisabled = { 0x0037E888u, BO1_TOC };
+
+/* likely: matched from mp 0x0056A750 (exact) */
+#define BO1_ADDR_Voice_Shutdown 0x0037EAC8u
+
+/* guess: matched from mp 0x0056AA80 (callee) */
+#define BO1_ADDR_Voice_IncomingData 0x0037EDA8u
+
+/* guess: matched from mp 0x0056ABF8 (strings); beq at 0x37EFA0 to the return 0x37EF44; called from 0x60E9F4 */
+#define BO1_ADDR_Voice_CheckChatRestriction 0x0037EF20u
+
+/* likely: same code as MP 0x56ADF0: libvoice load at 0x37F170, store to voiceDisabled at 0x37F220. Found through the cellVoice stub callers (journal 51) */
+#define BO1_ADDR_Voice_Init 0x0037F118u
+
+/* guess: matched from mp 0x0056B3F8 (callee) */
+#define BO1_ADDR_Voice_ReadMicrophone 0x0037F628u
+
 /* confirmed: empty client-side handler of every server command */
 #define BO1_ADDR_Cbuf_AddServerText_f 0x003955C0u
 #define BO1_GAME_OPD_Cbuf_AddServerText_f 0x00A48598u /* the game's own descriptor */
@@ -236,6 +262,9 @@ static const opd_t bo1_opd_SV_Cmd_TokenizeString = { 0x003975A0u, BO1_TOC };
 #define BO1_ADDR_Com_Error 0x0039E6A8u
 typedef void (*Com_Error_t)(errorParm_t code, const char *fmt, ...);
 static const opd_t bo1_opd_Com_Error = { 0x0039E6A8u, BO1_TOC };
+
+/* guess: calls Voice_Init 0x37F118 once at boot, like MP Com_Init 0x3A1468. Name inferred */
+#define BO1_ADDR_Com_Init 0x003A00B0u
 
 /* guess: matched from mp 0x003D2B20 (exact). spin-wait in dvar locks with 0x32 */
 #define BO1_ADDR_Sys_Sleep 0x003B2B10u
@@ -389,6 +418,11 @@ static const opd_t bo1_opd_va = { 0x00468398u, BO1_TOC };
 #define BO1_ADDR_I_strncat 0x0046A0A8u
 typedef void (*I_strncat_t)(char *dest, int size, const char *src);
 static const opd_t bo1_opd_I_strncat = { 0x0046A0A8u, BO1_TOC };
+
+/* likely: matched from mp 0x004DD8C0 (exact). folds only 'A'..'Z' before comparing */
+#define BO1_ADDR_I_stricmp 0x0046A890u
+typedef int (*I_stricmp_t)(const char *s0, const char *s1);
+static const opd_t bo1_opd_I_stricmp = { 0x0046A890u, BO1_TOC };
 
 /* confirmed: matched from mp 0x003E0848 (name). fast_restart command handler */
 #define BO1_ADDR_SV_FastRestart_f 0x004BDC78u

@@ -18,4 +18,5 @@ typedef struct Material Material; /* opaque */
 typedef struct WeaponDef WeaponDef; /* opaque */
 typedef struct client_t client_t; /* opaque */
 typedef struct netadr_t netadr_t; /* opaque */
+typedef struct uint8_t uint8_t; /* opaque */
 typedef void (*BuiltinMethod)(scr_entref_t);

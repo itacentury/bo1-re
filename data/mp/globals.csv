@@ -23,7 +23,7 @@ addr,name,type,size,subsystem,confidence,notes
 0x0170ECEC,sv_serverFrameRunning,int,,sv,guess,"set by SV_WakeServer, cleared by the server thread when its frame is done and by SV_WaitServer"
 0x018950A8,playlistTable,PlaylistEntry[64],,ui,likely,"stride 0x98, the base 0x440910 / 0x43F020 address it from; +0x54 first rotation entry, +0x58 rotation entry count. +0x10 rule string, +0x68 the maxparty key (parser 0x445CD0, read by Playlist_GetMaxPartySize 0x43F398), not the lobby's player limit. Silinium's T5_PlaylistEntries (0x18950B8) is the same table 0x10 further in. Name inferred"
 0x01898250,playlistRotationEntries,PlaylistRotationEntry[],,ui,likely,"16 bytes each, +0 map name, +4 gametype name (read by 0x440910). Name inferred"
-0x018F019C,dvar_modifiedFlags,int,4,dvar,likely,"Dvar_SetVariant ORs the flags of every changed dvar in (0x4C8788). Name from CoD4"
+0x018F019C,dvar_modifiedFlags,int,4,dvar,likely,Dvar_SetVariant ORs the flags of every changed dvar in (0x4C8788). Name from CoD4
 0x018F01A0,g_dvarCount,int,4,dvar,confirmed,compared against 0x1000
 0x018F01A4,g_dvarReadLock,volatile int,4,dvar,likely,lwarx/stwcx reader counter
 0x018F01A8,g_dvarWriteLock,volatile int,4,dvar,likely,lwarx/stwcx writer counter
@@ -32,6 +32,10 @@ addr,name,type,size,subsystem,confidence,notes
 0x019611B4,dvar_cheats_ptr,dvar_t *,4,dvar,guess,"when non-null and current.enabled==0, CHEAT dvars are forced to reset value"
 0x019611BC,s_sortedDvars,dvar_t *[4096],0x4000,dvar,confirmed,appended on creation
 0x019651BC,g_dvarsSorted,bool,4,dvar,likely,cleared when a dvar is created
+0x01B28A08,recActive,uint8_t,1,rec,guess,"guards every cellRec call (Open 0x56785C, QueryMemSize 0x5677BC, Stop 0x5676E8, Close 0x567984; Start has no caller). BSS and only ever set to 0 (in Rec_Callback): no store of a 1 found, so recording looks unreachable in the retail game (unverified, a store through an unresolved base register would be missed; journal 52)"
+0x01B29450,voiceInitialized,uint8_t,1,voice,likely,set to 1 as the last store of a successful Voice_Init; guards Voice_Shutdown. Name inferred
+0x01B29451,voiceDisabled,uint8_t,1,voice,likely,"voice off while set: no mic read (0x56B3F8), incoming voice dropped (0x56AA80). Written by Voice_SetDisabled and the store in Voice_Init (0x56AEF8). Name inferred (journal 51). The call at 0x26D218 (in 0x26C6C0) sets it to sceNpManagerGetChatRestrictionFlag() != 0, the PSN chat restriction"
+0x01B29468,voiceRestrictedPopupShown,uint8_t,1,voice,guess,once-per-session marker of the chat restriction popup in Voice_CheckChatRestriction. Name inferred
 0x01EA05C0,scr_errorMessage,char[1024],0x400,gsc,likely,buffer filled by Scr_Error
 0x02028CB4,statsDDLDef,ddlDef_t *,,live,likely,"DDL_Load(""ddl_mp/stats.ddl"") result stored by 0x6A0208"
 0x02028CB8,statsDDLRootState,ddlState_t,,live,likely,"root state of stats.ddl; first argument of DDL_MoveToPath in Cmd_statSetByName_f; followed by cached sub-states (CacLoadouts at 0x2028CC8, emblemstats, clantagstats, consoleinfo …)"

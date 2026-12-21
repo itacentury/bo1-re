@@ -37,6 +37,10 @@
 #define BO1_dvar_cheats_ptr 0x019611B4u /* dvar_t * (guess) */
 #define BO1_s_sortedDvars 0x019611BCu /* dvar_t *[4096] (confirmed) */
 #define BO1_g_dvarsSorted 0x019651BCu /* bool (likely) */
+#define BO1_recActive 0x01B28A08u /* uint8_t (guess) */
+#define BO1_voiceInitialized 0x01B29450u /* uint8_t (likely) */
+#define BO1_voiceDisabled 0x01B29451u /* uint8_t (likely) */
+#define BO1_voiceRestrictedPopupShown 0x01B29468u /* uint8_t (guess) */
 #define BO1_scr_errorMessage 0x01EA05C0u /* char[1024] (likely) */
 #define BO1_statsDDLDef 0x02028CB4u /* ddlDef_t * (likely) */
 #define BO1_statsDDLRootState 0x02028CB8u /* ddlState_t (likely) */

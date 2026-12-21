@@ -37,6 +37,14 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x00309E30,,G_GetWeaponIndexForName,int G_GetWeaponIndexForName(const char *name),game,guess,matched from mp 0x00375548 (exact). forum list
 0x00323C08,,Sentient_GetMethod,BuiltinMethod Sentient_GetMethod(const char **pName),gsc,confirmed,references the sentient/threatbias method table 0xA35F08 (SP/ZM only)
 0x003249A8,,G_SpawnTurret,"void G_SpawnTurret(gentity_t *self, const char *weaponinfoname)",game,confirmed,"""Could not load turret '%s'"""
+0x00379760,,Sys_LoadSysModule,,common,likely,matched from mp 0x00565718 (exact). Voice_Init loads cellVoice (0x46) through it at 0x37F170
+0x00379F08,,main,,common,likely,"matched from mp 0x00565B30 (strings). In the database's ELF _start (bl at 0x104D4) goes to the SPRX loader patch at 0xA222E8 (not game code), which tail-calls main (journal 54)"
+0x0037E888,,Voice_SetDisabled,void Voice_SetDisabled(uint8_t disabled),voice,likely,"lis r9,0x11E / stb r3,0x5E89(r9) / blr (MP 0x56A450)"
+0x0037EAC8,,Voice_Shutdown,,voice,likely,matched from mp 0x0056A750 (exact)
+0x0037EDA8,,Voice_IncomingData,,voice,guess,matched from mp 0x0056AA80 (callee)
+0x0037EF20,,Voice_CheckChatRestriction,,voice,guess,matched from mp 0x0056ABF8 (strings); beq at 0x37EFA0 to the return 0x37EF44; called from 0x60E9F4
+0x0037F118,,Voice_Init,,voice,likely,"same code as MP 0x56ADF0: libvoice load at 0x37F170, store to voiceDisabled at 0x37F220. Found through the cellVoice stub callers (journal 51)"
+0x0037F628,,Voice_ReadMicrophone,,voice,guess,matched from mp 0x0056B3F8 (callee)
 0x003955C0,0x00A48598,Cbuf_AddServerText_f,void Cbuf_AddServerText_f(void),cmd,confirmed,empty client-side handler of every server command
 0x003955D0,,SV_Cmd_EndTokenizedString,void SV_Cmd_EndTokenizedString(void),cmd,guess,matched from mp 0x003996E8 (exact). forum list
 0x00395710,,Cmd_RemoveCommand,void Cmd_RemoveCommand(const char *name),cmd,likely,matched from mp 0x00399828 (exact). unlinks from cmd_functions
@@ -45,6 +53,7 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x00397160,,Cmd_AddCommand,"void Cmd_AddCommand(const char *name, void (*function)(void), cmd_function_t *allocedCmd)",cmd,guess,matched from mp 0x0039B280 (callee). links static cmd_function_t into cmd_functions
 0x003975A0,,SV_Cmd_TokenizeString,void SV_Cmd_TokenizeString(const char *text_in),cmd,guess,matched from mp 0x0039B6C0 (exact). forum list
 0x0039E6A8,,Com_Error,"void Com_Error(errorParm_t code, const char *fmt, ...)",common,guess,"matched from mp 0x003A2B38 (callee). ""Can't create dvar..."" with code 0; 138 call sites with format strings in r4"
+0x003A00B0,,Com_Init,,common,guess,"calls Voice_Init 0x37F118 once at boot, like MP Com_Init 0x3A1468. Name inferred"
 0x003B2B10,,Sys_Sleep,void Sys_Sleep(int msec),sys,guess,matched from mp 0x003D2B20 (exact). spin-wait in dvar locks with 0x32
 0x003B2C30,,Sys_GetValue,void *Sys_GetValue(int valueIndex),common,likely,thread-local value slots via r13 (TLS -0x6E90); index 4 = tokenized command args (argc at +0x21 words)
 0x003C33A8,,SV_GameSendServerCommand,"void SV_GameSendServerCommand(int clientNum, svscmd_type type, const char *text)",server,likely,"matched from mp 0x003E95F0 (exact). iprintlnbold: (-1, 0, va(""%s \""%s\"""", ...))"
