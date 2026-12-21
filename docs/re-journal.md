@@ -373,6 +373,18 @@ Found while making Silinium's Max Players apply without waiting for the next map
     gclient links, the session slots and the cgame of every client changed mid-match; Silinium
     doesn't, the value applies from the next map.
 
+## Thread-local buffers (MP)
+
+Found from a Silinium crash when Max Players called `Dvar_SetInt` on its own menu thread.
+
+50. **`va()` needs a game thread.** `va` (`0x4DB3D8`) takes its rotating buffer from
+    `Sys_GetValue` (`bl` at `0x4DB418`), which reads a slot table through the thread pointer
+    (`r13 - 0x6E94`, `0x3D2C40`). A thread a PRX creates has no such table: the pointer is
+    0 and the load at `0x3D2C58` faults (Data Storage, DAR `0x4` for index 1). Seen from
+    `Dvar_SetInt` (`0x4CB9F0`) → `Dvar_SetVariant` → `Dvar_ValueToString` (`0x4C860C`) →
+    `va`, so the dvar setters (and everything else that formats with `va`) only work on
+    game threads. A module has to queue such calls for a hook on the main thread.
+
 ## Open questions
 
 - Meaning of dvar flags `0x100`, `0x1000`, `0x2000`; field at `dvar_t+0x48`.

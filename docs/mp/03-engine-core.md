@@ -78,6 +78,9 @@ different modules (e.g. `sv_cheats` in SV, game and UI code), each with its own 
 `CmdArgs`: `nesting +0x0`, `argc[8] +0x84`, `argv[8] +0xA4`, indexed by `nesting`. The client
 instance is `Sys_GetValue(4)` (thread local), the server instance `sv_cmd_args` (`0x1461F74`,
 read by `SV_Cmd_ArgvBuffer` `0x3997C8`; `SV_Cmd_Argc` is inlined).
+`Sys_GetValue` (`0x3D2C40`) reads its slots through `r13 - 0x6E94`, which only game threads
+have; `va` (`0x4DB3D8`) uses slot 1 for its buffers, so anything that formats with `va` (the
+`Dvar_Set*` setters too) crashes on a thread a PRX creates (re-journal 50).
 
 `cmd_function_t` (0x14): `next +0x0`, `name +0x4`, `function +0x10` (an **OPD pointer**).
 Server commands are registered twice: in the client list with the empty stub, and in the
