@@ -319,6 +319,32 @@ Found while making Silinium keep the zoom level across respawns.
     checked one by one). Going above 18 would need every such array moved and every bound
     patched, on all consoles in the lobby. Not worth it; Silinium's Max Players stays at 18.
 
+## UAV Shows Ghost (MP)
+
+Found while making Silinium show Ghost players on the UAV.
+
+48. **The Ghost check of the UAV is on the client.** `0xEBC28` updates one compass actor
+    (enemy dot) per radar type. Its caller `0xEC290` runs for each player entity of the
+    snapshot and copies the client's 64-bit perk mask (`cg + 0x5DB3C + clientNum * 0x5D0`)
+    to `actor + 0x3C`. The other callers `0xEC788`, `0xECBC8` and `0xECDC0` write the same
+    actor array (including `actor + 0x3C`) and seem to add event pings (`actor + 0x24` =
+    time + duration, unverified); they all go through `0xEBC28`, so a patch there covers
+    them too. Bit 25 of the mask is `specialty_gpsjammer` (index in the
+    perk name table at `0xB30B0C`). The UAV sweep skips the ping update of a player with
+    that bit; the branch is at `0xEC264` (`bne cr1`, `0x4086FB84`). The other perk checks of
+    `0xEBC28` are separate: bit 33 `specialty_nomotionsensor` at `0xEBFA8`, bit 38
+    `specialty_quieter` behind a distance check at `0xEC218`. The Blackbird check at
+    `0xEBE5C` only runs while `perk_blackbirdShowsGpsJammer` is 0 (default 1), so the
+    Blackbird shows Ghost players anyway. The check is on the client: the snapshot carries
+    the position of a Ghost player anyway (static, unverified on console).
+
+    `0xEB4F8`, called from `0xEB938` while the UAV flag at `cg + 0x4F448` is set, loops over
+    all clients, writes the same actor array and has its own Ghost check on the UAV sweep, on
+    the same perk mask (branch at `0xEB8B8`, `bne cr7`, `0x409EFF48`). It seems to handle the
+    clients outside the snapshot (unverified). It takes the ping position from `actor + 4` /
+    `+ 8` (`0xEB7AC`–`0xEB7C8`), which it does not write itself. No writer of that position
+    for players outside the snapshot was found statically.
+
 ## Open questions
 
 - Meaning of dvar flags `0x100`, `0x1000`, `0x2000`; field at `dvar_t+0x48`.
@@ -347,3 +373,6 @@ Found while making Silinium keep the zoom level across respawns.
 - `XAssetEntry` field names other than `nextHash` are taken from the IW engine.
 - Variable zoom: the variant def flag at `+0x8C` that `PM_UpdateVariableZoom` requires, the
   `+0x0` name of `WeaponVariantDef`, and how the level wraps with `cg_adsZoomToggleStyle` 0.
+- UAV Shows Ghost (48): who writes the ping position (`actor + 4` / `+ 8`) of players outside
+  the snapshot. Their dot might show an old position; test on console. Names of `0xEBC28`,
+  `0xEC290` and `0xEB4F8`.
