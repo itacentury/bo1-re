@@ -363,8 +363,10 @@ Found while making Silinium's Max Players apply without waiting for the next map
     `+0x5664` / `+0x5660`). In a public online game the member then runs its own playlist
     rules through `0x440910` (`0x200A14`, after `0x1FFAE8` in the same handler). The online
     stock rules set `party_maxplayers` themselves (logged on the console: 6, 8, 12 or 18,
-    e.g. `party_minplayers 6;party_maxplayers 12;...`), so the member sets it back
-    (static, not yet seen on a member). `0x440910` runs three command sources: `exec
+    e.g. `party_minplayers 6;party_maxplayers 12;...`), yet a member in a public lobby keeps
+    the host's value (seen on two consoles: Max Players counted 12 → 1, one change per step,
+    the member's lobby followed). Why its rules at `0x200A14` don't set it back is not traced;
+    ring index `0xFF` or the check at `0x200874` (`0x6ABB18 > 3`) are guesses. `0x440910` runs three command sources: `exec
     default_xboxlive.cfg` and a string of the gametype entry (`0x18976A8 + gt * 0x34 + 0x28`)
     through `0x39C880` (`0x440F30`, `0x440F60`, queued, likely `Cbuf_AddText`), then the
     playlist rules at once (`0x440FDC`). Wager matches take `0x441340` and rejoin at
