@@ -177,6 +177,11 @@ index (u16) at `+0x144`.
   per-client data in `cg_t` (names at `+ i * 0x5D0 + 0x5DB04`), the scoreboard and the bit
   widths the netcode uses for client numbers.
 
+Per match the count is fixed at match start: the host sets `sv_maxclients` to
+`party_maxplayers` (`0x206480`, `0x2066B0`), `G_InitGame` copies it into
+`level.maxclients` (`level + 0x44`) and gives only those entities a gclient. The party join
+check reads `party_maxplayers` live (re-journal 49).
+
 More than 18 players would mean moving every 18-entry array into a bigger buffer and
 patching each loop bound, stride and end pointer in server, game, cgame, UI, party and
 netcode, and every console in the lobby would need the same patches.

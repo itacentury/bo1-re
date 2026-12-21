@@ -345,6 +345,34 @@ Found while making Silinium show Ghost players on the UAV.
     `+ 8` (`0xEB7AC`–`0xEB7C8`), which it does not write itself. No writer of that position
     for players outside the snapshot was found statically.
 
+## Max players per match (MP)
+
+Found while making Silinium's Max Players apply without waiting for the next map.
+
+49. **The match start fixes the player count, the party check reads it live.** The playlist
+    rule string (`party_maxplayers N`) only runs in `Playlist_SetRotationEntry`
+    (`0x440910`, `0x440FD8` → `0x39D010`), and the lobby UI reads the dvar
+    `party_maxplayers`, so a new rule shows up only with the next rotation. Setting the dvar
+    works at once: `NetMsg_memberJoin` checks the member count against it (`0x213608`), and
+    `Party_SendPartyState` sends `party_maxplayers - privateSlots` and `privateSlots`
+    (`0x2092D8`–`0x2092FC`), from which a member sets its own dvar (`0x1FFAE8`, party
+    `+0x5664` / `+0x5660`). In a public online game the member then runs its own playlist
+    rules through `0x440910` (`0x200A14`), which may set it back (unverified).
+    At match start the host's `0x206480` sets `sv_maxclients` (`0x14B4A88`, the
+    `com_maxclients` dvar) to `party_maxplayers` (`0x2066A0`–`0x2066B0`). `SV_DirectConnect`
+    rejects with `EXE_SERVERISFULL` against it (`0x3E7030`) and the server loops run up to
+    it. `G_InitGame` copies it into `level.maxclients` (`level + 0x44`, `0x2EEF8C`) and
+    links `g_entities[i].client` (`+0x144`) only for `i < level.maxclients`
+    (`0x2EEFD0` ff.). `level + 0xC` starts at 30 (`0x2EF188`), likely the first entity
+    `G_Spawn` hands out (unverified). `svs.clients` gets 18 slots
+    (the init paths pass 18 at `0x1C7114` / `0x1CF024`, not traced to the end). The
+    matchmaking session slots come from `party_maxplayers` through `0x20C980` at session
+    creation and match start (`0x1D2100`, `0x1F7260`), not on a later dvar change.
+    So in a running match `party_maxplayers` can be lowered (limits joins) and raised back
+    up to `sv_maxclients`. Above that would need `sv_maxclients`, `level.maxclients`, the
+    gclient links, the session slots and the cgame of every client changed mid-match; Silinium
+    doesn't, the value applies from the next map.
+
 ## Open questions
 
 - Meaning of dvar flags `0x100`, `0x1000`, `0x2000`; field at `dvar_t+0x48`.
