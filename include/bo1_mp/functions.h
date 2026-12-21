@@ -203,6 +203,9 @@ static const opd_t bo1_opd_NetMsg_Dispatch = { 0x00203AD8u, BO1_TOC };
 typedef void (*Party_WriteMembers_t)(PartyData_s *party, int unknown, int firstMember, int targetMember, msg_t *msg);
 static const opd_t bo1_opd_Party_WriteMembers = { 0x00204820u, BO1_TOC };
 
+/* guess: host side match start: sets g_gametype, then sv_maxclients = party_maxplayers (0x2066A0-0x2066B0). Name inferred */
+#define BO1_ADDR_Party_StartMatch 0x00206480u
+
 /* likely: returns unless the local player hosts the party (0x1E7068); copies ui_mapname / ui_gametype into party_mapname / party_gametype (0x1EAE70 / 0x1EAE38) and sends partystate. Name inferred */
 #define BO1_ADDR_Party_UpdateState 0x00207770u
 typedef void (*Party_UpdateState_t)(PartyData_s *party);
@@ -211,11 +214,19 @@ static const opd_t bo1_opd_Party_UpdateState = { 0x00207770u, BO1_TOC };
 /* guess: host side partystate sender ('%ipartystate' at 0x209188/0x2094C0), only caller of Party_WriteMembers; 29 callers incl. NetMsg_memberJoin, NetMsg_leaderdis. Name inferred */
 #define BO1_ADDR_Party_SendPartyState 0x00208DB0u
 
+/* guess: called with party_maxplayers - private slots at session creation (0x1D2100) and match start (0x1F7260); argument order unverified. Name inferred */
+#define BO1_ADDR_Party_SetSessionSlots 0x0020C980u
+
 /* likely: Runs only when local is party host (party+0x570C). Reads member name via MSG_ReadString (0x3B1008, cap 0x400) then I_strncpyz into 0x20 buf before Party_IsBanned; clan tag I_strncpyz into 5; fixed structs via MSG_ReadData (0x3B0230) with constant lengths 8/0x24. All reads bounded (audited 2026-11-05). */
 #define BO1_ADDR_NetMsg_memberJoin 0x00213270u
 #define BO1_GAME_OPD_NetMsg_memberJoin 0x00B47E50u /* the game's own descriptor */
 typedef void (*NetMsg_memberJoin_t)(party_t *party, const char *name, ...);
 static const opd_t bo1_opd_NetMsg_memberJoin = { 0x00213270u, BO1_TOC };
+
+/* likely: formats MENU_LOBBYPLAYERCOUNT from party_playerCount and party_maxplayers into party_lobbyPlayerCount (0x21B308) and party_partyPlayerCount (MENU_LOBBYPLAYERCOUNT_RECOMMENDED / MENU_PARTYPLAYERCOUNT by mode), the strings the lobby menus show (playerlist.inc); called from Party_UpdateState (0x2077CC) and Party_SendPartyState (0x209430) among others. Name inferred */
+#define BO1_ADDR_Party_UpdatePlayerCountStrings 0x0021B278u
+typedef void (*Party_UpdatePlayerCountStrings_t)(PartyData_s *party);
+static const opd_t bo1_opd_Party_UpdatePlayerCountStrings = { 0x0021B278u, BO1_TOC };
 
 /* likely: 104 callers; the header is returned through a hidden pointer in r3 (type in r4), Material_Register/Material_RegisterHandle pass (6, name, 1, -1). Lookup: hash mod 30000 (mulli 0x7530) into db_hashTable (0xF3E97C, u16 entry indices), entries at g_assetEntryPool (0xEC8C74) * 16, chain via +0xA. A miss waits while a zone loads, then links a default entry under the name (0x25E918, only caller); Com_Error once the entry pool is full */
 #define BO1_ADDR_DB_FindXAssetHeader 0x002601A0u
@@ -726,6 +737,11 @@ static const opd_t bo1_opd_UI_AssetCache = { 0x00430770u, BO1_TOC };
 #define BO1_ADDR_Playlist_GetSlot 0x0043F020u
 typedef int (*Playlist_GetSlot_t)(int localClientNum, int playlist);
 static const opd_t bo1_opd_Playlist_GetSlot = { 0x0043F020u, BO1_TOC };
+
+/* likely: returns the maxparty key of playlist slot (playlistTable + slot * 0x98 + 0x68), 0 and popup_gettingdata when the playlists are not loaded (0x6BC268); debug string "GetPlaylistMaxPartySize() = %d" at 0x480AA0. Callers choose flags 0x42F (> 1) or 0x72F, meaning unknown. Name inferred */
+#define BO1_ADDR_Playlist_GetMaxPartySize 0x0043F398u
+typedef int (*Playlist_GetMaxPartySize_t)(int localClientNum, int slot);
+static const opd_t bo1_opd_Playlist_GetMaxPartySize = { 0x0043F398u, BO1_TOC };
 
 /* likely: sets ui_mapname / ui_gametype (and xblive_rankedmatch, party_teambased, ...) from rotation entry 0x1898250 + (first + rotationIndex) * 16 of the current playlist (first +0x54, count +0x58 of the playlist slot); 0xFF = none. Wager matches use wagerCategory instead. Name inferred */
 #define BO1_ADDR_Playlist_SetRotationEntry 0x00440910u

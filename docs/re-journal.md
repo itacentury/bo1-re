@@ -351,13 +351,27 @@ Found while making Silinium's Max Players apply without waiting for the next map
 
 49. **The match start fixes the player count, the party check reads it live.** The playlist
     rule string (`party_maxplayers N`) only runs in `Playlist_SetRotationEntry`
-    (`0x440910`, `0x440FD8` → `0x39D010`), and the lobby UI reads the dvar
-    `party_maxplayers`, so a new rule shows up only with the next rotation. Setting the dvar
+    (`0x440910`, `0x440FD8` → `0x39D010`), so a new rule shows up only with the next
+    rotation. The lobby UI does not read the dvar: it shows the string dvars
+    `party_lobbyPlayerCount` / `party_partyPlayerCount` (`dvarString` in the menus), which
+    `Party_UpdatePlayerCountStrings` (`0x21B278`) builds from `party_playerCount` and
+    `party_maxplayers`, only when `Party_UpdateState`, `Party_SendPartyState` or a join or
+    leave calls it (seen on the console: the dvar was 6, the lobby still showed 12). Setting the dvar
     works at once: `NetMsg_memberJoin` checks the member count against it (`0x213608`), and
     `Party_SendPartyState` sends `party_maxplayers - privateSlots` and `privateSlots`
     (`0x2092D8`–`0x2092FC`), from which a member sets its own dvar (`0x1FFAE8`, party
     `+0x5664` / `+0x5660`). In a public online game the member then runs its own playlist
-    rules through `0x440910` (`0x200A14`), which may set it back (unverified).
+    rules through `0x440910` (`0x200A14`, after `0x1FFAE8` in the same handler). The online
+    stock rules set `party_maxplayers` themselves (logged on the console: 6, 8, 12 or 18,
+    e.g. `party_minplayers 6;party_maxplayers 12;...`), so the member sets it back
+    (static, not yet seen on a member). `0x440910` runs three command sources: `exec
+    default_xboxlive.cfg` and a string of the gametype entry (`0x18976A8 + gt * 0x34 + 0x28`)
+    through `0x39C880` (`0x440F30`, `0x440F60`, queued, likely `Cbuf_AddText`), then the
+    playlist rules at once (`0x440FDC`). Wager matches take `0x441340` and rejoin at
+    `0x440F74`. In a host test the dvar kept Silinium's value, so the cfg and the gametype
+    string do not seem to set it (no rotation was watched, unverified). The playlist int at
+    `+0x68` of `playlistTable` is the `maxparty` key (parser `0x445CD0`, read only by
+    `Playlist_GetMaxPartySize` `0x43F398`), not the player limit.
     At match start the host's `0x206480` sets `sv_maxclients` (`0x14B4A88`, the
     `com_maxclients` dvar) to `party_maxplayers` (`0x2066A0`–`0x2066B0`). `SV_DirectConnect`
     rejects with `EXE_SERVERISFULL` against it (`0x3E7030`) and the server loops run up to
