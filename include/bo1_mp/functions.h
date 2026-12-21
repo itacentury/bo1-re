@@ -178,6 +178,11 @@ static const opd_t bo1_opd_CL_ParseGamestate = { 0x001D8D08u, BO1_TOC };
 typedef void (*CL_ParseServerMessage_t)(int localClientNum, msg_t *msg);
 static const opd_t bo1_opd_CL_ParseServerMessage = { 0x001D9640u, BO1_TOC };
 
+/* likely: 0 unless +0x5718 and +0x5714 are set, else counts the members whose status byte (+0x11B0, stride 0x220) is above 2. Name inferred */
+#define BO1_ADDR_Party_GetMemberCount 0x001E6748u
+typedef int (*Party_GetMemberCount_t)(PartyData_s *party);
+static const opd_t bo1_opd_Party_GetMemberCount = { 0x001E6748u, BO1_TOC };
+
 /* likely: adds to the ban list at LobbyParty (0xD53910) + 0x53CC, 16 x 0x24; only game caller is SV_BanClient */
 #define BO1_ADDR_Party_BanName 0x001E7338u
 typedef void (*Party_BanName_t)(const char *name);
@@ -223,7 +228,7 @@ static const opd_t bo1_opd_Party_UpdateState = { 0x00207770u, BO1_TOC };
 typedef void (*NetMsg_memberJoin_t)(party_t *party, const char *name, ...);
 static const opd_t bo1_opd_NetMsg_memberJoin = { 0x00213270u, BO1_TOC };
 
-/* likely: formats MENU_LOBBYPLAYERCOUNT from party_playerCount and party_maxplayers into party_lobbyPlayerCount (0x21B308) and party_partyPlayerCount (MENU_LOBBYPLAYERCOUNT_RECOMMENDED / MENU_PARTYPLAYERCOUNT by mode), the strings the lobby menus show (playerlist.inc); called from Party_UpdateState (0x2077CC) and Party_SendPartyState (0x209430) among others. Name inferred */
+/* likely: formats MENU_LOBBYPLAYERCOUNT from party_playerCount and party_maxplayers into party_lobbyPlayerCount (0x21B308) and party_partyPlayerCount (MENU_LOBBYPLAYERCOUNT_RECOMMENDED / MENU_PARTYPLAYERCOUNT by mode), the strings the lobby menus show (playerlist.inc); called from Party_UpdateState (0x2077CC) and Party_SendPartyState (0x209430) among others, with either party, so the last call decides. A party without members (Party_GetMemberCount 0) sets both dvars to '' (0x21B478). Name inferred */
 #define BO1_ADDR_Party_UpdatePlayerCountStrings 0x0021B278u
 typedef void (*Party_UpdatePlayerCountStrings_t)(PartyData_s *party);
 static const opd_t bo1_opd_Party_UpdatePlayerCountStrings = { 0x0021B278u, BO1_TOC };
