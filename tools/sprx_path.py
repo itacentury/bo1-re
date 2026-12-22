@@ -8,25 +8,41 @@ import sys
 
 from self2elf import extract
 
-# lis r3,HI / ori r3,r3,LO / li r4,0 / li r5,0 / li r11,0x1E0 (sys_prx_load_module) / sc
+# MP: lis r3,HI / ori r3,r3,LO / li r4,0 / li r5,0 / li r11,0x1E0 (sys_prx_load_module) / sc
 LOADER = re.compile(rb"\x3c\x60(..)\x60\x63(..)\x38\x80\x00\x00\x38\xa0\x00\x00\x39\x60\x01\xe0\x44\x00\x00\x02",
                     re.DOTALL)
-# The path overwrites the "GCC: (GNU) 4.1.1 (SDK330, $Rev: 3378 $)" .comment string of an embedded
-# SPU ELF: 39 characters + NUL.
+# SP/ZM: addic r3,r3,IMM / li r11,0x1E0 / li r4,0 / li r5,0 / sc. The bl before it returns its own return
+# address in r3, which is the address of the addic, so the path is at the match + IMM.
+LOADER_SP_ZM = re.compile(rb"\x30\x63(..)\x39\x60\x01\xe0\x38\x80\x00\x00\x38\xa0\x00\x00\x44\x00\x00\x02",
+                          re.DOTALL)
+# MP: the path overwrites the "GCC: (GNU) 4.1.1 (SDK330, $Rev: 3378 $)" .comment string of an embedded
+# SPU ELF: 39 characters + NUL. SP/ZM: the path is followed by zeros, the same size fits.
 SLOT_SIZE = 40
 
 
 def path_offset(data: bytes, elf: bytes, header_len: int) -> int:
-    hits = list(LOADER.finditer(elf))
-    if len(hits) != 1:
-        sys.exit(f"no SPRX loader found ({len(hits)} matches)")
-    hi, lo = struct.unpack(">HH", hits[0].group(1) + hits[0].group(2))
-    va = hi << 16 | lo
     phoff = struct.unpack(">Q", elf[0x20:0x28])[0]
     phnum = struct.unpack(">H", elf[0x38:0x3A])[0]
+    segments = []
     for i in range(phnum):
         p_type, _, p_offset, p_vaddr, _, p_filesz = struct.unpack(">IIQQQQ", elf[phoff + i * 56:phoff + i * 56 + 40])
-        if p_type == 1 and p_vaddr <= va and va + SLOT_SIZE <= p_vaddr + p_filesz:
+        if p_type == 1:
+            segments.append((p_offset, p_vaddr, p_filesz))
+
+    mp_hits = list(LOADER.finditer(elf))
+    sp_zm_hits = list(LOADER_SP_ZM.finditer(elf))
+    if len(mp_hits) + len(sp_zm_hits) != 1:
+        sys.exit(f"no SPRX loader found ({len(mp_hits)} MP, {len(sp_zm_hits)} SP/ZM matches)")
+    if mp_hits:
+        hi, lo = struct.unpack(">HH", mp_hits[0].group(1) + mp_hits[0].group(2))
+        va = hi << 16 | lo
+    else:
+        off = sp_zm_hits[0].start()
+        imm = struct.unpack(">h", sp_zm_hits[0].group(1))[0]
+        va = next((v + off - o + imm for o, v, size in segments if o <= off < o + size), 0)
+
+    for p_offset, p_vaddr, p_filesz in segments:
+        if p_vaddr <= va and va + SLOT_SIZE <= p_vaddr + p_filesz:
             return header_len + p_offset + va - p_vaddr
     sys.exit(f"path address {va:#x} not inside a PT_LOAD")
 
