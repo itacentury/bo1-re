@@ -449,6 +449,31 @@ their memory. Addresses are MP; the SP/ZM ones are in `data/sp_zm`.
     thread, which polls the module list once a second, ran the voice removal before it moved
     into `module_start`).
 
+## Map vote and host migration (MP)
+
+Traced for Silinium's map vote fixes. All of it is static, nothing was seen on a console. How it
+works is described in `docs/mp/05-network.md`.
+
+55. **The map draw is predictable at the end of a bag and ignores map packs as a last resort.**
+    `Playlist_PickRotationEntry` (`0x441930`) refills the tickets only when no allowed entry has
+    one left, so the last entry of a bag is known in advance. If no other entry is allowed it
+    returns entry 0, even if someone lacks that map. Random only leaves out the current entry
+    (Next), it can draw Previous. One map offered with two gametypes is not a bug.
+56. **`party_vetoPercentRequired` is dead.** It is registered (`0x1E90E8`) but never read, the
+    option with the most votes wins (`0x203C38`). `party_vetoPassed` never becomes 1 either, its source
+    `+0x56E4` is always 0.
+57. **A new host counts a decided vote again.** `Party_BecomeHost` (`0x1EC228`) opens the vote
+    (`0x1E882C`) and falls back to state `0x20` when the countdown was running, so the next
+    countdown counts again. The clients still hold their votes and send them again after 200 ms, so
+    clearing them on the host doesn't help. With random or previous the map changes twice.
+58. **A new host doesn't draw a map.** `Party_NextRotationMap` (`0x1F0268`) is only called at the
+    lobby's creation (`0x1F03D8`) and at the lobby start as host (`0x1F18FC`). If the host leaves
+    after a match before its new ring reached the members, the new host offers the map just played
+    as Next.
+59. **Some lobbies stay without a map vote after a migration, cause unknown.** Reported by a
+    player. The two candidates are in `05-network.md`; Silinium logs the party state to tell them
+    apart.
+
 ## Open questions
 
 - Meaning of dvar flags `0x100`, `0x1000`, `0x2000`; field at `dvar_t+0x48`.
@@ -483,3 +508,7 @@ their memory. Addresses are MP; the SP/ZM ones are in `data/sp_zm`.
 - Module memory (53): how much is left in ZM, in a match and with the store's NP commerce
   module (`0x44`) loaded. Whether anything stores a 1 to `recActive` (`0x1B28A08`, 52). What
   `Voice_IsTalking` (`0x56AD20`) returns, and the names of the voice functions (all inferred).
+- Map vote (55): the real weights of the rotation entries (`playlists_mp.info` comes from the
+  playlist download and was not available), and the PS3 menu's condition for the lock on Previous.
+- Host migration (59): the state of a lobby that stays without a map vote. What `0x68C278`
+  returns, and `0x698C98`, which suppresses the host timeout (`0x1FC3D0`).

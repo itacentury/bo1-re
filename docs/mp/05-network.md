@@ -158,6 +158,87 @@ mode (receiver `NetMsg_partystate` `0x2023B0` → `0x200B68` → `0x1FF598`):
 Not confirmed on the console yet; the member branch at `0x20086C` has a further condition
 (`0x6ABB18(...) <= 3`) that was not followed.
 
+### Map vote
+
+Traced statically (journal 55-58), names inferred, not seen on a console. Public lobbies only
+(LobbyParty `0xD53910`). Party fields:
+
+| Offset | Type | Meaning |
+|---|---|---|
+| `+0x56E8` | byte | vote open, in `partystate` |
+| `+0x571C` / `+0x5720` | int | own vote / when it was cast |
+| `+0x5724` | byte | vote due, set with the countdown (`0x20F2B4`) |
+| `+0x57C4` | int | mask of the map packs everyone has |
+| `+0x57CC` | int | end of the countdown |
+| `+0x57D0` | int | end of the minimum lobby time |
+| `+0x57DC` | byte | state bits: 1 host edits settings, 2 below the matched count, 4 waiting for players, 8 making teams, `0x10` countdown, `0x20` minimum lobby time, `0x40` wager check |
+| member `+0xDC` | int | the member's vote: 1 next, 2 previous, 3 random |
+
+1. A host that starts the lobby (`Party_StartLobby` `0x1F13F8`, also after a match) opens the
+   vote, sets the minimum lobby time (`party_minLobbyTime`, 45 s) and draws a map with
+   `Party_NextRotationMap` (`0x1F0268`). "Next" is the ring's current entry, "Previous" the one
+   before it. At creation `0x1F0380` draws both.
+2. `xpartyveto` sets the own vote (`Party_SetLocalVote` `0x1FB330`), with splitscreen on the host
+   for all local players. A client compares it with its member entry and sends it again every
+   200 ms while they differ (`0x1FBB90`).
+3. With enough players the host starts the countdown (`party_pregameStartTimerLength` 5 s +
+   `party_gameStartTimerLength` 10 s, state `0x10`). The next host frame counts the vote once
+   (`Party_ApplyVote` `0x207968`) and closes it. A tie goes to next, then random, then previous
+   (`0x203C38`). Without votes it is therefore next.
+4. Random draws again with `Party_NextRotationMap`, previous goes one ring slot back.
+
+**The draw** (`Playlist_PickRotationEntry` `0x441930`) is a bag: each rotation entry has a weight
+(`+8`) and remaining tickets (`+0xC`). It draws among the entries other than the current one whose
+map pack everyone has, weighted by the tickets, and takes one ticket. Only when none of them has a
+ticket left are all reset to their weights. If there is no such entry at all, it returns entry 0
+without checking its map pack. Entries are compared by index, so the same map with another
+gametype can be offered next to the current one (intended: Mosh Pit, Nuketown 24/7).
+
+**Lock on Previous**: when Previous wins, `party_isPreviousMapVoted` becomes 1 (`0x203CC0`) and
+goes to the members in `partystate` (`0x209328`). The lobby start of LobbyParty skips the reset
+(`0x1F182C` instead of `0x1F1784`), so it lasts into the next lobby: a map that was voted back
+once cannot be voted back again. Next or random winning clears it. The host doesn't check it in
+`NetMsg_veto`. That the menu locks the row by this dvar is inferred: the PC rawfiles don't have
+the condition and the PS3 menus were not available.
+
+### Host migration
+
+Traced statically (journal 57-59), names inferred, not seen on a console. Party fields:
+
+| Offset | Type | Meaning |
+|---|---|---|
+| `+0x8` | byte | migrating |
+| `+0xC` | int | migration sequence, mod 4, in `partystate` |
+| `+0x10` | int | start of the migration |
+| `+0x5658` | int | last message of the host |
+| `+0x56EA` | byte | the host wants to migrate |
+| `+0x570C` | int | local player is host |
+| `+0x5710` | int | joining |
+| `+0x5714` | int | active, all that the menu's `InLobby()` (`0x4821B8`) checks |
+| `+0x5718` | int | running: 1 in the lobby, 0 during a match |
+
+1. The host asks for a better one (`findbest`, `0x2187F8`), or a member has not heard from it for
+   `party_clientTimeout` (24 s, `0x1FC080`), or the connection to its game was lost (`0x1FC468`).
+   The last two go through `Party_HostUnreachable` (`0x1FA210`): only LobbyParty in a public
+   online game migrates, any other party ends.
+2. Everyone nominates a member (`0x2184F8`), `Party_MigrationFrame` (`0x218AE8`) counts. Without a
+   result after `party_maxMigrationTime` (10 s) the lobby ends (`0x216178`).
+3. The winner runs `Party_BecomeHost` (`0x1EC228`). The others accept its `partystate` because the
+   sequence differs, which clears `+0x8`.
+
+During the countdown `IsPartyReady` (`0x47D9F8`) hides the vote. If the host vanishes then, its
+members sit in a lobby without a map vote for up to 24 + 10 s.
+
+Seen by players but not explained: a lobby that stays without a map vote after a migration. Two
+states would look like that, neither is proven:
+
+- LobbyParty active with `+0x5718` = 0 while the lobby menu is open. `IsPartyReady` hides the vote
+  in state 4, and `0x218AE8` returns before its time limit (`0x218CC4`), so a migration would never
+  end. No path that leaves it like this was found.
+- The private party loses its leader during a public lobby. `0x1F8388` then closes
+  `menu_xboxlive_lobby` as well and queues `xstartprivateparty` to leave the lobby, a command that
+  does nothing while `0x68C278` returns true.
+
 ## Demonware
 
 Demonware hosts: `cod7-ps3-{auth,lobby}.{prod,dev,cert}.demonware.net`,
