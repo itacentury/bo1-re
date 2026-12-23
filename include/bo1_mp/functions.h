@@ -314,6 +314,11 @@ static const opd_t bo1_opd_NetMsg_memberJoin = { 0x00213270u, BO1_TOC };
 /* likely: the old host won the migration; if it is no good host 0x216178 with @MENU_NOGOODHOST. Name inferred */
 #define BO1_ADDR_Party_StayHost 0x00216260u
 
+/* likely: stores the own nomination and sends it to all members (nominee). The game passes preferred 0 (0x2184F8), receivers compare it first (0x21A944). Names inferred */
+#define BO1_ADDR_Party_SendNomination 0x002164C8u
+typedef void (*Party_SendNomination_t)(PartyData_s *party, int localClientNum, int nominee, bool preferred, int bandwidth, int natType, bool flag);
+static const opd_t bo1_opd_Party_SendNomination = { 0x002164C8u, BO1_TOC };
+
 /* likely: sets +0x8 (migrating), clears the nominations and sends the own one. Name inferred */
 #define BO1_ADDR_Party_NominateHost 0x002184F8u
 typedef void (*Party_NominateHost_t)(PartyData_s *party, int localClientNum);
