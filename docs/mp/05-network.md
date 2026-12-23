@@ -184,15 +184,19 @@ Traced statically (journal 55-58), names inferred, not seen on a console. Public
 3. With enough players the host starts the countdown (`party_pregameStartTimerLength` 5 s +
    `party_gameStartTimerLength` 10 s, state `0x10`). The next host frame counts the vote once
    (`Party_ApplyVote` `0x207968`) and closes it. A tie goes to next, then random, then previous
-   (`0x203C38`). Without votes it is therefore next.
+   (`0x203C38`). Without votes it is therefore next. A closed vote is not counted again, the host
+   frame checks `+0x56E8` before its only call of `Party_ApplyVote` (`0x20EBD0`). An aborted
+   countdown doesn't open the vote again.
 4. Random draws again with `Party_NextRotationMap`, previous goes one ring slot back.
 
 **The draw** (`Playlist_PickRotationEntry` `0x441930`) is a bag: each rotation entry has a weight
 (`+8`) and remaining tickets (`+0xC`). It draws among the entries other than the current one whose
 map pack everyone has, weighted by the tickets, and takes one ticket. Only when none of them has a
-ticket left are all reset to their weights. If there is no such entry at all, it returns entry 0
-without checking its map pack. Entries are compared by index, so the same map with another
-gametype can be offered next to the current one (intended: Mosh Pit, Nuketown 24/7).
+ticket left are all reset to their weights. The tickets never go below 0, both the draw
+(`0x441E28`) and `Playlist_RebuildWeights` (`0x4415E8`) check before they take one. If there is no
+such entry at all, it returns entry 0 without checking its map pack. Entries are compared by index,
+so the same map with another gametype can be offered next to the current one (intended: Mosh Pit,
+Nuketown 24/7).
 
 **Lock on Previous**: when Previous wins, `party_isPreviousMapVoted` becomes 1 (`0x203CC0`) and
 goes to the members in `partystate` (`0x209328`). The lobby start of LobbyParty skips the reset
@@ -238,6 +242,10 @@ running, meaning inferred) with `party_requestMigrateDuringAutoStartIfStreaming`
 a value that is probably the NAT type (`0x68FDA0`, lower wins), a further flag (set wins),
 bandwidth (`0x68C2A8`, higher wins), then the current host, then the lower slot. The game always
 nominates itself with preferred 0 (`0x2184F8`), but takes a 1 over from others.
+
+`Party_StartLobby` sets the state of LobbyParty to `0x20` on every console, members included
+(`0x1F1848`), so no countdown bit of the last lobby is left. A member's `+0x56E8` is not reset: it
+keeps the closed vote of the last lobby until the first `partystate`.
 
 During the countdown `IsPartyReady` (`0x47D9F8`) hides the vote. If the host vanishes then, its
 members sit in a lobby without a map vote for up to 24 + 10 s.
