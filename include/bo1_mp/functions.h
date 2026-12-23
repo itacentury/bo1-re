@@ -3,6 +3,16 @@
 #pragma once
 #include "types.h"
 
+/* likely: 30 bit result, state per thread */
+#define BO1_ADDR_rand 0x00041980u
+typedef int (*rand_t)(void);
+static const opd_t bo1_opd_rand = { 0x00041980u, BO1_TOC };
+
+/* likely: seeded in Com_Init, state per thread */
+#define BO1_ADDR_srand 0x00041C34u
+typedef void (*srand_t)(unsigned int seed);
+static const opd_t bo1_opd_srand = { 0x00041C34u, BO1_TOC };
+
 /* likely: wraps the vscanf core; used with "%x" by the inspect commands */
 #define BO1_ADDR_sscanf 0x00041C94u
 typedef int (*sscanf_t)(const char *s, const char *fmt, ...);
@@ -183,6 +193,11 @@ static const opd_t bo1_opd_CL_ParseServerMessage = { 0x001D9640u, BO1_TOC };
 typedef int (*Party_GetMemberCount_t)(PartyData_s *party);
 static const opd_t bo1_opd_Party_GetMemberCount = { 0x001E6748u, BO1_TOC };
 
+/* likely: members with status above 2 whose +0xDC equals vote. Name inferred */
+#define BO1_ADDR_Party_CountVotes 0x001E6A20u
+typedef int (*Party_CountVotes_t)(PartyData_s *party, int vote);
+static const opd_t bo1_opd_Party_CountVotes = { 0x001E6A20u, BO1_TOC };
+
 /* likely: adds to the ban list at LobbyParty (0xD53910) + 0x53CC, 16 x 0x24; only game caller is SV_BanClient */
 #define BO1_ADDR_Party_BanName 0x001E7338u
 typedef void (*Party_BanName_t)(const char *name);
@@ -193,15 +208,69 @@ static const opd_t bo1_opd_Party_BanName = { 0x001E7338u, BO1_TOC };
 typedef int (*Party_IsBanned_t)(const char *name);
 static const opd_t bo1_opd_Party_IsBanned = { 0x001E7830u, BO1_TOC };
 
-/* guess: public online game only (0x39EC58): picks the next rotation index (0x441930), pushes it into the LobbyParty map ring (+0x676D, current slot +0x6778, 8 entries), Party_UpdateState, then 0x440910 for the host. Name inferred */
+/* likely: host migration, the local player won: rebuilds the tickets, opens the vote (0x1E882C), sequence +0xC + 1, state 0x20 unless it was waiting (4), Party_UpdateState. Draws no map. Name inferred */
+#define BO1_ADDR_Party_BecomeHost 0x001EC228u
+typedef void (*Party_BecomeHost_t)(PartyData_s *party, int localClientNum);
+static const opd_t bo1_opd_Party_BecomeHost = { 0x001EC228u, BO1_TOC };
+
+/* likely: xplaylistchoosegame. Public online game only (0x39EC58): picks the next rotation index (0x441930), pushes it into the LobbyParty map ring (+0x676D, current slot +0x6778, 8 entries), Party_UpdateState, then 0x440910 for the host. Callers: host creation (0x1F03D8) and lobby start as host (0x1F18FC), not Party_BecomeHost. Name inferred */
 #define BO1_ADDR_Party_NextRotationMap 0x001F0268u
 typedef void (*Party_NextRotationMap_t)(int localClientNum);
 static const opd_t bo1_opd_Party_NextRotationMap = { 0x001F0268u, BO1_TOC };
+
+/* likely: lobby creation: draws Next with 0x1F0268 and another entry for the ring slot before it (Previous). Name inferred */
+#define BO1_ADDR_Party_InitRotationMaps 0x001F0380u
+typedef void (*Party_InitRotationMaps_t)(int localClientNum);
+static const opd_t bo1_opd_Party_InitRotationMaps = { 0x001F0380u, BO1_TOC };
+
+/* likely: xplaylistchoosepreviousgame: current ring slot = 0xFF, slot index one back, Party_UpdateState, 0x440910. Name inferred */
+#define BO1_ADDR_Party_PreviousRotationMap 0x001F0458u
+typedef void (*Party_PreviousRotationMap_t)(int localClientNum);
+static const opd_t bo1_opd_Party_PreviousRotationMap = { 0x001F0458u, BO1_TOC };
+
+/* likely: sets +0x5718 (running); as public host opens the vote, sets the minimum lobby time and calls Party_NextRotationMap. Runs on every console after a match. Name inferred */
+#define BO1_ADDR_Party_StartLobby 0x001F13F8u
+typedef void (*Party_StartLobby_t)(PartyData_s *party, int localClientNum);
+static const opd_t bo1_opd_Party_StartLobby = { 0x001F13F8u, BO1_TOC };
+
+/* likely: clears +0x5718 (running). Name inferred */
+#define BO1_ADDR_Party_StopLobby 0x001F2F28u
+typedef void (*Party_StopLobby_t)(PartyData_s *party, int localClientNum);
+static const opd_t bo1_opd_Party_StopLobby = { 0x001F2F28u, BO1_TOC };
+
+/* likely: ended by the host or lost: closes the lobby menus, for the private party too, and can queue xstartprivateparty. Name inferred */
+#define BO1_ADDR_Party_Ended 0x001F8388u
+
+/* likely: leaves the party and clears host, active, joining and migrating. Name inferred */
+#define BO1_ADDR_Party_Leave 0x001F98B0u
+
+/* likely: LobbyParty of a public online game: starts a migration (0x216148, 0x2184F8), or leaves if the own session slot is missing; else 0x1F8388 with @XBOXLIVE_PARTYENDED. Name inferred */
+#define BO1_ADDR_Party_HostUnreachable 0x001FA210u
+typedef void (*Party_HostUnreachable_t)(PartyData_s *party, int localClientNum, const char *reason);
+static const opd_t bo1_opd_Party_HostUnreachable = { 0x001FA210u, BO1_TOC };
+
+/* likely: xpartyveto; on the host it sets the vote of all local members. Name inferred */
+#define BO1_ADDR_Party_SetLocalVote 0x001FB330u
+typedef void (*Party_SetLocalVote_t)(int localClientNum, PartyData_s *party, int vote);
+static const opd_t bo1_opd_Party_SetLocalVote = { 0x001FB330u, BO1_TOC };
+
+/* likely: member side: countdown display and party_clientTimeout (24 s since +0x5658), then 0x1FA210. Name inferred */
+#define BO1_ADDR_Party_MemberFrame 0x001FC080u
+
+/* likely: caller 0x696C40: migrating -> 0x218AE8, not running -> 0x1EEF28, host -> 0x20E5F0, member -> 0x1FC080. Name inferred */
+#define BO1_ADDR_Party_Frame 0x001FC4E0u
+typedef void (*Party_Frame_t)(PartyData_s *party, int localClientNum);
+static const opd_t bo1_opd_Party_Frame = { 0x001FC4E0u, BO1_TOC };
 
 /* likely: Lobby NetMsg dispatcher. Walks descriptor array at 0xB31AF0 ({name_ptr, slot_ptr} pairs, null-terminated), matches arg name+1 against each with I_stricmp (case-insensitive), then calls [slot_ptr][0] via bctrl. Name-keyed, no numeric packet index -> no index-OOB/fn-ptr hijack; unknown name returns 0. Handler table slots at 0xB47xxx hold {code_ptr, 0xB576E8}. */
 #define BO1_ADDR_NetMsg_Dispatch 0x00203AD8u
 typedef int (*NetMsg_Dispatch_t)(int chan, const char *name, int srcMember, ...);
 static const opd_t bo1_opd_NetMsg_Dispatch = { 0x00203AD8u, BO1_TOC };
+
+/* likely: 1 next, 2 previous, 3 random; a tie goes to next, then random. Closes the vote (+0x56E8 = 0) and sets party_isPreviousMapVoted. Name inferred */
+#define BO1_ADDR_Party_GetVoteResult 0x00203C38u
+typedef int (*Party_GetVoteResult_t)(PartyData_s *party);
+static const opd_t bo1_opd_Party_GetVoteResult = { 0x00203C38u, BO1_TOC };
 
 /* likely: writes the members from firstMember on into a partystate message until it is full (name at member + 0x18 with MSG_WriteString, 0x24 bytes at + 0x38 and the clan tag at + 0x5C (4 bytes) with MSG_WriteData). Only called by the partystate sender 0x208DB0 at 0x209404, 0x209538, 0x2096FC. Parameter 2 unknown */
 #define BO1_ADDR_Party_WriteMembers 0x00204820u
@@ -216,17 +285,45 @@ static const opd_t bo1_opd_Party_WriteMembers = { 0x00204820u, BO1_TOC };
 typedef void (*Party_UpdateState_t)(PartyData_s *party);
 static const opd_t bo1_opd_Party_UpdateState = { 0x00207770u, BO1_TOC };
 
+/* likely: called by the host frame (0x20EBE8) once per countdown: clears +0x5724, takes Party_GetVoteResult, runs xplaylistchoosegame for random or xplaylistchoosepreviousgame. Name inferred */
+#define BO1_ADDR_Party_ApplyVote 0x00207968u
+
+/* likely: the pack of the map (0x68B410 / 0x68B140) against the party mask at +0x57C4 */
+#define BO1_ADDR_Party_HasMapPack 0x002083B8u
+typedef bool (*Party_HasMapPack_t)(PartyData_s *party, const char *mapName);
+static const opd_t bo1_opd_Party_HasMapPack = { 0x002083B8u, BO1_TOC };
+
 /* guess: host side partystate sender ('%ipartystate' at 0x209188/0x2094C0), only caller of Party_WriteMembers; 29 callers incl. NetMsg_memberJoin, NetMsg_leaderdis. Name inferred */
 #define BO1_ADDR_Party_SendPartyState 0x00208DB0u
 
 /* guess: called with party_maxplayers - private slots at session creation (0x1D2100) and match start (0x1F7260); argument order unverified. Name inferred */
 #define BO1_ADDR_Party_SetSessionSlots 0x0020C980u
 
+/* likely: host side of the lobby: waiting, voting and countdown states (+0x57DC), Party_ApplyVote, Party_StartMatch. Name inferred */
+#define BO1_ADDR_Party_HostFrame 0x0020E5F0u
+
 /* likely: Runs only when local is party host (party+0x570C). Reads member name via MSG_ReadString (0x3B1008, cap 0x400) then I_strncpyz into 0x20 buf before Party_IsBanned; clan tag I_strncpyz into 5; fixed structs via MSG_ReadData (0x3B0230) with constant lengths 8/0x24. All reads bounded (audited 2026-11-05). */
 #define BO1_ADDR_NetMsg_memberJoin 0x00213270u
 #define BO1_GAME_OPD_NetMsg_memberJoin 0x00B47E50u /* the game's own descriptor */
 typedef void (*NetMsg_memberJoin_t)(party_t *party, const char *name, ...);
 static const opd_t bo1_opd_NetMsg_memberJoin = { 0x00213270u, BO1_TOC };
+
+/* likely: leaves the party, opens menu_xboxlive_lobbyended, closes the lobby menus and starts the private party lobby again. Name inferred */
+#define BO1_ADDR_Party_LobbyEnded 0x00216178u
+
+/* likely: the old host won the migration; if it is no good host 0x216178 with @MENU_NOGOODHOST. Name inferred */
+#define BO1_ADDR_Party_StayHost 0x00216260u
+
+/* likely: sets +0x8 (migrating), clears the nominations and sends the own one. Name inferred */
+#define BO1_ADDR_Party_NominateHost 0x002184F8u
+typedef void (*Party_NominateHost_t)(PartyData_s *party, int localClientNum);
+static const opd_t bo1_opd_Party_NominateHost = { 0x002184F8u, BO1_TOC };
+
+/* likely: the host asks for a better host (findbest). Name inferred */
+#define BO1_ADDR_Party_StartHostMigration 0x002187F8u
+
+/* likely: counts the nominations; winner self -> 0x1EC228, old host -> 0x216260. party_maxMigrationTime (10 s) -> 0x216178, but only checked while +0x5718 is set (0x218CC4). Name inferred */
+#define BO1_ADDR_Party_MigrationFrame 0x00218AE8u
 
 /* likely: formats MENU_LOBBYPLAYERCOUNT from party_playerCount and party_maxplayers into party_lobbyPlayerCount (0x21B308) and party_partyPlayerCount (MENU_LOBBYPLAYERCOUNT_RECOMMENDED / MENU_PARTYPLAYERCOUNT by mode), the strings the lobby menus show (playerlist.inc); called from Party_UpdateState (0x2077CC) and Party_SendPartyState (0x209430) among others, with either party, so the last call decides. A party without members (Party_GetMemberCount 0) sets both dvars to '' (0x21B478). Name inferred */
 #define BO1_ADDR_Party_UpdatePlayerCountStrings 0x0021B278u
@@ -741,6 +838,11 @@ static const opd_t bo1_opd_UI_DrawText = { 0x0042E2E8u, BO1_TOC };
 typedef void (*UI_AssetCache_t)(void);
 static const opd_t bo1_opd_UI_AssetCache = { 0x00430770u, BO1_TOC };
 
+/* likely: walks the remaining tickets of the allowed entries until weight is reached; Com_Error if the total is smaller */
+#define BO1_ADDR_Playlist_EntryForWeight 0x0043E878u
+typedef int (*Playlist_EntryForWeight_t)(int slot, int weight, int excludedIndex);
+static const opd_t bo1_opd_Playlist_EntryForWeight = { 0x0043E878u, BO1_TOC };
+
 /* likely: slot of the playlist-th entry of the playlist table 0x18950A8 (stride 0x98) whose rotation count (+0x58) is non-zero; 1 when not found, 0 (and popup_gettingdata) when the playlists are not loaded (0x6BC268). Name inferred */
 #define BO1_ADDR_Playlist_GetSlot 0x0043F020u
 typedef int (*Playlist_GetSlot_t)(int localClientNum, int playlist);
@@ -755,6 +857,16 @@ static const opd_t bo1_opd_Playlist_GetMaxPartySize = { 0x0043F398u, BO1_TOC };
 #define BO1_ADDR_Playlist_SetRotationEntry 0x00440910u
 typedef void (*Playlist_SetRotationEntry_t)(int localClientNum, int rotationIndex);
 static const opd_t bo1_opd_Playlist_SetRotationEntry = { 0x00440910u, BO1_TOC };
+
+/* likely: host migration (0x1EC284): refills all tickets, then takes one off for each ring entry that is not 0xFF */
+#define BO1_ADDR_Playlist_RebuildWeights 0x00441368u
+typedef void (*Playlist_RebuildWeights_t)(int localClientNum, const uint8_t *ring, int count);
+static const opd_t bo1_opd_Playlist_RebuildWeights = { 0x00441368u, BO1_TOC };
+
+/* likely: draws a rotation entry of the playlist dvar's playlist: weighted by the remaining tickets (+0xC) of the entries other than currentIndex whose map pack everyone has (0x2083B8), uses one ticket up. No such ticket left: +0xC = +0x8 for all entries (0x441CCC); still none: entry 0, map pack not checked. party_linearMapCycle takes the next entry instead */
+#define BO1_ADDR_Playlist_PickRotationEntry 0x00441930u
+typedef int (*Playlist_PickRotationEntry_t)(int localClientNum, int currentIndex);
+static const opd_t bo1_opd_Playlist_PickRotationEntry = { 0x00441930u, BO1_TOC };
 
 /* guess: "fps: %f", "menu: %s", "ui_showlist: "; forum FPS toggle patches the branch at 0x466298; text pos 5.0 @0x91BF38, scale 0.5 @0x91BF34 */
 #define BO1_ADDR_UI_DrawDebugOverlay 0x00465368u
@@ -940,6 +1052,11 @@ static const opd_t bo1_opd_Crc32 = { 0x005598D0u, BO1_TOC };
 /* guess: cellRec callback: calls Close (0x567984) and is the only writer of recActive (0x1B28A08, stores 0). Name inferred */
 #define BO1_ADDR_Rec_Callback 0x005678A0u
 #define BO1_GAME_OPD_Rec_Callback 0x00B4C950u /* the game's own descriptor */
+
+/* likely: clock of the party timeouts (+0x5658, +0x57CC, ...). Name inferred */
+#define BO1_ADDR_Sys_Milliseconds 0x00569300u
+typedef int (*Sys_Milliseconds_t)(void);
+static const opd_t bo1_opd_Sys_Milliseconds = { 0x00569300u, BO1_TOC };
 
 /* likely: stores the byte to voiceDisabled (0x1B29451); leaf of 4 words (lis, stb, blr, nop). Called from StartServer (0x4362BC, 0x43636C), 0x435E34, 0x68E4EC and the chat restriction update at 0x26D218. Name inferred (journal 51) */
 #define BO1_ADDR_Voice_SetDisabled 0x0056A450u
