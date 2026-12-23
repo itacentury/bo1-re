@@ -226,6 +226,19 @@ Traced statically (journal 57-59), names inferred, not seen on a console. Party 
 3. The winner runs `Party_BecomeHost` (`0x1EC228`). The others accept its `partystate` because the
    sequence differs, which clears `+0x8`.
 
+**When the host asks** (`+0x56EA`): the flag is set when a lobby is created (`0x20CFCC`), when a
+countdown is aborted (`0x20F348`, `party_forceMigrateOnMatchStartRegression`) and at the lobby
+start with `party_forceMigrateAfterRound` (`0x1F1860`). With enough players `Party_HostFrame` then
+calls `0x2187F8` (`0x20F4DC`) instead of starting the countdown, so by default every new lobby
+looks for a better host once. The same happens while `0x6FF0E8` returns false (file share write
+running, meaning inferred) with `party_requestMigrateDuringAutoStartIfStreaming`.
+
+**How a nominee is compared** (`NetMsg_nominee`, `0x21A944` ff.): `Party_SendNomination`
+(`0x2164C8`) sends the nominee's xuid and four values. In this order: preferred flag (set wins),
+a value that is probably the NAT type (`0x68FDA0`, lower wins), a further flag (set wins),
+bandwidth (`0x68C2A8`, higher wins), then the current host, then the lower slot. The game always
+nominates itself with preferred 0 (`0x2184F8`), but takes a 1 over from others.
+
 During the countdown `IsPartyReady` (`0x47D9F8`) hides the vote. If the host vanishes then, its
 members sit in a lobby without a map vote for up to 24 + 10 s.
 

@@ -473,6 +473,10 @@ works is described in `docs/mp/05-network.md`.
 59. **Some lobbies stay without a map vote after a migration, cause unknown.** Reported by a
     player. The two candidates are in `05-network.md`; Silinium logs the party state to tell them
     apart.
+60. **Every new lobby looks for a better host once.** `+0x56EA` is 1 from the creation on
+    (`0x20CFCC`), so an unmodded player with a better connection takes the lobby over before the
+    first countdown. The nominee comparison has a preferred flag that the game never sets.
+    Silinium's Force Host clears the first and uses the second (not seen on a console yet).
 
 ## Open questions
 
