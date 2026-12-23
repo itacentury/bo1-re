@@ -221,6 +221,13 @@ Traced statically (journal 57-59), names inferred, not seen on a console. Party 
 | `+0x5714` | int | active, all that the menu's `InLobby()` (`0x4821B8`) checks |
 | `+0x5718` | int | running: 1 in the lobby, 0 during a match |
 
+**Active and running**: only `Party_StartLobby` sets running (`0x1F1484`). On a join running comes
+first: `NetMsg_partystate` returns unless it is set (`0x2023F4`), then `0x1F0558` sets active and
+clears joining (`0x1F05D0`, `0x1F05D8`). `NetMsg_sessinfo` (`0x217C58`) calls `0x1F0558` without that
+check, but only for a sender in the member list. A match start clears running only, active is cleared
+by leaving, ending or rejoining a party (`0x1F9A68`, `0x1F85A8`, `0x1F44E4`). So active without running
+means a match, or the error cleanup (`0x3A34E8`), which stops an active LobbyParty as well.
+
 1. The host asks for a better one (`findbest`, `0x2187F8`), or a member has not heard from it for
    `party_clientTimeout` (24 s, `0x1FC080`), or the connection to its game was lost (`0x1FC468`).
    The last two go through `Party_HostUnreachable` (`0x1FA210`): only LobbyParty in a public
