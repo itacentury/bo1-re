@@ -22,7 +22,10 @@ mostly script mods that call the builtins in [04-gsc-vm.md](04-gsc-vm.md). The s
 
 MP's `endround` menu response does not exist here. The scripts end a game with
 `level notify("end_game")`: `_zombiemode.gsc` waits for it, shows GAME OVER and returns to the
-lobby. How to send it from native code is in [04-gsc-vm.md](04-gsc-vm.md#notifies).
+lobby. Dead Ops Arcade uses another name: `_zombietron_main.gsc` waits for
+`level notify("end_the_game")` (read in the PC version's `zombietron.ff` and
+`zombietron_patch.ff`; the PS3 scripts were not compared). How to send a notify from native code
+is in [04-gsc-vm.md](04-gsc-vm.md#notifies).
 
 ### The main menu is a level
 
