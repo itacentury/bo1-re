@@ -478,6 +478,18 @@ works is described in `docs/mp/05-network.md`.
     first countdown. The nominee comparison has a preferred flag that the game never sets.
     Silinium's Force Host clears the first and uses the second (not seen on a console yet).
 
+## Zombies host menu
+
+61. **Most of what MP's host menu needs has a match in SP/ZM.** Functions were matched by their
+    code and call graph, then the struct offsets read from the matched pairs (party `0x1028`
+    instead of `0x11B0` and so on). Two first results were wrong: `Party_BanName` seemed to have
+    no match, but the `banClient` body calls it (`0x4C2948` → `0x4FA1B0`), and `0x407150`, listed
+    as a debug overlay, is `Menu_PaintAll` with the same two callers as in MP (the MP row had the
+    same wrong name). `ClientEndFrame` and the playlist rule table are not located.
+62. **`cl_ingame` doesn't mean a match in SP/ZM.** The main menu is the level `frontend`, see
+    [07-zombies.md](sp_zm/07-zombies.md#the-main-menu-is-a-level). Everything in 61 and 62 is
+    static analysis, not seen on a console.
+
 ## Open questions
 
 - Meaning of dvar flags `0x100`, `0x1000`, `0x2000`; field at `dvar_t+0x48`.

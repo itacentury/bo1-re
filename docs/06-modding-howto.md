@@ -77,7 +77,7 @@ MP and SP/ZM; names like `SP_WIN_CUBA`, `DLC5_ZOM_FULLY_ARMED`).
 Forum tools call game functions from a PC by installing a small polling stub in code that runs
 every frame:
 
-- **JM variant**: flips the branch at `0x466298` in `UI_DrawDebugOverlay` (`0x465368`, the code
+- **JM variant**: flips the branch at `0x466298` in `Menu_PaintAll` (`0x465368`, the code
   behind the well-known FPS toggle `0x40 0x00` / `0x40 0x9A`) so the overlay path enters a stub
   written at `0x4667B4`.
 - **Pattern variant**: searches `4BFFBE05 4BFFFC9x` from `0x7A21D4`; the hit + `0xC` is

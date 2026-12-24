@@ -18,6 +18,23 @@ mostly script mods that call the builtins in [04-gsc-vm.md](04-gsc-vm.md). The s
 `BlackOpsZombie` is referenced by `0x4C45A8`, which also reads `mapname`, `g_gametype` and
 `protocol` (server/game info setup).
 
+### Ending a game
+
+MP's `endround` menu response does not exist here. The scripts end a game with
+`level notify("end_game")`: `_zombiemode.gsc` waits for it, shows GAME OVER and returns to the
+lobby. How to send it from native code is in [04-gsc-vm.md](04-gsc-vm.md#notifies).
+
+### The main menu is a level
+
+The menus run on the map `frontend` (the game also treats `menu_*` maps as menus, `0x39CB78`),
+with a local server and scripts. So `cl_ingame` and `sv_running` can be 1 in the main menu and in
+the lobby, unlike in MP; `mapname` tells the two apart.
+
+### No game keyboard
+
+`UI_OpenKeyboard` has no counterpart. The cellOskDialog imports exist (cellSysutil, see
+`imports.csv`), and the game registers one sysutil callback, in slot 0 (`0x37A2F8`).
+
 ## Campaign-only native systems
 
 - **AI**: actor (115) and sentient/threat-bias (11) method tables; `ai_*` dvars.

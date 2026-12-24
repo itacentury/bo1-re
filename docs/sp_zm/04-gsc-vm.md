@@ -20,6 +20,25 @@ Same VM and API as MP ([../mp/04-gsc-vm.md](../mp/04-gsc-vm.md)): getters take
 | `0x5B84A8` / `0x5B90A0` | `Scr_Error` / instance-0 variant |
 | `0x5B8A28` / `0x5B8C50` | `Scr_ObjectError` / `Scr_ParamError` |
 
+### Notifies
+
+`Scr_Notify` (`0x2FA568`) → `Scr_NotifyNum` (`0x5BD910`) → `0x5BD5E8` → `VM_Notify` (`0x5B7288`:
+`inst, ownerId, stringValue, top`). `0x5BD5E8` looks the owner up with `FindEntityId` (`0x5AFDA0`)
+and overwrites the type of the stack entry below the parameters with 8 for the call. `VM_Notify`
+stops at that type (`0x5B766C`), so a notify without parameters only needs one such entry.
+
+A notify on `level` needs the object id, which `FindEntityId` can't return. It is in `scrVarPub`
+(`0x1AE9600`, stride `0x58` per instance, field names from CoD4):
+
+| Offset | Field |
+|---|---|
+| `+0x08` / `+0x0C` | `evaluate` / `error_message` |
+| `+0x18` / `+0x1C` | `timeArrayId` / `pauseArrayId` |
+| `+0x20` | `levelId` (server: `0x1AE9620`) |
+| `+0x28` | `animId` |
+
+The ids come from the allocation order in `0x5B5D58`, which matches CoD4. Not tested on a console.
+
 ## Builtin tables
 
 [`builtins.csv`](../../data/sp_zm/builtins.csv), 1696 rows (incl. the inspect and terminal tables). 458 GSC names exist only here (AI,

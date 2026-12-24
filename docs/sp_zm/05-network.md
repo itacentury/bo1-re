@@ -23,6 +23,34 @@ Only two of MP's five tables exist: `0xA3E0A8` (25 entries, lookup `0x4FD958`) a
 `0xA3E178` (18 entries, lookup `0x511EC8`). Missing: `mhead/mstart/mstate/mdata`,
 `findbest/migrateto/nominee` (host migration) and `mack/mhack/mrate/mtoack`.
 
+## Party struct
+
+`LobbyParty` is at `0x17218A8`, `GameParty` at `0x1724228`. The offsets come from the functions
+matched with MP (see [functions.csv](../../data/sp_zm/functions.csv)) and are static only:
+
+| Offset | MP | Field |
+|---|---|---|
+| `+0x1028` | `+0x11B0` | members, 4 × `0x108` (MP 18 × `0x220`) |
+| `+0x15DC` | `+0x53CC` | ban list, 16 × `0x24`: name `+0x0`, time `+0x20`; only used in `LobbyParty` |
+| `+0x1878` | | host index (likely) |
+| `+0x1920` | | the local player hosts it |
+| `+0x1928` / `+0x192C` | | active / also required by `Party_IsHost` (`0x4FA070`) |
+| `+0x19AC` | | party id |
+| `+0x19D4` | | linked party |
+
+Member fields are where MP has them: status byte `+0x0` (used if above 2), xuid `+0x10`, name
+`+0x18`, clan tag `+0x5C`, rank `+0xC8`, prestige `+0xCC`.
+
+`party_minplayers` and `party_maxplayers` only take 1 to 4 (defaults 2 and 4), `com_maxclients`
+too; it takes the place of MP's `sv_maxclients`. The branch MP mods patch to force the host is
+`0x51BFEC` (`beq cr1`, `0x4186FBF0`) in `0x51B978`.
+
+## Server clients
+
+`svs.clients` is the pointer at `0x15F221C`, stride `0x3DDC0`: state `+0x0`, address type `+0x24`,
+name `+0x11378`. Address type 2 is the host's own client: `banClient` (`0x4BD3B8`, body `0x4C2948`)
+and `clientkick` (`0x4BD848`) skip it.
+
 ## Remote inspect commands
 
 `0xA3FEF0` (also in MP at `0xB41D50`): `peek`, `dvar`, `checksum`, `procaddr`, `section`,
