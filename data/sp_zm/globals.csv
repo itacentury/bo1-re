@@ -5,10 +5,19 @@ addr,name,type,size,subsystem,confidence,notes
 0x011E5E88,voiceInitialized,uint8_t,1,voice,likely,same as MP 0x1B29450
 0x011E5E89,voiceDisabled,uint8_t,1,voice,likely,"same as MP 0x1B29451, written by Voice_SetDisabled 0x37E888 and Voice_Init 0x37F220"
 0x011FC92C,cmd_functions,cmd_function_t *,4,cmd,likely,matched from mp 0x014648AC (9/9 code refs agree). client command list head
+0x013DF84C,dvar_modifiedFlags,int,4,dvar,likely,matched from mp 0x018F019C (22 matching code refs)
 0x013DF850,g_dvarCount,int,4,dvar,likely,matched from mp 0x018F01A0 (7/7 code refs agree). compared against 0x1000
 0x013DF854,g_dvarReadLock,volatile int,4,dvar,likely,matched from mp 0x018F01A4 (16/16 code refs agree). lwarx/stwcx reader counter
 0x013DF858,g_dvarWriteLock,volatile int,4,dvar,likely,matched from mp 0x018F01A8 (11/11 code refs agree). lwarx/stwcx writer counter
 0x013DF860,s_dvarPool,dvar_t[4096],0x70000,dvar,guess,matched from mp 0x018F01B0 (2/2 code refs agree). stride 0x70
 0x0144F864,s_dvarHashTable,dvar_t *[1024],0x1000,dvar,likely,"matched from mp 0x019601B4 (6/6 code refs agree). bucket = hash & 0x3FF, chained via dvar_t::hashNext"
 0x01450864,dvar_cheats_ptr,dvar_t *,4,dvar,guess,"matched from mp 0x019611B4 (4/4 code refs agree). when non-null and current.enabled==0, CHEAT dvars are forced to reset value"
+0x015F221C,svs.clients,client_t *,4,server,likely,"stride 0x3DDC0: state +0x0, address type +0x24 (2 = loopback, the host), name +0x11378"
+0x016F4980,cl.serverId,int,4,client,likely,"read by UIScript_scriptmenuresponse 0x3ED100 for ""cmd mr"""
+0x017218A8,LobbyParty,PartyData_s,,party,likely,"matched from mp 0x00D53910; id +0x19AC, ban list +0x15DC"
+0x01724228,GameParty,PartyData_s,,party,likely,matched from mp 0x00D5A090
+0x01728220,cg_ptr,cg_t *,4,cgame,likely,"matched from mp 0x00C3DFB8; clientNum +0x0, snap +0x30, nextSnap +0x34, snapshot ping +0x4"
+0x01AE9600,scrVarPub,scrVarPub_t[2],0xB0,gsc,likely,"stride 0x58: evaluate +0x8, error_message +0xC, timeArrayId +0x18, pauseArrayId +0x1C, levelId +0x20, animId +0x28. Field names from CoD4, by the allocation order in 0x5B5D58"
 0x01AFE9C0,scr_errorMessage,char[1024],0x400,gsc,likely,matched from mp 0x01EA05C0 (4/4 code refs agree). buffer filled by Scr_Error
+0x01C33DB0,localPlayerNpId,SceNpId,,live,guess,holds the local player's name (npid); matched through the code that reads the MP copy
+0x01C33E88,localPlayers,,,live,likely,"stride 0x48: name +0x4, xuid +0x28; read by Live_IsLocalXuid 0x603ED0"

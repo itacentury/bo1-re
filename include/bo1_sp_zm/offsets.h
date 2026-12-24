@@ -10,13 +10,22 @@
 #define BO1_voiceInitialized 0x011E5E88u /* uint8_t (likely) */
 #define BO1_voiceDisabled 0x011E5E89u /* uint8_t (likely) */
 #define BO1_cmd_functions 0x011FC92Cu /* cmd_function_t * (likely) */
+#define BO1_dvar_modifiedFlags 0x013DF84Cu /* int (likely) */
 #define BO1_g_dvarCount 0x013DF850u /* int (likely) */
 #define BO1_g_dvarReadLock 0x013DF854u /* volatile int (likely) */
 #define BO1_g_dvarWriteLock 0x013DF858u /* volatile int (likely) */
 #define BO1_s_dvarPool 0x013DF860u /* dvar_t[4096] (guess) */
 #define BO1_s_dvarHashTable 0x0144F864u /* dvar_t *[1024] (likely) */
 #define BO1_dvar_cheats_ptr 0x01450864u /* dvar_t * (guess) */
+#define BO1_svs_clients 0x015F221Cu /* client_t * (likely) */
+#define BO1_cl_serverId 0x016F4980u /* int (likely) */
+#define BO1_LobbyParty 0x017218A8u /* PartyData_s (likely) */
+#define BO1_GameParty 0x01724228u /* PartyData_s (likely) */
+#define BO1_cg_ptr 0x01728220u /* cg_t * (likely) */
+#define BO1_scrVarPub 0x01AE9600u /* scrVarPub_t[2] (likely) */
 #define BO1_scr_errorMessage 0x01AFE9C0u /* char[1024] (likely) */
+#define BO1_localPlayerNpId 0x01C33DB0u /* SceNpId (guess) */
+#define BO1_localPlayers 0x01C33E88u /*  (likely) */
 
 /* dvar_t * globals filled by the Dvar_Register* call sites (first registration wins). */
 #define BO1_DVAR_acousticSpikeMaxRange 0x00B1C9BCu /* float */

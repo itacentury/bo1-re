@@ -21,6 +21,7 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x002B50C8,,Scr_ConstructMessageString,"void Scr_ConstructMessageString(int firstParm, int lastParm, const char *errorContext, char *string, unsigned int stringLimit)",gsc,guess,"matched from mp 0x00316B80 (callee). iprintln*/print builds ""Game Message"" with limit 0x400"
 0x002BC3E0,,Scr_GetFunction,"BuiltinFunction Scr_GetFunction(const char **pName, int *type)",gsc,guess,matched from mp 0x00310FD8 (callee). strcmp over gsc_functions table (0xB5C8AC)
 0x002DB828,,Vehicle_GetMethod,BuiltinMethod Vehicle_GetMethod(const char **pName),gsc,confirmed,references the vehicle method table 0xA354A4 (separate table only in SP/ZM)
+0x002FA568,,Scr_Notify,"void Scr_Notify(gentity_t *ent, unsigned int stringValue, unsigned int paramcount)",gsc,likely,matched from mp 0x00354F08. loads ent->s.number and calls 0x5BD910
 0x002FA5C8,,Scr_GetEntity,gentity_t *Scr_GetEntity(unsigned int index),gsc,likely,'not an entity' + Scr_ParamError; 47 MP caller pairs agree
 0x002FC048,,G_CallSpawnEntity,int G_CallSpawnEntity(gentity_t *ent),game,likely,matched from mp 0x00356BE0 (name). ent->classname (+0x164) looked up in spawn_functions (0xB34BE0); weapon_ prefix check
 0x002FD098,,G_CallSpawn,void G_CallSpawn(void),game,likely,"""classname"" from spawn vars, ""dyn_"", ""node_"" (same shape as mp 0x00356DF0)"
@@ -47,19 +48,26 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x0037F628,,Voice_ReadMicrophone,,voice,guess,matched from mp 0x0056B3F8 (callee)
 0x003955C0,0x00A48598,Cbuf_AddServerText_f,void Cbuf_AddServerText_f(void),cmd,confirmed,empty client-side handler of every server command
 0x003955D0,,SV_Cmd_EndTokenizedString,void SV_Cmd_EndTokenizedString(void),cmd,guess,matched from mp 0x003996E8 (exact). forum list
+0x003956B0,,SV_Cmd_ArgvBuffer,"void SV_Cmd_ArgvBuffer(int arg, char *buffer, int bufferLength)",cmd,likely,matched from mp 0x003997C8
 0x00395710,,Cmd_RemoveCommand,void Cmd_RemoveCommand(const char *name),cmd,likely,matched from mp 0x00399828 (exact). unlinks from cmd_functions
 0x003957A0,,Cmd_AddServerCommand,"void Cmd_AddServerCommand(const char *name, void (*function)(void), cmd_function_t *allocedCmd)",cmd,confirmed,"40 call sites with server command names (update_sv_savegameavailable, scriptUsage)"
 0x00395BA8,,Cbuf_AddText,"void Cbuf_AddText(int localClientNum, const char *text)",cmd,likely,matched from mp 0x00399CC8 (exact). command strings with trailing newline in r4
 0x00397160,,Cmd_AddCommand,"void Cmd_AddCommand(const char *name, void (*function)(void), cmd_function_t *allocedCmd)",cmd,guess,matched from mp 0x0039B280 (callee). links static cmd_function_t into cmd_functions
 0x003975A0,,SV_Cmd_TokenizeString,void SV_Cmd_TokenizeString(const char *text_in),cmd,guess,matched from mp 0x0039B6C0 (exact). forum list
+0x003995E0,,CL_ControllerIndexFromClientNum,int CL_ControllerIndexFromClientNum(int localClientNum),client,guess,matched from mp 0x0039D640
+0x0039CB78,,Com_IsMenuLevel,bool Com_IsMenuLevel(const char *mapname),common,likely,"true for the maps ""frontend"" and menu_*; without an argument it takes the mapname dvar. Name inferred"
 0x0039E6A8,,Com_Error,"void Com_Error(errorParm_t code, const char *fmt, ...)",common,guess,"matched from mp 0x003A2B38 (callee). ""Can't create dvar..."" with code 0; 138 call sites with format strings in r4"
+0x0039F3E0,,Com_Frame,void Com_Frame(void),common,guess,calls SV_WakeServer (0x4CD220) once per frame like in MP
 0x003A00B0,,Com_Init,,common,guess,"calls Voice_Init 0x37F118 once at boot, like MP Com_Init 0x3A1468. Name inferred"
 0x003B2B10,,Sys_Sleep,void Sys_Sleep(int msec),sys,guess,matched from mp 0x003D2B20 (exact). spin-wait in dvar locks with 0x32
 0x003B2C30,,Sys_GetValue,void *Sys_GetValue(int valueIndex),common,likely,thread-local value slots via r13 (TLS -0x6E90); index 4 = tokenized command args (argc at +0x21 words)
+0x003B2CF0,,Sys_IsMainThread,bool Sys_IsMainThread(void),sys,likely,matched from mp 0x003D2CF8
 0x003C33A8,,SV_GameSendServerCommand,"void SV_GameSendServerCommand(int clientNum, svscmd_type type, const char *text)",server,likely,"matched from mp 0x003E95F0 (exact). iprintlnbold: (-1, 0, va(""%s \""%s\"""", ...))"
 0x003D87E8,,UI_DrawText,"void UI_DrawText(const char *text, int maxChars, Font_s *font, float x, float y, int horzAlign, int vertAlign, float scale, const float *color, int style)",ui,guess,matched from mp 0x0042E2E8 (exact). maxChars=0x7FFFFFFF at 30 sites
 0x003DAC10,,UI_AssetCache,void UI_AssetCache(void),ui,guess,"matched from mp 0x00430770 (callee). registers all UI fonts and ""white"""
-0x00407150,,UI_DrawDebugOverlay,,ui,guess,"""fps: %f"", ""ui_showlist: "" (as mp 0x00465368)"
+0x003DF030,,UI_Refresh,void UI_Refresh(int localClientNum),ui,likely,calls Menu_PaintAll (0x407150) like in MP
+0x003ED100,,UIScript_scriptmenuresponse,,ui,likely,"sends ""cmd mr <serverId> <menu> <response>"" with cl.serverId (0x16F4980)"
+0x00407150,,Menu_PaintAll,"void Menu_PaintAll(int localClientNum, UiContext *uiContext)",ui,likely,"matched from mp 0x00465368. called by UI_Refresh (0x3DF030) and the cgame draw (0xD2AC0) like in MP. Draws ""fps: %f"" and ""ui_showlist: "" itself; was listed as UI_DrawDebugOverlay"
 0x00448DB8,,FreeString,"void FreeString(const char *s, int unused)",common,likely,matched from mp 0x004BC090 (exact). paired with CopyString
 0x00448DF0,,CopyString,"const char *CopyString(const char *s, int unused)",common,likely,matched from mp 0x004BC0C8 (exact). returns interned copy; freed by 0x4BC090
 0x00451C20,,Dvar_IsValidName,bool Dvar_IsValidName(const char *name),dvar,likely,"matched from mp 0x004C44A0 (exact). setclientdvar/setdvar: ""Dvar %s has an invalid dvar name"""
@@ -67,6 +75,7 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x00452280,,Dvar_GetBool,bool Dvar_GetBool(const dvar_t *dvar),dvar,guess,matched from mp 0x004C4FF0 (exact); takes dvar_t*
 0x00453C08,,Dvar_Reregister,"void Dvar_Reregister(dvar_t *dvar, const char *name, dvarType_t type, unsigned short flags, DvarValue value, DvarLimits domain)",dvar,likely,matched from mp 0x004C61C0 (exact). called from Dvar_RegisterNew when an existing dvar changes type/flags
 0x00454DB8,,Dvar_GetString,const char *Dvar_GetString(const char *dvarName),dvar,likely,matched from mp 0x004C7370 (callee); same 0x1505 hash lookup and enum check
+0x00455638,,Dvar_GetBoolByName,bool Dvar_GetBoolByName(const char *dvarName),dvar,likely,"matched from mp 0x004C7BF0. name inferred; called with the string ""zombiemode"" (0x40EC50)"
 0x00455FB8,,Dvar_SetVariant,"void Dvar_SetVariant(dvar_t *dvar, DvarValue value, DvarSetSource source)",dvar,likely,matched from mp 0x004C8570 (strings). used to force reset value for cheat/latched dvars
 0x004575D8,,Dvar_RegisterNew,"dvar_t *Dvar_RegisterNew(const char *name, dvarType_t type, unsigned short flags, DvarValue value, DvarLimits domain, const char *description)",dvar,confirmed,"matched from mp 0x004C9B98 (strings). Pool alloc, hash insert, ""Can't create dvar '%s': %i dvars already exist""; value/domain passed by value in GPR pairs"
 0x00457FF8,,Dvar_RegisterColorXYZ,"dvar_t *Dvar_RegisterColorXYZ(const char *name, float x, float y, float z, float min, float max, unsigned short flags, const char *description)",dvar,likely,matched from mp 0x004CA508 (exact). type 11
@@ -80,25 +89,41 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x004584B0,,Dvar_RegisterFloat,"dvar_t *Dvar_RegisterFloat(const char *name, float value, float min, float max, unsigned short flags, const char *description)",dvar,guess,matched from mp 0x004CA9C0 (callee). type 1; flags in r7 because floats consume GPR slots r4-r6
 0x00458518,,Dvar_RegisterInt,"dvar_t *Dvar_RegisterInt(const char *name, int value, int min, int max, unsigned short flags, const char *description)",dvar,likely,matched from mp 0x004CAA80 (exact). type 5
 0x00458578,,Dvar_RegisterBool,"dvar_t *Dvar_RegisterBool(const char *name, bool value, unsigned short flags, const char *description)",dvar,likely,matched from mp 0x004CAAE0 (exact). type 0
+0x00459348,,Dvar_SetInt,"void Dvar_SetInt(dvar_t *dvar, int value)",dvar,likely,"matched from mp 0x004CB970. formats the value and sets it; the format goes through va(), so main thread only"
+0x0045BF70,,Dvar_SetStringByName,"void Dvar_SetStringByName(const char *dvarName, const char *value)",dvar,likely,matched from mp 0x004CF170
 0x00465488,,Sys_EnterCriticalSection,void Sys_EnterCriticalSection(int section),sys,guess,matched from mp 0x004D7ED8 (callee). bracketing Cbuf_AddText
 0x00465648,,Com_BeginParseSession,void Com_BeginParseSession(const char *filename),common,guess,"matched from mp 0x004D9478 (callee). ""Com_BeginParseSession: session overflow"""
 0x00467570,,I_strncpyz,"void I_strncpyz(char *dest, const char *src, int destsize)",common,likely,matched from mp 0x004DA5B0 (exact). Scr_Error copies message with size 0x400
 0x00468398,,va,"char *va(const char *fmt, ...)",common,likely,"matched from mp 0x004DB3D8 (exact). 1045 calls with ""%d"" etc. as r3"
 0x0046A0A8,,I_strncat,"void I_strncat(char *dest, int size, const char *src)",common,likely,"matched from mp 0x004DD0E8 (exact). ""I_strncat: already overflowed"""
 0x0046A890,,I_stricmp,"int I_stricmp(const char *s0, const char *s1)",common,likely,matched from mp 0x004DD8C0 (exact). folds only 'A'..'Z' before comparing
+0x004BD3B8,,SV_Cmd_banClient_f,void SV_Cmd_banClient_f(void),server,likely,server handler of banClient (commands.csv)
+0x004BD848,,SV_Cmd_clientkick_f,void SV_Cmd_clientkick_f(void),server,likely,server handler of clientkick (commands.csv); needs sv_running
 0x004BDC78,0x00A49F60,SV_FastRestart_f,void SV_FastRestart_f(void),server,confirmed,matched from mp 0x003E0848 (name). fast_restart command handler
+0x004BE508,,SV_ExecuteClientCommand,"void SV_ExecuteClientCommand(client_t *cl, const char *s, int clientOK)",server,likely,calls ClientCommand (0x26CFF8)
 0x004BEEB0,,SV_GetChallenge,void SV_GetChallenge(netadr_t from),server,likely,"matched from mp 0x003E1F68 (strings). ""challengeResponse %i"""
 0x004C0BC8,,SV_DirectConnect,void SV_DirectConnect(netadr_t from),server,likely,12/17 MP strings shared
 0x004C1E78,,SV_SendClientGameState,void SV_SendClientGameState(client_t *client),server,guess,"""EXE_NEEDSTATS"" (as mp 0x003E5200)"
+0x004C2948,,SV_BanClient,void SV_BanClient(client_t *cl),server,likely,skips clients with address type 2 (loopback); adds the name (client + 0x11378) with Party_BanName and drops the client. Name inferred
 0x004C4060,,SV_ClientCommand,"void SV_ClientCommand(client_t *cl, msg_t *msg)",server,likely,"""EXE_LOSTRELIABLECOMMANDS"""
 0x004C5318,,SV_SetConfigstring,"void SV_SetConfigstring(int index, const char *val)",server,confirmed,"""SV_SetConfigstring: bad index %i"""
 0x004C9D38,,SVC_Status,void SVC_Status(netadr_t from),net,likely,statusResponse\n%s\n%s; inlined into SV_ConnectionlessPacket in MP
 0x004C9FE8,,SV_ConnectionlessPacket,"void SV_ConnectionlessPacket(netadr_t from, msg_t *msg)",server,likely,dispatch on getchallenge/connect/getinfo/getstatus; status reply split out into SVC_Status
 0x004CA4C0,,SV_AddServerCommand,"void SV_AddServerCommand(client_t *client, int type, const char *cmd)",server,likely,"matched from mp 0x003EED08 (strings). ""EXE_SERVERCOMMANDOVERFLOW"""
+0x004CC698,,SV_WaitServer,void SV_WaitServer(void),sv,guess,matched from mp 0x003F0650
+0x004CD220,,SV_WakeServer,"int SV_WakeServer(int unknown, int msec)",sv,guess,matched from mp 0x003F0708. called by Com_Frame (0x39F3E0) and 0x4EA948; r4 = msec
 0x004D2928,,SV_SendClientSnapshot,void SV_SendClientSnapshot(client_t *client),server,likely,"matched from mp 0x003F62A8 (strings). ""EXE_SERVERMESSAGEOVERFLOW""; forum list"
 0x004E3780,,CL_CheckForResend,void CL_CheckForResend(int localClientNum),client,likely,14/15 MP strings shared
 0x004EB330,,CL_ConnectionlessPacket,"bool CL_ConnectionlessPacket(int localClientNum, netadr_t from, msg_t *msg, int time)",client,likely,13/17 MP strings shared
 0x004F18C0,,CL_ParseServerMessage,"void CL_ParseServerMessage(int localClientNum, msg_t *msg)",client,confirmed,"matched from mp 0x001D9640 (strings). ""Compressed msg overflow in CL_ParseServerMessage"""
+0x004F9928,,Party_GetMemberCount,int Party_GetMemberCount(PartyData_s *party),party,likely,"matched from mp 0x001E6748. member status bytes at +0x1028, stride 0x108"
+0x004FA070,,Party_IsHost,int Party_IsHost(PartyData_s *party),party,likely,"needs +0x1928, +0x192C and +0x1920"
+0x004FA1B0,,Party_BanName,void Party_BanName(const char *name),party,likely,"matched from mp 0x001E7338. list at LobbyParty (0x17218A8) + 0x15DC, 16 x 0x24; the banClient body 0x4C2948 calls it"
+0x004FA6A8,,Party_IsBanned,int Party_IsBanned(const char *name),party,likely,matched from mp 0x001E7830
+0x00515178,,Party_UpdateState,void Party_UpdateState(PartyData_s *party),party,likely,matched from mp 0x00207770. returns unless the local player hosts the party
+0x005167E8,,Party_RemoveMember,,party,likely,called by Party_KickMember (0x51A958) like in MP
+0x0051A958,,Party_KickMember,"void Party_KickMember(PartyData_s *party, int memberIndex, const char *reason)",party,likely,matched from mp 0x0020DA18. removes the members through 0x5167E8
+0x005257F0,,Party_UpdatePlayerCountStrings,void Party_UpdatePlayerCountStrings(PartyData_s *party),party,likely,matched from mp 0x0021B278
 0x0053F3B0,,CG_RegisterGraphics,"void CG_RegisterGraphics(int localClientNum, const char *mapname)",cgame,likely,"25/48 MP strings shared, same size"
 0x0054A130,,CScr_GetSPFunctionOrMethod,void *CScr_GetSPFunctionOrMethod(const char **pName),csc,likely,references both SP-only CSC tables 0xA5F69C (functions) and 0xA3E8E8 (player methods)
 0x00557C58,,MSG_WriteBits,"void MSG_WriteBits(msg_t *msg, int value, unsigned int bits)",net,guess,35 caller pairs agree; MP identification itself is pattern-based
@@ -110,8 +135,12 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x00558A78,,MSG_WriteLong,"void MSG_WriteLong(msg_t *msg, int c)",net,likely,"matched from mp 0x003AFE88 (exact). stw, cursize+=4"
 0x00558AD0,,MSG_ReadByte,int MSG_ReadByte(msg_t *msg),net,likely,"matched from mp 0x003AFEC8 (exact). returns -1 past end, handles splitData"
 0x00558C10,,MSG_ReadBits,"int MSG_ReadBits(msg_t *msg, unsigned int bits)",net,guess,matched from mp 0x003B0008 (callee). 87 callers from CL_ParseServerMessage
+0x005A3458,,SL_GetString,"unsigned int SL_GetString(const char *str, unsigned int user, scriptInstance_t inst)",gsc,likely,matched from mp 0x005B9A28
+0x005AFDA0,,FindEntityId,"unsigned int FindEntityId(scriptInstance_t inst, int entnum, unsigned int classnum, unsigned int clientNum)",gsc,likely,matched from mp 0x005C60B8
 0x005B5088,,Scr_GetNumParam,unsigned int Scr_GetNumParam(scriptInstance_t inst),gsc,likely,matched from mp 0x005CB210 (exact). arg-count checks in getentarray/spawn/iprintlnbold
 0x005B5CA8,,Scr_AddArray,void Scr_AddArray(scriptInstance_t inst),gsc,likely,matched from mp 0x005CBE30 (exact). after each Scr_AddEntity in getentarray
+0x005B5D58,,Scr_InitVariables,,gsc,guess,"allocates the time array, pause array, level and anim objects of one instance in scrVarPub (0x1AE9600). Name inferred"
+0x005B7288,,VM_Notify,"void VM_Notify(scriptInstance_t inst, unsigned int notifyListOwnerId, unsigned int stringValue, VariableValue *top)",gsc,likely,"matched from mp 0x005CD370. a type 8 entry at top ends the parameters (0x5B766C), so a notify without any passes just that entry"
 0x005B84A8,,Scr_Error,"void Scr_Error(scriptInstance_t inst, const char *error, bool force_terminal)",gsc,likely,"matched from mp 0x005CE3C0 (exact). copies msg (I_strncpyz 0x400), longjmp, Com_Error(""%s"")"
 0x005B8A28,,Scr_ObjectError,void Scr_ObjectError(const char *error),gsc,guess,"matched from mp 0x005CE938 (callee). ""not an entity""/""entity has no model defined"" in method handlers"
 0x005B8C50,,Scr_ParamError,"void Scr_ParamError(unsigned int index, const char *error)",gsc,guess,"matched from mp 0x005D1B10 (callee). ""Parameter number %d ..."" style messages, index first"
@@ -124,6 +153,8 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x005BBCF8,,Scr_GetFloat,"float Scr_GetFloat(unsigned int index, scriptInstance_t inst)",gsc,confirmed,matched from mp 0x005D0DA0 (strings). randomfloat/abs
 0x005BCB60,,Scr_GetInt,"int Scr_GetInt(unsigned int index, scriptInstance_t inst)",gsc,confirmed,matched from mp 0x005D16C0 (strings). randomint(max) -> rand -> Scr_AddInt
 0x005BD3D0,,Scr_AddStruct,void Scr_AddStruct(scriptInstance_t inst),gsc,likely,matched from mp 0x005D32E0 (exact). spawnstruct() tail-calls it directly
+0x005BD5E8,,Scr_NotifyNumInternal,,gsc,likely,"looks the owner up with FindEntityId, stores type 8 (VAR_PRECODEPOS in CoD4) in the stack entry below the parameters, calls VM_Notify (0x5BD8D8) and restores the type"
+0x005BD910,,Scr_NotifyNum,"void Scr_NotifyNum(int entnum, unsigned int classnum, unsigned int stringValue, unsigned int paramcount)",gsc,likely,calls 0x5BD5E8 with instance 0 (0x5BD8E8 does with instance 1). Name from CoD4
 0x005C8840,,Scr_AddString,"void Scr_AddString(const char *value, scriptInstance_t inst)",gsc,confirmed,matched from mp 0x005DE750 (exact). tail of getdvar/getweaponmodel
 0x005C8BF0,,Scr_AddInt,"void Scr_AddInt(int value, scriptInstance_t inst)",gsc,likely,matched from mp 0x005DF2A0 (callee_exact). tail of getdvarint/gettime/randomint/getentitynumber
 0x005C8DC0,,Scr_AddFloat,"void Scr_AddFloat(float value, scriptInstance_t inst)",gsc,confirmed,matched from mp 0x005DF630 (exact). tail of getdvarfloat/distance/abs
@@ -131,7 +162,10 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x005C9548,,Scr_AddVector,"void Scr_AddVector(const float *value, scriptInstance_t inst)",gsc,confirmed,matched from mp 0x005DEB08 (exact). getorigin/getvelocity/vectornormalize
 0x005C98E8,,Scr_AddEntity,void Scr_AddEntity(gentity_t *ent),gsc,confirmed,matched from mp 0x005DF800 (exact). tail of getent; per element in getentarray
 0x005F3920,,InspectCmd_Dispatch,void InspectCmd_Dispatch(int controller),net,guess,looks up remote_inspect_commands by name; called from the per-controller online frame 0x5F8988 next to the ban check
+0x00603ED0,,Live_IsLocalXuid,int Live_IsLocalXuid(uint64_t xuid),live,likely,"matched from mp 0x0068BFC8. walks the local player table at 0x1C33E88 (stride 0x48, xuid +0x28)"
+0x006749D8,,R_TextHeight,int R_TextHeight(Font_s *font),render,likely,matched from mp 0x00734340
 0x006749E8,,R_RegisterFont,"Font_s *R_RegisterFont(const char *name, int imageTrack)",render,guess,matched from mp 0x00734350 (exact). forum list
+0x00674C08,,R_TextWidth,"int R_TextWidth(const char *text, int maxChars, Font_s *font)",render,likely,matched from mp 0x00734570
 0x00685790,,Material_Register,"Material *Material_Register(const char *name, int imageTrack)",render,likely,"matched from mp 0x00745440 (exact). DB_FindXAssetHeader(ASSET_TYPE_MATERIAL=6, name); imageTrack unused; Material_RegisterHandle adds the empty-name check"
 0x00685C28,,Material_RegisterHandle,"Material *Material_RegisterHandle(const char *name, int imageTrack)",render,guess,"matched from mp 0x007458D8 (callee). ""white"" in UI and CG asset setup; 206 call sites with material names"
 0x00692140,,R_AddCmdDrawStretchPic,"void R_AddCmdDrawStretchPic(float x, float y, float w, float h, float s0, float t0, float s1, float t1, const float *color, Material *material)",render,guess,matched from mp 0x00751940 (exact). forum list

@@ -311,13 +311,13 @@ static const opd_t bo1_opd_NetMsg_memberJoin = { 0x00213270u, BO1_TOC };
 /* likely: leaves the party, opens menu_xboxlive_lobbyended, closes the lobby menus and starts the private party lobby again. Name inferred */
 #define BO1_ADDR_Party_LobbyEnded 0x00216178u
 
-/* likely: the old host won the migration; if it is no good host 0x216178 with @MENU_NOGOODHOST. Name inferred */
-#define BO1_ADDR_Party_StayHost 0x00216260u
-
 /* likely: stores the own nomination and sends it to all members (nominee). The game passes preferred 0 (0x2184F8), receivers compare it first (0x21A944). Names inferred */
 #define BO1_ADDR_Party_SendNomination 0x002164C8u
 typedef void (*Party_SendNomination_t)(PartyData_s *party, int localClientNum, int nominee, bool preferred, int bandwidth, int natType, bool flag);
 static const opd_t bo1_opd_Party_SendNomination = { 0x002164C8u, BO1_TOC };
+
+/* likely: the old host won the migration; if it is no good host 0x216178 with @MENU_NOGOODHOST. Name inferred */
+#define BO1_ADDR_Party_StayHost 0x00216260u
 
 /* likely: sets +0x8 (migrating), clears the nominations and sends the own one. Name inferred */
 #define BO1_ADDR_Party_NominateHost 0x002184F8u
@@ -873,8 +873,10 @@ static const opd_t bo1_opd_Playlist_RebuildWeights = { 0x00441368u, BO1_TOC };
 typedef int (*Playlist_PickRotationEntry_t)(int localClientNum, int currentIndex);
 static const opd_t bo1_opd_Playlist_PickRotationEntry = { 0x00441930u, BO1_TOC };
 
-/* guess: "fps: %f", "menu: %s", "ui_showlist: "; forum FPS toggle patches the branch at 0x466298; text pos 5.0 @0x91BF38, scale 0.5 @0x91BF34 */
-#define BO1_ADDR_UI_DrawDebugOverlay 0x00465368u
+/* likely: draws the open menus and the debug text; was listed as UI_DrawDebugOverlay. "fps: %f", "menu: %s", "ui_showlist: "; forum FPS toggle patches the branch at 0x466298; text pos 5.0 @0x91BF38, scale 0.5 @0x91BF34 */
+#define BO1_ADDR_Menu_PaintAll 0x00465368u
+typedef void (*Menu_PaintAll_t)(int localClientNum, UiContext *uiContext);
+static const opd_t bo1_opd_Menu_PaintAll = { 0x00465368u, BO1_TOC };
 
 /* likely: paired with CopyString */
 #define BO1_ADDR_FreeString 0x004BC090u

@@ -115,6 +115,11 @@ static const opd_t bo1_opd_Scr_GetFunction = { 0x002BC3E0u, BO1_TOC };
 typedef BuiltinMethod (*Vehicle_GetMethod_t)(const char **pName);
 static const opd_t bo1_opd_Vehicle_GetMethod = { 0x002DB828u, BO1_TOC };
 
+/* likely: matched from mp 0x00354F08. loads ent->s.number and calls 0x5BD910 */
+#define BO1_ADDR_Scr_Notify 0x002FA568u
+typedef void (*Scr_Notify_t)(gentity_t *ent, unsigned int stringValue, unsigned int paramcount);
+static const opd_t bo1_opd_Scr_Notify = { 0x002FA568u, BO1_TOC };
+
 /* likely: 'not an entity' + Scr_ParamError; 47 MP caller pairs agree */
 #define BO1_ADDR_Scr_GetEntity 0x002FA5C8u
 typedef gentity_t * (*Scr_GetEntity_t)(unsigned int index);
@@ -233,6 +238,11 @@ static const opd_t bo1_opd_Cbuf_AddServerText_f = { 0x003955C0u, BO1_TOC };
 typedef void (*SV_Cmd_EndTokenizedString_t)(void);
 static const opd_t bo1_opd_SV_Cmd_EndTokenizedString = { 0x003955D0u, BO1_TOC };
 
+/* likely: matched from mp 0x003997C8 */
+#define BO1_ADDR_SV_Cmd_ArgvBuffer 0x003956B0u
+typedef void (*SV_Cmd_ArgvBuffer_t)(int arg, char *buffer, int bufferLength);
+static const opd_t bo1_opd_SV_Cmd_ArgvBuffer = { 0x003956B0u, BO1_TOC };
+
 /* likely: matched from mp 0x00399828 (exact). unlinks from cmd_functions */
 #define BO1_ADDR_Cmd_RemoveCommand 0x00395710u
 typedef void (*Cmd_RemoveCommand_t)(const char *name);
@@ -258,10 +268,25 @@ static const opd_t bo1_opd_Cmd_AddCommand = { 0x00397160u, BO1_TOC };
 typedef void (*SV_Cmd_TokenizeString_t)(const char *text_in);
 static const opd_t bo1_opd_SV_Cmd_TokenizeString = { 0x003975A0u, BO1_TOC };
 
+/* guess: matched from mp 0x0039D640 */
+#define BO1_ADDR_CL_ControllerIndexFromClientNum 0x003995E0u
+typedef int (*CL_ControllerIndexFromClientNum_t)(int localClientNum);
+static const opd_t bo1_opd_CL_ControllerIndexFromClientNum = { 0x003995E0u, BO1_TOC };
+
+/* likely: true for the maps "frontend" and menu_*; without an argument it takes the mapname dvar. Name inferred */
+#define BO1_ADDR_Com_IsMenuLevel 0x0039CB78u
+typedef bool (*Com_IsMenuLevel_t)(const char *mapname);
+static const opd_t bo1_opd_Com_IsMenuLevel = { 0x0039CB78u, BO1_TOC };
+
 /* guess: matched from mp 0x003A2B38 (callee). "Can't create dvar..." with code 0; 138 call sites with format strings in r4 */
 #define BO1_ADDR_Com_Error 0x0039E6A8u
 typedef void (*Com_Error_t)(errorParm_t code, const char *fmt, ...);
 static const opd_t bo1_opd_Com_Error = { 0x0039E6A8u, BO1_TOC };
+
+/* guess: calls SV_WakeServer (0x4CD220) once per frame like in MP */
+#define BO1_ADDR_Com_Frame 0x0039F3E0u
+typedef void (*Com_Frame_t)(void);
+static const opd_t bo1_opd_Com_Frame = { 0x0039F3E0u, BO1_TOC };
 
 /* guess: calls Voice_Init 0x37F118 once at boot, like MP Com_Init 0x3A1468. Name inferred */
 #define BO1_ADDR_Com_Init 0x003A00B0u
@@ -275,6 +300,11 @@ static const opd_t bo1_opd_Sys_Sleep = { 0x003B2B10u, BO1_TOC };
 #define BO1_ADDR_Sys_GetValue 0x003B2C30u
 typedef void * (*Sys_GetValue_t)(int valueIndex);
 static const opd_t bo1_opd_Sys_GetValue = { 0x003B2C30u, BO1_TOC };
+
+/* likely: matched from mp 0x003D2CF8 */
+#define BO1_ADDR_Sys_IsMainThread 0x003B2CF0u
+typedef bool (*Sys_IsMainThread_t)(void);
+static const opd_t bo1_opd_Sys_IsMainThread = { 0x003B2CF0u, BO1_TOC };
 
 /* likely: matched from mp 0x003E95F0 (exact). iprintlnbold: (-1, 0, va("%s \"%s\"", ...)) */
 #define BO1_ADDR_SV_GameSendServerCommand 0x003C33A8u
@@ -291,8 +321,18 @@ static const opd_t bo1_opd_UI_DrawText = { 0x003D87E8u, BO1_TOC };
 typedef void (*UI_AssetCache_t)(void);
 static const opd_t bo1_opd_UI_AssetCache = { 0x003DAC10u, BO1_TOC };
 
-/* guess: "fps: %f", "ui_showlist: " (as mp 0x00465368) */
-#define BO1_ADDR_UI_DrawDebugOverlay 0x00407150u
+/* likely: calls Menu_PaintAll (0x407150) like in MP */
+#define BO1_ADDR_UI_Refresh 0x003DF030u
+typedef void (*UI_Refresh_t)(int localClientNum);
+static const opd_t bo1_opd_UI_Refresh = { 0x003DF030u, BO1_TOC };
+
+/* likely: sends "cmd mr <serverId> <menu> <response>" with cl.serverId (0x16F4980) */
+#define BO1_ADDR_UIScript_scriptmenuresponse 0x003ED100u
+
+/* likely: matched from mp 0x00465368. called by UI_Refresh (0x3DF030) and the cgame draw (0xD2AC0) like in MP. Draws "fps: %f" and "ui_showlist: " itself; was listed as UI_DrawDebugOverlay */
+#define BO1_ADDR_Menu_PaintAll 0x00407150u
+typedef void (*Menu_PaintAll_t)(int localClientNum, UiContext *uiContext);
+static const opd_t bo1_opd_Menu_PaintAll = { 0x00407150u, BO1_TOC };
 
 /* likely: matched from mp 0x004BC090 (exact). paired with CopyString */
 #define BO1_ADDR_FreeString 0x00448DB8u
@@ -328,6 +368,11 @@ static const opd_t bo1_opd_Dvar_Reregister = { 0x00453C08u, BO1_TOC };
 #define BO1_ADDR_Dvar_GetString 0x00454DB8u
 typedef const char * (*Dvar_GetString_t)(const char *dvarName);
 static const opd_t bo1_opd_Dvar_GetString = { 0x00454DB8u, BO1_TOC };
+
+/* likely: matched from mp 0x004C7BF0. name inferred; called with the string "zombiemode" (0x40EC50) */
+#define BO1_ADDR_Dvar_GetBoolByName 0x00455638u
+typedef bool (*Dvar_GetBoolByName_t)(const char *dvarName);
+static const opd_t bo1_opd_Dvar_GetBoolByName = { 0x00455638u, BO1_TOC };
 
 /* likely: matched from mp 0x004C8570 (strings). used to force reset value for cheat/latched dvars */
 #define BO1_ADDR_Dvar_SetVariant 0x00455FB8u
@@ -394,6 +439,16 @@ static const opd_t bo1_opd_Dvar_RegisterInt = { 0x00458518u, BO1_TOC };
 typedef dvar_t * (*Dvar_RegisterBool_t)(const char *name, bool value, unsigned short flags, const char *description);
 static const opd_t bo1_opd_Dvar_RegisterBool = { 0x00458578u, BO1_TOC };
 
+/* likely: matched from mp 0x004CB970. formats the value and sets it; the format goes through va(), so main thread only */
+#define BO1_ADDR_Dvar_SetInt 0x00459348u
+typedef void (*Dvar_SetInt_t)(dvar_t *dvar, int value);
+static const opd_t bo1_opd_Dvar_SetInt = { 0x00459348u, BO1_TOC };
+
+/* likely: matched from mp 0x004CF170 */
+#define BO1_ADDR_Dvar_SetStringByName 0x0045BF70u
+typedef void (*Dvar_SetStringByName_t)(const char *dvarName, const char *value);
+static const opd_t bo1_opd_Dvar_SetStringByName = { 0x0045BF70u, BO1_TOC };
+
 /* guess: matched from mp 0x004D7ED8 (callee). bracketing Cbuf_AddText */
 #define BO1_ADDR_Sys_EnterCriticalSection 0x00465488u
 typedef void (*Sys_EnterCriticalSection_t)(int section);
@@ -424,11 +479,26 @@ static const opd_t bo1_opd_I_strncat = { 0x0046A0A8u, BO1_TOC };
 typedef int (*I_stricmp_t)(const char *s0, const char *s1);
 static const opd_t bo1_opd_I_stricmp = { 0x0046A890u, BO1_TOC };
 
+/* likely: server handler of banClient (commands.csv) */
+#define BO1_ADDR_SV_Cmd_banClient_f 0x004BD3B8u
+typedef void (*SV_Cmd_banClient_f_t)(void);
+static const opd_t bo1_opd_SV_Cmd_banClient_f = { 0x004BD3B8u, BO1_TOC };
+
+/* likely: server handler of clientkick (commands.csv); needs sv_running */
+#define BO1_ADDR_SV_Cmd_clientkick_f 0x004BD848u
+typedef void (*SV_Cmd_clientkick_f_t)(void);
+static const opd_t bo1_opd_SV_Cmd_clientkick_f = { 0x004BD848u, BO1_TOC };
+
 /* confirmed: matched from mp 0x003E0848 (name). fast_restart command handler */
 #define BO1_ADDR_SV_FastRestart_f 0x004BDC78u
 #define BO1_GAME_OPD_SV_FastRestart_f 0x00A49F60u /* the game's own descriptor */
 typedef void (*SV_FastRestart_f_t)(void);
 static const opd_t bo1_opd_SV_FastRestart_f = { 0x004BDC78u, BO1_TOC };
+
+/* likely: calls ClientCommand (0x26CFF8) */
+#define BO1_ADDR_SV_ExecuteClientCommand 0x004BE508u
+typedef void (*SV_ExecuteClientCommand_t)(client_t *cl, const char *s, int clientOK);
+static const opd_t bo1_opd_SV_ExecuteClientCommand = { 0x004BE508u, BO1_TOC };
 
 /* likely: matched from mp 0x003E1F68 (strings). "challengeResponse %i" */
 #define BO1_ADDR_SV_GetChallenge 0x004BEEB0u
@@ -444,6 +514,11 @@ static const opd_t bo1_opd_SV_DirectConnect = { 0x004C0BC8u, BO1_TOC };
 #define BO1_ADDR_SV_SendClientGameState 0x004C1E78u
 typedef void (*SV_SendClientGameState_t)(client_t *client);
 static const opd_t bo1_opd_SV_SendClientGameState = { 0x004C1E78u, BO1_TOC };
+
+/* likely: skips clients with address type 2 (loopback); adds the name (client + 0x11378) with Party_BanName and drops the client. Name inferred */
+#define BO1_ADDR_SV_BanClient 0x004C2948u
+typedef void (*SV_BanClient_t)(client_t *cl);
+static const opd_t bo1_opd_SV_BanClient = { 0x004C2948u, BO1_TOC };
 
 /* likely: "EXE_LOSTRELIABLECOMMANDS" */
 #define BO1_ADDR_SV_ClientCommand 0x004C4060u
@@ -470,6 +545,16 @@ static const opd_t bo1_opd_SV_ConnectionlessPacket = { 0x004C9FE8u, BO1_TOC };
 typedef void (*SV_AddServerCommand_t)(client_t *client, int type, const char *cmd);
 static const opd_t bo1_opd_SV_AddServerCommand = { 0x004CA4C0u, BO1_TOC };
 
+/* guess: matched from mp 0x003F0650 */
+#define BO1_ADDR_SV_WaitServer 0x004CC698u
+typedef void (*SV_WaitServer_t)(void);
+static const opd_t bo1_opd_SV_WaitServer = { 0x004CC698u, BO1_TOC };
+
+/* guess: matched from mp 0x003F0708. called by Com_Frame (0x39F3E0) and 0x4EA948; r4 = msec */
+#define BO1_ADDR_SV_WakeServer 0x004CD220u
+typedef int (*SV_WakeServer_t)(int unknown, int msec);
+static const opd_t bo1_opd_SV_WakeServer = { 0x004CD220u, BO1_TOC };
+
 /* likely: matched from mp 0x003F62A8 (strings). "EXE_SERVERMESSAGEOVERFLOW"; forum list */
 #define BO1_ADDR_SV_SendClientSnapshot 0x004D2928u
 typedef void (*SV_SendClientSnapshot_t)(client_t *client);
@@ -489,6 +574,44 @@ static const opd_t bo1_opd_CL_ConnectionlessPacket = { 0x004EB330u, BO1_TOC };
 #define BO1_ADDR_CL_ParseServerMessage 0x004F18C0u
 typedef void (*CL_ParseServerMessage_t)(int localClientNum, msg_t *msg);
 static const opd_t bo1_opd_CL_ParseServerMessage = { 0x004F18C0u, BO1_TOC };
+
+/* likely: matched from mp 0x001E6748. member status bytes at +0x1028, stride 0x108 */
+#define BO1_ADDR_Party_GetMemberCount 0x004F9928u
+typedef int (*Party_GetMemberCount_t)(PartyData_s *party);
+static const opd_t bo1_opd_Party_GetMemberCount = { 0x004F9928u, BO1_TOC };
+
+/* likely: needs +0x1928, +0x192C and +0x1920 */
+#define BO1_ADDR_Party_IsHost 0x004FA070u
+typedef int (*Party_IsHost_t)(PartyData_s *party);
+static const opd_t bo1_opd_Party_IsHost = { 0x004FA070u, BO1_TOC };
+
+/* likely: matched from mp 0x001E7338. list at LobbyParty (0x17218A8) + 0x15DC, 16 x 0x24; the banClient body 0x4C2948 calls it */
+#define BO1_ADDR_Party_BanName 0x004FA1B0u
+typedef void (*Party_BanName_t)(const char *name);
+static const opd_t bo1_opd_Party_BanName = { 0x004FA1B0u, BO1_TOC };
+
+/* likely: matched from mp 0x001E7830 */
+#define BO1_ADDR_Party_IsBanned 0x004FA6A8u
+typedef int (*Party_IsBanned_t)(const char *name);
+static const opd_t bo1_opd_Party_IsBanned = { 0x004FA6A8u, BO1_TOC };
+
+/* likely: matched from mp 0x00207770. returns unless the local player hosts the party */
+#define BO1_ADDR_Party_UpdateState 0x00515178u
+typedef void (*Party_UpdateState_t)(PartyData_s *party);
+static const opd_t bo1_opd_Party_UpdateState = { 0x00515178u, BO1_TOC };
+
+/* likely: called by Party_KickMember (0x51A958) like in MP */
+#define BO1_ADDR_Party_RemoveMember 0x005167E8u
+
+/* likely: matched from mp 0x0020DA18. removes the members through 0x5167E8 */
+#define BO1_ADDR_Party_KickMember 0x0051A958u
+typedef void (*Party_KickMember_t)(PartyData_s *party, int memberIndex, const char *reason);
+static const opd_t bo1_opd_Party_KickMember = { 0x0051A958u, BO1_TOC };
+
+/* likely: matched from mp 0x0021B278 */
+#define BO1_ADDR_Party_UpdatePlayerCountStrings 0x005257F0u
+typedef void (*Party_UpdatePlayerCountStrings_t)(PartyData_s *party);
+static const opd_t bo1_opd_Party_UpdatePlayerCountStrings = { 0x005257F0u, BO1_TOC };
 
 /* likely: 25/48 MP strings shared, same size */
 #define BO1_ADDR_CG_RegisterGraphics 0x0053F3B0u
@@ -545,6 +668,16 @@ static const opd_t bo1_opd_MSG_ReadByte = { 0x00558AD0u, BO1_TOC };
 typedef int (*MSG_ReadBits_t)(msg_t *msg, unsigned int bits);
 static const opd_t bo1_opd_MSG_ReadBits = { 0x00558C10u, BO1_TOC };
 
+/* likely: matched from mp 0x005B9A28 */
+#define BO1_ADDR_SL_GetString 0x005A3458u
+typedef unsigned int (*SL_GetString_t)(const char *str, unsigned int user, scriptInstance_t inst);
+static const opd_t bo1_opd_SL_GetString = { 0x005A3458u, BO1_TOC };
+
+/* likely: matched from mp 0x005C60B8 */
+#define BO1_ADDR_FindEntityId 0x005AFDA0u
+typedef unsigned int (*FindEntityId_t)(scriptInstance_t inst, int entnum, unsigned int classnum, unsigned int clientNum);
+static const opd_t bo1_opd_FindEntityId = { 0x005AFDA0u, BO1_TOC };
+
 /* likely: matched from mp 0x005CB210 (exact). arg-count checks in getentarray/spawn/iprintlnbold */
 #define BO1_ADDR_Scr_GetNumParam 0x005B5088u
 typedef unsigned int (*Scr_GetNumParam_t)(scriptInstance_t inst);
@@ -554,6 +687,14 @@ static const opd_t bo1_opd_Scr_GetNumParam = { 0x005B5088u, BO1_TOC };
 #define BO1_ADDR_Scr_AddArray 0x005B5CA8u
 typedef void (*Scr_AddArray_t)(scriptInstance_t inst);
 static const opd_t bo1_opd_Scr_AddArray = { 0x005B5CA8u, BO1_TOC };
+
+/* guess: allocates the time array, pause array, level and anim objects of one instance in scrVarPub (0x1AE9600). Name inferred */
+#define BO1_ADDR_Scr_InitVariables 0x005B5D58u
+
+/* likely: matched from mp 0x005CD370. a type 8 entry at top ends the parameters (0x5B766C), so a notify without any passes just that entry */
+#define BO1_ADDR_VM_Notify 0x005B7288u
+typedef void (*VM_Notify_t)(scriptInstance_t inst, unsigned int notifyListOwnerId, unsigned int stringValue, VariableValue *top);
+static const opd_t bo1_opd_VM_Notify = { 0x005B7288u, BO1_TOC };
 
 /* likely: matched from mp 0x005CE3C0 (exact). copies msg (I_strncpyz 0x400), longjmp, Com_Error("%s") */
 #define BO1_ADDR_Scr_Error 0x005B84A8u
@@ -615,6 +756,14 @@ static const opd_t bo1_opd_Scr_GetInt = { 0x005BCB60u, BO1_TOC };
 typedef void (*Scr_AddStruct_t)(scriptInstance_t inst);
 static const opd_t bo1_opd_Scr_AddStruct = { 0x005BD3D0u, BO1_TOC };
 
+/* likely: looks the owner up with FindEntityId, stores type 8 (VAR_PRECODEPOS in CoD4) in the stack entry below the parameters, calls VM_Notify (0x5BD8D8) and restores the type */
+#define BO1_ADDR_Scr_NotifyNumInternal 0x005BD5E8u
+
+/* likely: calls 0x5BD5E8 with instance 0 (0x5BD8E8 does with instance 1). Name from CoD4 */
+#define BO1_ADDR_Scr_NotifyNum 0x005BD910u
+typedef void (*Scr_NotifyNum_t)(int entnum, unsigned int classnum, unsigned int stringValue, unsigned int paramcount);
+static const opd_t bo1_opd_Scr_NotifyNum = { 0x005BD910u, BO1_TOC };
+
 /* confirmed: matched from mp 0x005DE750 (exact). tail of getdvar/getweaponmodel */
 #define BO1_ADDR_Scr_AddString 0x005C8840u
 typedef void (*Scr_AddString_t)(const char *value, scriptInstance_t inst);
@@ -650,10 +799,25 @@ static const opd_t bo1_opd_Scr_AddEntity = { 0x005C98E8u, BO1_TOC };
 typedef void (*InspectCmd_Dispatch_t)(int controller);
 static const opd_t bo1_opd_InspectCmd_Dispatch = { 0x005F3920u, BO1_TOC };
 
+/* likely: matched from mp 0x0068BFC8. walks the local player table at 0x1C33E88 (stride 0x48, xuid +0x28) */
+#define BO1_ADDR_Live_IsLocalXuid 0x00603ED0u
+typedef int (*Live_IsLocalXuid_t)(uint64_t xuid);
+static const opd_t bo1_opd_Live_IsLocalXuid = { 0x00603ED0u, BO1_TOC };
+
+/* likely: matched from mp 0x00734340 */
+#define BO1_ADDR_R_TextHeight 0x006749D8u
+typedef int (*R_TextHeight_t)(Font_s *font);
+static const opd_t bo1_opd_R_TextHeight = { 0x006749D8u, BO1_TOC };
+
 /* guess: matched from mp 0x00734350 (exact). forum list */
 #define BO1_ADDR_R_RegisterFont 0x006749E8u
 typedef Font_s * (*R_RegisterFont_t)(const char *name, int imageTrack);
 static const opd_t bo1_opd_R_RegisterFont = { 0x006749E8u, BO1_TOC };
+
+/* likely: matched from mp 0x00734570 */
+#define BO1_ADDR_R_TextWidth 0x00674C08u
+typedef int (*R_TextWidth_t)(const char *text, int maxChars, Font_s *font);
+static const opd_t bo1_opd_R_TextWidth = { 0x00674C08u, BO1_TOC };
 
 /* likely: matched from mp 0x00745440 (exact). DB_FindXAssetHeader(ASSET_TYPE_MATERIAL=6, name); imageTrack unused; Material_RegisterHandle adds the empty-name check */
 #define BO1_ADDR_Material_Register 0x00685790u

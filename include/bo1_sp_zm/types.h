@@ -15,8 +15,12 @@ typedef struct msg_t msg_t;
 typedef struct Font_s Font_s; /* opaque */
 typedef struct GfxCmdDrawText2D GfxCmdDrawText2D; /* opaque */
 typedef struct Material Material; /* opaque */
+typedef struct PartyData_s PartyData_s; /* opaque */
+typedef struct UiContext UiContext; /* opaque */
+typedef struct VariableValue VariableValue; /* opaque */
 typedef struct WeaponDef WeaponDef; /* opaque */
 typedef struct client_t client_t; /* opaque */
 typedef struct netadr_t netadr_t; /* opaque */
+typedef struct uint64_t uint64_t; /* opaque */
 typedef struct uint8_t uint8_t; /* opaque */
 typedef void (*BuiltinMethod)(scr_entref_t);

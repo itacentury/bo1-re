@@ -23,6 +23,7 @@ typedef struct Font_s Font_s; /* opaque */
 typedef struct GfxCmdDrawText2D GfxCmdDrawText2D; /* opaque */
 typedef struct Material Material; /* opaque */
 typedef struct PartyData_s PartyData_s; /* opaque */
+typedef struct UiContext UiContext; /* opaque */
 typedef struct WeaponDef WeaponDef; /* opaque */
 typedef struct WeaponVariantDef WeaponVariantDef; /* opaque */
 typedef struct ddlDef_t ddlDef_t; /* opaque */
