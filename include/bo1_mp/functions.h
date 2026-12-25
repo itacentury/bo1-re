@@ -59,6 +59,11 @@ static const opd_t bo1_opd_memset = { 0x00049494u, BO1_TOC };
 typedef unsigned int (*BG_GetPerkIndexForName_t)(const char *perkName);
 static const opd_t bo1_opd_BG_GetPerkIndexForName = { 0x0007B720u, BO1_TOC };
 
+/* likely: name from CoD4. ps.weapon (+0x144), the offhand weapon (+0x134) in weaponstates 0x15-0x1A, +0x154 in 0x12 / 0x13 */
+#define BO1_ADDR_BG_GetViewmodelWeaponIndex 0x000AD250u
+typedef int (*BG_GetViewmodelWeaponIndex_t)(const playerState_t *ps);
+static const opd_t bo1_opd_BG_GetViewmodelWeaponIndex = { 0x000AD250u, BO1_TOC };
+
 /* likely: name inferred. Only caller 0xB7AC0 (Pmove path, runs on the server and for the cgame prediction). ps = pm->ps (+0x0); zoom button bit 0x20000000 in pm->cmd.buttons (+0x8); 40 ms debounce with ps+0x5A0 (last change time) and ps+0x5A4 (byte); needs the variant def +0x8C flag and ps.fWeaponPosFrac (ps+0x168) at least 0x8D6860. With cg_useWeaponBasedVariableZoom it cycles the current weapon's ps.heldWeapons[i].zoomLevel (+0x10; (level + 1) % 3 with cg_adsZoomToggleStyle = rotate), otherwise it increments ps+0x59C. Ends with the predictable event 0xC4 (0x7CB80). The spawn clears the playerState, so the level resets every life */
 #define BO1_ADDR_PM_UpdateVariableZoom 0x000AD7E0u
 typedef void (*PM_UpdateVariableZoom_t)(pmove_t *pm);
@@ -107,6 +112,16 @@ static const opd_t bo1_opd_CG_LocalClientForClientNum = { 0x00116D30u, BO1_TOC }
 typedef void (*CG_RegisterGraphics_t)(int localClientNum, const char *mapname);
 static const opd_t bo1_opd_CG_RegisterGraphics = { 0x0011C6D8u, BO1_TOC };
 
+/* likely: name from CoD4. Copies the playerState (0x26F4 bytes) of cg.nextSnap (+0x2C, ps at +0x10) and interpolates origin, view angles and ADS fraction from cg.snap (+0x28) */
+#define BO1_ADDR_CG_InterpolatePlayerState 0x001361C8u
+typedef void (*CG_InterpolatePlayerState_t)(int localClientNum, int grabAngles);
+static const opd_t bo1_opd_CG_InterpolatePlayerState = { 0x001361C8u, BO1_TOC };
+
+/* likely: name from CoD4. Fills cg.predictedPlayerState (cg + 0x3EF9C). Runs Pmove (0x893E0) over the unacknowledged usercmds; with cg_nopredict or g_synchronousClients, or while following a player (killcam), only calls CG_InterpolatePlayerState */
+#define BO1_ADDR_CG_PredictPlayerState 0x00136D00u
+typedef void (*CG_PredictPlayerState_t)(int localClientNum);
+static const opd_t bo1_opd_CG_PredictPlayerState = { 0x00136D00u, BO1_TOC };
+
 /* likely: returns cg + clientNum*0x5D0 + 0x5DB58 (clientinfo + 0x60), NULL if clientinfo + 0x8 (infoValid) is 0. score_t: +0x0 ping (scoreboard ping graph 0x140234 divides it by cg_ScoresPing_MaxBars), +0x8 place, +0xC score (tie compare in 0x49CE80), layout as T5 score_s (unverified). Name inferred */
 #define BO1_ADDR_CG_GetClientScore 0x0013A830u
 typedef score_t * (*CG_GetClientScore_t)(int localClientNum, int clientNum);
@@ -141,6 +156,11 @@ static const opd_t bo1_opd_CG_ServerCommand = { 0x00164BB8u, BO1_TOC };
 #define BO1_ADDR_CG_ExecuteNewServerCommands 0x00166DF0u
 typedef void (*CG_ExecuteNewServerCommands_t)(int localClientNum, int latestSequence);
 static const opd_t bo1_opd_CG_ExecuteNewServerCommands = { 0x00166DF0u, BO1_TOC };
+
+/* likely: name inferred, likely CoD4's WeaponRunXModelAnims. Only cgame reader of ps.weapAnim (+0x558) / weapAnimLeft (+0x55C); starts an animation when the value differs from the last one played or forceRestart is set */
+#define BO1_ADDR_CG_RunViewmodelAnims 0x0019D120u
+typedef void (*CG_RunViewmodelAnims_t)(int localClientNum, int forceRestart);
+static const opd_t bo1_opd_CG_RunViewmodelAnims = { 0x0019D120u, BO1_TOC };
 
 /* confirmed: "CL_CGameNeedsServerCommand: EXE_ERR_RELIABLE_CYCLED_OUT"; text at clc + 0x4350 + (n & 0x7F) * 0x400 (clc = *(int*)0xD223C8 + lc * 0x35890, sequence at +0x4348); handles 'd' configstrings (index <= 0xAC1) */
 #define BO1_ADDR_CL_CGameNeedsServerCommand 0x001A6F00u
@@ -311,13 +331,13 @@ static const opd_t bo1_opd_NetMsg_memberJoin = { 0x00213270u, BO1_TOC };
 /* likely: leaves the party, opens menu_xboxlive_lobbyended, closes the lobby menus and starts the private party lobby again. Name inferred */
 #define BO1_ADDR_Party_LobbyEnded 0x00216178u
 
+/* likely: the old host won the migration; if it is no good host 0x216178 with @MENU_NOGOODHOST. Name inferred */
+#define BO1_ADDR_Party_StayHost 0x00216260u
+
 /* likely: stores the own nomination and sends it to all members (nominee). The game passes preferred 0 (0x2184F8), receivers compare it first (0x21A944). Names inferred */
 #define BO1_ADDR_Party_SendNomination 0x002164C8u
 typedef void (*Party_SendNomination_t)(PartyData_s *party, int localClientNum, int nominee, bool preferred, int bandwidth, int natType, bool flag);
 static const opd_t bo1_opd_Party_SendNomination = { 0x002164C8u, BO1_TOC };
-
-/* likely: the old host won the migration; if it is no good host 0x216178 with @MENU_NOGOODHOST. Name inferred */
-#define BO1_ADDR_Party_StayHost 0x00216260u
 
 /* likely: sets +0x8 (migrating), clears the nominations and sends the own one. Name inferred */
 #define BO1_ADDR_Party_NominateHost 0x002184F8u

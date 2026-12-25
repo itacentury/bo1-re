@@ -494,6 +494,17 @@ works is described in `docs/mp/05-network.md`.
     snapshot's client array tells who is there, the client info has the name. Both exist on every
     client, unlike the server's client table. Static analysis, not seen on a console.
 
+## Precam animations (MP)
+
+64. **`cg_nopredict` shows the killcam's weapon animations because snapshots skip states.** The dvar
+    is read by `CG_PredictPlayerState` (`0x136D00`) and the lagometer (`0xF6CD0`) only. With it the
+    whole predicted playerState comes from `CG_InterpolatePlayerState` (`0x1361C8`), as in the
+    killcam, hence the input lag. `CG_RunViewmodelAnims` (`0x19D120`) starts an animation when
+    `ps.weapAnim` (`+0x558`) differs from the last one played (bit `0x400` flips with every start).
+    A snapshot only has the state at the end of a server frame, so what starts and ends within one
+    is never played. Silinium's Precam Animations swaps in the snapshot's weapon fields for that
+    call only. Static analysis, not seen on a console.
+
 ## Open questions
 
 - Meaning of dvar flags `0x100`, `0x1000`, `0x2000`; field at `dvar_t+0x48`.
