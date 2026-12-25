@@ -151,3 +151,66 @@ _Static_assert(offsetof(struct msg_t, readcount) == 0x1C, "msg_t.readcount");
 _Static_assert(offsetof(struct msg_t, bit) == 0x20, "msg_t.bit");
 _Static_assert(offsetof(struct msg_t, lastEntityRef) == 0x24, "msg_t.lastEntityRef");
 _Static_assert(sizeof(struct msg_t) == 0x28, "sizeof msg_t");
+
+/* cg_ptr (0x1728220) + localClientNum * 0xCE570, e.g. 0xAC03C, 0x5530DC. The clientinfo_t array is at +0xBCEA0 (0xABFB4, 0x555694) */
+struct cg_t
+{
+    int clientNum; /* +0x0 likely */
+    char _pad0004[0x2C];
+    snapshot_t * snap; /* +0x30 likely */
+    snapshot_t * nextSnap; /* +0x34 likely */
+    char _pad0038[0xCE538];
+};
+_Static_assert(offsetof(struct cg_t, clientNum) == 0x0, "cg_t.clientNum");
+_Static_assert(offsetof(struct cg_t, snap) == 0x30, "cg_t.snap");
+_Static_assert(offsetof(struct cg_t, nextSnap) == 0x34, "cg_t.nextSnap");
+_Static_assert(sizeof(struct cg_t) == 0xCE570, "sizeof cg_t");
+
+/* array at cg_t +0xBCEA0, filled from clientState_t at 0x555684 in CG_SetNextSnap (0x554888). MP has size 0x5D0 with the name at +0xC */
+struct clientinfo_t
+{
+    int infoValid; /* +0x0 guess */
+    char _pad0004[0x4];
+    int clientNum; /* +0x8 likely */
+    char _pad000C[0x4];
+    char name[32]; /* +0x10 likely */
+    int team; /* +0x30 likely */
+    char _pad0034[0x424];
+    char clanAbbrev[8]; /* +0x458 likely */
+    char _pad0460[0x1C];
+};
+_Static_assert(offsetof(struct clientinfo_t, infoValid) == 0x0, "clientinfo_t.infoValid");
+_Static_assert(offsetof(struct clientinfo_t, clientNum) == 0x8, "clientinfo_t.clientNum");
+_Static_assert(offsetof(struct clientinfo_t, name) == 0x10, "clientinfo_t.name");
+_Static_assert(offsetof(struct clientinfo_t, team) == 0x30, "clientinfo_t.team");
+_Static_assert(offsetof(struct clientinfo_t, clanAbbrev) == 0x458, "clientinfo_t.clanAbbrev");
+_Static_assert(sizeof(struct clientinfo_t) == 0x47C, "sizeof clientinfo_t");
+
+/* array at snapshot_t +0x44180, stride at 0x555678. Server copy at gclient_t +0x1AFC (inferred: ClientUserinfoChanged 0x572628 writes name, skills and clanAbbrev at matching distances) */
+struct clientState_t
+{
+    int clientIndex; /* +0x0 likely */
+    char _pad0004[0x4];
+    int team; /* +0x8 guess */
+    char _pad000C[0x38];
+    char name[32]; /* +0x44 likely */
+    char _pad0064[0x14];
+    char clanAbbrev[8]; /* +0x78 likely */
+};
+_Static_assert(offsetof(struct clientState_t, clientIndex) == 0x0, "clientState_t.clientIndex");
+_Static_assert(offsetof(struct clientState_t, team) == 0x8, "clientState_t.team");
+_Static_assert(offsetof(struct clientState_t, name) == 0x44, "clientState_t.name");
+_Static_assert(offsetof(struct clientState_t, clanAbbrev) == 0x78, "clientState_t.clanAbbrev");
+_Static_assert(sizeof(struct clientState_t) == 0x80, "sizeof clientState_t");
+
+/* read by CG_SetNextSnap (0x554888) and CG_TransitionSnapshot (0x5530D0); size not determined */
+struct snapshot_t
+{
+    char _pad0000[0x4];
+    int ping; /* +0x4 likely */
+    char _pad0008[0x1A2C];
+    int numClients; /* +0x1A34 likely */
+    /* +0x44180 clientState_t[32] clients (likely) - not laid out */
+};
+_Static_assert(offsetof(struct snapshot_t, ping) == 0x4, "snapshot_t.ping");
+_Static_assert(offsetof(struct snapshot_t, numClients) == 0x1A34, "snapshot_t.numClients");

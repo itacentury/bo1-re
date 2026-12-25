@@ -623,6 +623,16 @@ static const opd_t bo1_opd_CG_RegisterGraphics = { 0x0053F3B0u, BO1_TOC };
 typedef void * (*CScr_GetSPFunctionOrMethod_t)(const char **pName);
 static const opd_t bo1_opd_CScr_GetSPFunctionOrMethod = { 0x0054A130u, BO1_TOC };
 
+/* guess: stores cg_t.nextSnap (+0x34) to cg_t.snap (+0x30) at 0x5534C4 after walking the clients of the old snapshot; called by 0x557690. Name from Q3 / CoD4 */
+#define BO1_ADDR_CG_TransitionSnapshot 0x005530D0u
+typedef void (*CG_TransitionSnapshot_t)(int localClientNum);
+static const opd_t bo1_opd_CG_TransitionSnapshot = { 0x005530D0u, BO1_TOC };
+
+/* guess: stores snap to cg_t.nextSnap (+0x34) at 0x554A64 and copies its clientState_t array to the clientinfo_t array (0x555684), the name with I_strncpyz(.., 0x20) at 0x555768; called by 0x557690 and 0x556CD8. Name from Q3 / CoD4 */
+#define BO1_ADDR_CG_SetNextSnap 0x00554888u
+typedef void (*CG_SetNextSnap_t)(int localClientNum, snapshot_t *snap);
+static const opd_t bo1_opd_CG_SetNextSnap = { 0x00554888u, BO1_TOC };
+
 /* guess: 35 caller pairs agree; MP identification itself is pattern-based */
 #define BO1_ADDR_MSG_WriteBits 0x00557C58u
 typedef void (*MSG_WriteBits_t)(msg_t *msg, int value, unsigned int bits);
@@ -667,6 +677,11 @@ static const opd_t bo1_opd_MSG_ReadByte = { 0x00558AD0u, BO1_TOC };
 #define BO1_ADDR_MSG_ReadBits 0x00558C10u
 typedef int (*MSG_ReadBits_t)(msg_t *msg, unsigned int bits);
 static const opd_t bo1_opd_MSG_ReadBits = { 0x00558C10u, BO1_TOC };
+
+/* likely: reads the userinfo; strings name, clanAbbrev, clanID, skills, UnnamedPlayer, badinfo, cg_predictItems as in mp 0x002C2AE8. Writes the name to gclient +0x1B40 (clientState_t.name) */
+#define BO1_ADDR_ClientUserinfoChanged 0x00572628u
+typedef void (*ClientUserinfoChanged_t)(int clientNum);
+static const opd_t bo1_opd_ClientUserinfoChanged = { 0x00572628u, BO1_TOC };
 
 /* likely: matched from mp 0x005B9A28 */
 #define BO1_ADDR_SL_GetString 0x005A3458u

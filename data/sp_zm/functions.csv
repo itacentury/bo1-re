@@ -126,6 +126,8 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x005257F0,,Party_UpdatePlayerCountStrings,void Party_UpdatePlayerCountStrings(PartyData_s *party),party,likely,matched from mp 0x0021B278
 0x0053F3B0,,CG_RegisterGraphics,"void CG_RegisterGraphics(int localClientNum, const char *mapname)",cgame,likely,"25/48 MP strings shared, same size"
 0x0054A130,,CScr_GetSPFunctionOrMethod,void *CScr_GetSPFunctionOrMethod(const char **pName),csc,likely,references both SP-only CSC tables 0xA5F69C (functions) and 0xA3E8E8 (player methods)
+0x005530D0,,CG_TransitionSnapshot,void CG_TransitionSnapshot(int localClientNum),cgame,guess,stores cg_t.nextSnap (+0x34) to cg_t.snap (+0x30) at 0x5534C4 after walking the clients of the old snapshot; called by 0x557690. Name from Q3 / CoD4
+0x00554888,,CG_SetNextSnap,"void CG_SetNextSnap(int localClientNum, snapshot_t *snap)",cgame,guess,"stores snap to cg_t.nextSnap (+0x34) at 0x554A64 and copies its clientState_t array to the clientinfo_t array (0x555684), the name with I_strncpyz(.., 0x20) at 0x555768; called by 0x557690 and 0x556CD8. Name from Q3 / CoD4"
 0x00557C58,,MSG_WriteBits,"void MSG_WriteBits(msg_t *msg, int value, unsigned int bits)",net,guess,35 caller pairs agree; MP identification itself is pattern-based
 0x00557F78,,MSG_WriteBit0,void MSG_WriteBit0(msg_t *msg),net,guess,"matched from mp 0x003AF9F8 (callee). bit cursor at +0x20, no OR"
 0x00557FD0,,MSG_WriteBit1,void MSG_WriteBit1(msg_t *msg),net,guess,matched from mp 0x003AFA60 (callee). ORs 1<<(bit&7)
@@ -135,6 +137,7 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x00558A78,,MSG_WriteLong,"void MSG_WriteLong(msg_t *msg, int c)",net,likely,"matched from mp 0x003AFE88 (exact). stw, cursize+=4"
 0x00558AD0,,MSG_ReadByte,int MSG_ReadByte(msg_t *msg),net,likely,"matched from mp 0x003AFEC8 (exact). returns -1 past end, handles splitData"
 0x00558C10,,MSG_ReadBits,"int MSG_ReadBits(msg_t *msg, unsigned int bits)",net,guess,matched from mp 0x003B0008 (callee). 87 callers from CL_ParseServerMessage
+0x00572628,,ClientUserinfoChanged,void ClientUserinfoChanged(int clientNum),game,likely,"reads the userinfo; strings name, clanAbbrev, clanID, skills, UnnamedPlayer, badinfo, cg_predictItems as in mp 0x002C2AE8. Writes the name to gclient +0x1B40 (clientState_t.name)"
 0x005A3458,,SL_GetString,"unsigned int SL_GetString(const char *str, unsigned int user, scriptInstance_t inst)",gsc,likely,matched from mp 0x005B9A28
 0x005AFDA0,,FindEntityId,"unsigned int FindEntityId(scriptInstance_t inst, int entnum, unsigned int classnum, unsigned int clientNum)",gsc,likely,matched from mp 0x005C60B8
 0x005B5088,,Scr_GetNumParam,unsigned int Scr_GetNumParam(scriptInstance_t inst),gsc,likely,matched from mp 0x005CB210 (exact). arg-count checks in getentarray/spawn/iprintlnbold

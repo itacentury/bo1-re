@@ -489,6 +489,10 @@ works is described in `docs/mp/05-network.md`.
 62. **`cl_ingame` doesn't mean a match in SP/ZM.** The main menu is the level `frontend`, see
     [07-zombies.md](sp_zm/07-zombies.md#the-main-menu-is-a-level). Everything in 61 and 62 is
     static analysis, not seen on a console.
+63. **`clientinfo_t` can't tell who is in a match in SP/ZM.** `CG_SetNextSnap` (`0x554888`) copies
+    the snapshot's clients into it, but no clearing of a client who left was found. The current
+    snapshot's client array tells who is there, the client info has the name. Both exist on every
+    client, unlike the server's client table. Static analysis, not seen on a console.
 
 ## Open questions
 

@@ -327,5 +327,127 @@
     "confidence": "guess"
    }
   ]
+ },
+ "cg_t": {
+  "size": "0xCE570",
+  "evidence": "cg_ptr (0x1728220) + localClientNum * 0xCE570, e.g. 0xAC03C, 0x5530DC. The clientinfo_t array is at +0xBCEA0 (0xABFB4, 0x555694)",
+  "fields": [
+   {
+    "offset": "0x00",
+    "type": "int",
+    "name": "clientNum",
+    "confidence": "likely"
+   },
+   {
+    "offset": "0x30",
+    "type": "snapshot_t *",
+    "name": "snap",
+    "confidence": "likely"
+   },
+   {
+    "offset": "0x34",
+    "type": "snapshot_t *",
+    "name": "nextSnap",
+    "confidence": "likely"
+   }
+  ]
+ },
+ "clientinfo_t": {
+  "size": "0x47C",
+  "evidence": "array at cg_t +0xBCEA0, filled from clientState_t at 0x555684 in CG_SetNextSnap (0x554888). MP has size 0x5D0 with the name at +0xC",
+  "fields": [
+   {
+    "offset": "0x00",
+    "type": "int",
+    "name": "infoValid",
+    "confidence": "guess",
+    "evidence": "set to 1 by the copy, no clearing found; name from Q3"
+   },
+   {
+    "offset": "0x08",
+    "type": "int",
+    "name": "clientNum",
+    "confidence": "likely"
+   },
+   {
+    "offset": "0x10",
+    "type": "char[32]",
+    "name": "name",
+    "confidence": "likely",
+    "evidence": "I_strncpyz(.., 0x20) from clientState_t +0x44"
+   },
+   {
+    "offset": "0x30",
+    "type": "int",
+    "name": "team",
+    "confidence": "likely",
+    "evidence": "from clientState_t +0x08"
+   },
+   {
+    "offset": "0x458",
+    "type": "char[8]",
+    "name": "clanAbbrev",
+    "confidence": "likely",
+    "evidence": "copied as two words from clientState_t +0x78"
+   }
+  ]
+ },
+ "clientState_t": {
+  "size": "0x80",
+  "evidence": "array at snapshot_t +0x44180, stride at 0x555678. Server copy at gclient_t +0x1AFC (inferred: ClientUserinfoChanged 0x572628 writes name, skills and clanAbbrev at matching distances)",
+  "fields": [
+   {
+    "offset": "0x00",
+    "type": "int",
+    "name": "clientIndex",
+    "confidence": "likely",
+    "evidence": "indexes the clientinfo_t array"
+   },
+   {
+    "offset": "0x08",
+    "type": "int",
+    "name": "team",
+    "confidence": "guess"
+   },
+   {
+    "offset": "0x44",
+    "type": "char[32]",
+    "name": "name",
+    "confidence": "likely",
+    "evidence": "gclient_t +0x1B40"
+   },
+   {
+    "offset": "0x78",
+    "type": "char[8]",
+    "name": "clanAbbrev",
+    "confidence": "likely",
+    "evidence": "gclient_t +0x1B74"
+   }
+  ]
+ },
+ "snapshot_t": {
+  "evidence": "read by CG_SetNextSnap (0x554888) and CG_TransitionSnapshot (0x5530D0); size not determined",
+  "fields": [
+   {
+    "offset": "0x04",
+    "type": "int",
+    "name": "ping",
+    "confidence": "likely"
+   },
+   {
+    "offset": "0x1A34",
+    "type": "int",
+    "name": "numClients",
+    "confidence": "likely",
+    "evidence": "bound of the client loop at 0x555674"
+   },
+   {
+    "offset": "0x44180",
+    "type": "clientState_t[32]",
+    "name": "clients",
+    "confidence": "likely",
+    "evidence": "length inferred from the next known field at +0x45184"
+   }
+  ]
  }
 }
