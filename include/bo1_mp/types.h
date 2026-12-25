@@ -34,6 +34,4 @@ typedef struct party_t party_t; /* opaque */
 typedef struct playerState_t playerState_t; /* opaque */
 typedef struct pmove_t pmove_t; /* opaque */
 typedef struct score_t score_t; /* opaque */
-typedef struct uint64_t uint64_t; /* opaque */
-typedef struct uint8_t uint8_t; /* opaque */
 typedef void (*BuiltinMethod)(scr_entref_t);

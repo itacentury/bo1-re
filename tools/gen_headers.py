@@ -162,7 +162,8 @@ def collect_type_names(funcs, structs):
     for r in funcs:
         found.update(re.findall(r"\b([A-Za-z_]\w*_t|DvarValue|DvarLimits|netadr_t|va_list|jmp_buf)\b", r["prototype"]))
         found.update(re.findall(r"\b([A-Z]\w*)\s*\*", r["prototype"]))  # opaque engine types used by pointer
-    return sorted(found - known - {"size_t", "int64_t", "uint32_t", "va_list"})
+    found -= known | {"size_t", "va_list"}
+    return sorted(n for n in found if not re.fullmatch(r"u?int(8|16|32|64)_t", n))  # those come from stdint.h
 
 
 def gen_common():
