@@ -286,9 +286,9 @@ clears it as well. These are all byte, halfword and word stores that hit `+0x56E
 
 Callers: `Party_StayHost` (`0x2162BC`, ends the lobby with `@MENU_NOGOODHOST` after a won vote),
 matchmaking (`0x1F7228`), the own nomination (`0x218274`, `0x218690`) and `0x1EAF08`.
-`Party_StayHost` passes `*(party + 0) + 0x7B0` and the sum of `+0x48` and `+0x4C` of the same
-pointer (`0x2162A0`); the nomination adds the same two (`0x218584`). Traced statically, not seen on
-a console.
+`Party_StayHost` passes `*(*(party + 0) + 0x7B0)` and the sum of `*(*(party + 0) + 0x48)` and
+`*(*(party + 0) + 0x4C)` (`0x2162A0`, all `lwz`); the nomination adds the same two (`0x218584`).
+Traced statically, not seen on a console.
 
 **Lagging host** (`sv_endGameIfISuck`, default 1, "End the match if most of the players are lagged
 out"): in a public online game `SV_ServerThread` keeps a ring of the last 200 server frames
