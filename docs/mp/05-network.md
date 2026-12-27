@@ -21,10 +21,24 @@
 | `0x3AF830` | `MSG_WriteBits` | guess |
 | `0x3AFD58` | `MSG_ReadBit` | likely |
 | `0x3AFEC8` | `MSG_ReadByte` | likely |
-| `0x3B0008` | `MSG_ReadBits` | guess |
+| `0x3AF438` | `MSG_BeginReading` | likely |
+| `0x3AFF30` | `MSG_ReadShort` (sign-extends) | likely |
+| `0x3B0008` | `MSG_ReadLong` | likely |
+| `0x3C67D8` | `Netchan_Setup` | likely |
+| `0x3C7C18` | `Netchan_Process` | likely |
 | `0x3C8660` | `Netchan_Transmit` | likely |
 
 Reads support a split buffer (`data` + `splitData`, `readcount` across both).
+
+`netchan_t` (0x6C4 bytes, from `Netchan_Setup`): `+0x04` sock (4 on the server), `+0x0C` incoming
+sequence, `+0x10..+0x24` remote address, `+0x28` fragment sequence, `+0x2C` fragment length so far,
+`+0x30` fragmentBuffer, `+0x34` fragmentBufferSize (server 0x800, client 0x10000), `+0x44` / `+0x48`
+outgoing buffer and size, `+0xD0..+0xDC` bitmask of the received fragments.
+
+`Netchan_Process` reads the sequence with `MSG_ReadLong` (and a qport short on the server). Bit 31
+marks a fragment, bit 29 a fragment ack. A fragment carries index and count (bytes), fragment size
+and length (signed shorts); `0x3C839C` copies `length` bytes to `fragmentBuffer + index * fragSize`
+without any check, so a negative length crashes the console (journal 65).
 
 ## Connection flow
 

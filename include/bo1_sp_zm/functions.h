@@ -633,6 +633,11 @@ static const opd_t bo1_opd_CG_TransitionSnapshot = { 0x005530D0u, BO1_TOC };
 typedef void (*CG_SetNextSnap_t)(int localClientNum, snapshot_t *snap);
 static const opd_t bo1_opd_CG_SetNextSnap = { 0x00554888u, BO1_TOC };
 
+/* likely: same code as mp 0x3AF438 */
+#define BO1_ADDR_MSG_BeginReading 0x00557B68u
+typedef void (*MSG_BeginReading_t)(msg_t *msg);
+static const opd_t bo1_opd_MSG_BeginReading = { 0x00557B68u, BO1_TOC };
+
 /* guess: 35 caller pairs agree; MP identification itself is pattern-based */
 #define BO1_ADDR_MSG_WriteBits 0x00557C58u
 typedef void (*MSG_WriteBits_t)(msg_t *msg, int value, unsigned int bits);
@@ -673,10 +678,20 @@ static const opd_t bo1_opd_MSG_WriteLong = { 0x00558A78u, BO1_TOC };
 typedef int (*MSG_ReadByte_t)(msg_t *msg);
 static const opd_t bo1_opd_MSG_ReadByte = { 0x00558AD0u, BO1_TOC };
 
-/* guess: matched from mp 0x003B0008 (callee). 87 callers from CL_ParseServerMessage */
-#define BO1_ADDR_MSG_ReadBits 0x00558C10u
-typedef int (*MSG_ReadBits_t)(msg_t *msg, unsigned int bits);
-static const opd_t bo1_opd_MSG_ReadBits = { 0x00558C10u, BO1_TOC };
+/* likely: same code as mp 0x3AFF30 */
+#define BO1_ADDR_MSG_ReadShort 0x00558B38u
+typedef int (*MSG_ReadShort_t)(msg_t *msg);
+static const opd_t bo1_opd_MSG_ReadShort = { 0x00558B38u, BO1_TOC };
+
+/* likely: same code as mp 0x3B0008 (was MSG_ReadBits). 87 callers from CL_ParseServerMessage */
+#define BO1_ADDR_MSG_ReadLong 0x00558C10u
+typedef int (*MSG_ReadLong_t)(msg_t *msg);
+static const opd_t bo1_opd_MSG_ReadLong = { 0x00558C10u, BO1_TOC };
+
+/* guess: matched from mp 0x3C7C18 (callee), callers 0x4CC168, 0x4EC300, 0x4EC364; fragment path not checked */
+#define BO1_ADDR_Netchan_Process 0x0056FCA0u
+typedef int (*Netchan_Process_t)(netchan_t *chan, msg_t *msg);
+static const opd_t bo1_opd_Netchan_Process = { 0x0056FCA0u, BO1_TOC };
 
 /* likely: reads the userinfo; strings name, clanAbbrev, clanID, skills, UnnamedPlayer, badinfo, cg_predictItems as in mp 0x002C2AE8. Writes the name to gclient +0x1B40 (clientState_t.name) */
 #define BO1_ADDR_ClientUserinfoChanged 0x00572628u

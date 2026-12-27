@@ -7,7 +7,7 @@ connection path and `msg_t` are the same as in [../mp/05-network.md](../mp/05-ne
 |---|---|
 | `0x5589F8` / `0x558A38` / `0x558A78` | `MSG_WriteByte` / `WriteShort` / `WriteLong` |
 | `0x558AD0` | `MSG_ReadByte` |
-| `0x557C58` / `0x558C10` | `MSG_WriteBits` / `MSG_ReadBits` (pattern-based, guess) |
+| `0x557C58` / `0x558C10` | `MSG_WriteBits` (pattern-based, guess) / `MSG_ReadLong` |
 | `0x4F18C0` | `CL_ParseServerMessage` |
 | `0x4EB330` | `CL_ConnectionlessPacket` |
 | `0x4E3780` | `CL_CheckForResend` |

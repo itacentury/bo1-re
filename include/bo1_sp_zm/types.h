@@ -25,4 +25,5 @@ typedef struct VariableValue VariableValue; /* opaque */
 typedef struct WeaponDef WeaponDef; /* opaque */
 typedef struct client_t client_t; /* opaque */
 typedef struct netadr_t netadr_t; /* opaque */
+typedef struct netchan_t netchan_t; /* opaque */
 typedef void (*BuiltinMethod)(scr_entref_t);

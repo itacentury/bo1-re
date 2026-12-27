@@ -603,6 +603,11 @@ static const opd_t bo1_opd_Com_Frame = { 0x003A3A50u, BO1_TOC };
 /* likely: dvar walk callback (no direct callers, not a Ghidra start: stdu after b/nop at 0x3A7910): skips cl_cdkey (I_stricmp), writes the latched value through 0x4C4840, uses g_dvarCount. Name from CoD4 */
 #define BO1_ADDR_Dvar_WriteSingleVariable 0x003A7918u
 
+/* likely: zeroes overflowed (+0), readcount (+0x1C) and bit (+0x20) */
+#define BO1_ADDR_MSG_BeginReading 0x003AF438u
+typedef void (*MSG_BeginReading_t)(msg_t *msg);
+static const opd_t bo1_opd_MSG_BeginReading = { 0x003AF438u, BO1_TOC };
+
 /* guess: 152 callers, bit-writer sized like WriteBit loop */
 #define BO1_ADDR_MSG_WriteBits 0x003AF830u
 typedef void (*MSG_WriteBits_t)(msg_t *msg, int value, unsigned int bits);
@@ -643,10 +648,15 @@ static const opd_t bo1_opd_MSG_WriteLong = { 0x003AFE88u, BO1_TOC };
 typedef int (*MSG_ReadByte_t)(msg_t *msg);
 static const opd_t bo1_opd_MSG_ReadByte = { 0x003AFEC8u, BO1_TOC };
 
-/* guess: 87 callers from CL_ParseServerMessage */
-#define BO1_ADDR_MSG_ReadBits 0x003B0008u
-typedef int (*MSG_ReadBits_t)(msg_t *msg, unsigned int bits);
-static const opd_t bo1_opd_MSG_ReadBits = { 0x003B0008u, BO1_TOC };
+/* likely: 2 bytes big-endian, sign-extended (extsh); -1 and overflowed past the end; handles splitData */
+#define BO1_ADDR_MSG_ReadShort 0x003AFF30u
+typedef int (*MSG_ReadShort_t)(msg_t *msg);
+static const opd_t bo1_opd_MSG_ReadShort = { 0x003AFF30u, BO1_TOC };
+
+/* likely: 4 bytes byte-aligned from readcount (checks readcount + 4 <= cursize + splitSize), handles splitData; was named MSG_ReadBits (pattern-based). 87 callers from CL_ParseServerMessage */
+#define BO1_ADDR_MSG_ReadLong 0x003B0008u
+typedef int (*MSG_ReadLong_t)(msg_t *msg);
+static const opd_t bo1_opd_MSG_ReadLong = { 0x003B0008u, BO1_TOC };
 
 /* likely: Fixed-length reader: checks msg->readcount + len <= msg->cursize (uses splitSize +0x18 for split messages) before copying len bytes into dest. Source-bounded only; dest size is the callers responsibility (audited NetMsg callers pass constant len 8/0x24). */
 #define BO1_ADDR_MSG_ReadData 0x003B0230u
@@ -667,6 +677,16 @@ static const opd_t bo1_opd_MSG_ReadString = { 0x003B1008u, BO1_TOC };
 #define BO1_ADDR_MSG_WriteString 0x003B1738u
 typedef void (*MSG_WriteString_t)(msg_t *msg, const char *s);
 static const opd_t bo1_opd_MSG_WriteString = { 0x003B1738u, BO1_TOC };
+
+/* likely: memset 0x6C4 netchan_t; +4 sock, +0x10..+0x24 adr, +0x30 fragmentBuffer, +0x34 fragmentBufferSize, +0x44/+0x48 outgoing buffer/size. Server (0x3E5FEC) sock 4, fragment buffer 0x800; client (0x1CC790) 0x10000. Name from CoD4 */
+#define BO1_ADDR_Netchan_Setup 0x003C67D8u
+typedef void (*Netchan_Setup_t)(int sock, netchan_t *chan, netadr_t adr, ..., outgoingBuffer, outgoingBufferSize, fragmentBuffer, fragmentBufferSize);
+static const opd_t bo1_opd_Netchan_Setup = { 0x003C67D8u, BO1_TOC };
+
+/* likely: callers 0x1CD7B8 (client), 0x3EFA24 (server); 0 drops the packet. MSG_ReadLong sequence, qport short if sock 4. Bit 31 = fragment, bit 29 = fragment ack (0x3C80F4, no copy), bit 30 flag, low 29 bits sequence. Fragment: index, count (bytes), fragSize, length (signed shorts); 0x3C839C memcpy(fragmentBuffer + index * fragSize, data + readcount, length) UNCHECKED, negative length crashes (seen as host, journal 65). Reassembly 0x3C8188 checks total <= msg maxsize (signed). Name from CoD4 */
+#define BO1_ADDR_Netchan_Process 0x003C7C18u
+typedef int (*Netchan_Process_t)(netchan_t *chan, msg_t *msg);
+static const opd_t bo1_opd_Netchan_Process = { 0x003C7C18u, BO1_TOC };
 
 /* likely: "Netchan_Transmit: length = %i" */
 #define BO1_ADDR_Netchan_Transmit 0x003C8660u
@@ -737,7 +757,7 @@ static const opd_t bo1_opd_SV_ReceiveStats = { 0x003E2828u, BO1_TOC };
 typedef void (*SV_DropClient_t)(client_t *cl, const char *reason);
 static const opd_t bo1_opd_SV_DropClient = { 0x003E4160u, BO1_TOC };
 
-/* likely: Reads the reliable sequence (MSG_ReadBits) and the command string (MSG_ReadString into a 0x400 stack buffer). Drops if seq <= cl->reliableSequence (+0x5170) or on a gap (EXE_LOSTRELIABLECOMMANDS). Special-cases a leading "team ", calls SV_ExecuteClientCommand, then stores the new sequence. */
+/* likely: Reads the reliable sequence (MSG_ReadLong) and the command string (MSG_ReadString into a 0x400 stack buffer). Drops if seq <= cl->reliableSequence (+0x5170) or on a gap (EXE_LOSTRELIABLECOMMANDS). Special-cases a leading "team ", calls SV_ExecuteClientCommand, then stores the new sequence. */
 #define BO1_ADDR_SV_ClientCommand 0x003E47B8u
 typedef int (*SV_ClientCommand_t)(client_t *cl, msg_t *msg, int unused);
 static const opd_t bo1_opd_SV_ClientCommand = { 0x003E47B8u, BO1_TOC };

@@ -505,10 +505,18 @@ works is described in `docs/mp/05-network.md`.
     is never played. Silinium's Precam Animations swaps in the snapshot's weapon fields for that
     call only. Static analysis, not seen on a console.
 
+65. **A packet fragment with a negative length crashes the host.** A host's server thread faulted
+    in `memcpy` (`0x3F138`, SRR0 `0x3F410`) called from `Netchan_Process` (`0x3C7C18`, LR
+    `0x3C83A0`): r5 was `0xFEF2158D` after ~17 MB, so the length was about -9. The fragment header
+    is index and count (bytes), fragment size and length (shorts, `MSG_ReadShort` sign-extends),
+    and the copy to `fragmentBuffer + index * fragSize` is not checked against anything. Only the
+    reassembly checks the total against `msg->maxsize`. `0x3B0008` reads 4 aligned bytes, it is
+    `MSG_ReadLong`, not `MSG_ReadBits`. Silinium's Anti-Freeze drops such fragments.
+
 ## Open questions
 
 - Meaning of dvar flags `0x100`, `0x1000`, `0x2000`; field at `dvar_t+0x48`.
-- `MSG_WriteBits` / `MSG_ReadBits` identification is pattern-based only.
+- `MSG_WriteBits` identification is pattern-based only (`0x3B0008` is `MSG_ReadLong`, 65).
 - Exact size of `level_locals_t`; confirm `MAX_GENTITIES` = 1024 (47).
 - Section 14 (`0x974100`, writable, 1.7 MB) — SPU images? Not analysed.
 - SP/ZM: `G_InitGame` not located (MP anchor string is not referenced the same way);
