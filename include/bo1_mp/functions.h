@@ -683,7 +683,7 @@ static const opd_t bo1_opd_MSG_WriteString = { 0x003B1738u, BO1_TOC };
 typedef void (*Netchan_Setup_t)(int sock, netchan_t *chan, netadr_t adr, ..., outgoingBuffer, outgoingBufferSize, fragmentBuffer, fragmentBufferSize);
 static const opd_t bo1_opd_Netchan_Setup = { 0x003C67D8u, BO1_TOC };
 
-/* likely: callers 0x1CD7B8 (client), 0x3EFA24 (server); 0 drops the packet. MSG_ReadLong sequence, qport short if sock 4. Bit 31 = fragment, bit 29 = fragment ack (0x3C80F4, no copy), bit 30 flag, low 29 bits sequence. Fragment: index, count (bytes), fragSize, length (signed shorts); 0x3C839C memcpy(fragmentBuffer + index * fragSize, data + readcount, length) UNCHECKED, negative length crashes (seen as host, journal 65). Reassembly 0x3C8188 checks total <= msg maxsize (signed). Name from CoD4 */
+/* likely: callers 0x1CD7B8 (client), 0x3EFA24 (server); 0 drops the packet. MSG_ReadLong sequence, qport short if sock 4. Bit 31 = fragment, bit 29 = fragment ack (0x3C80F4, no copy), bit 30 = ack requested (still copies), low 29 bits sequence. Fragment: index, last index (bytes, completion needs bits 0..last), fragSize, length (signed shorts); received mask +0xD0 is 128 bits but any index 0..255 sets a bit; total +0x2C, fragment sequence +0x28; 0x3C839C memcpy(fragmentBuffer + index * fragSize, data + readcount, length) UNCHECKED, negative length crashes (seen as host, journal 65). Reassembly 0x3C8188 checks total <= msg maxsize (signed) and writes 4 + total bytes. Name from CoD4 */
 #define BO1_ADDR_Netchan_Process 0x003C7C18u
 typedef int (*Netchan_Process_t)(netchan_t *chan, msg_t *msg);
 static const opd_t bo1_opd_Netchan_Process = { 0x003C7C18u, BO1_TOC };

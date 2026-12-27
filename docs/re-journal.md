@@ -510,8 +510,10 @@ works is described in `docs/mp/05-network.md`.
     `0x3C83A0`): r5 was `0xFEF2158D` after ~17 MB, so the length was about -9. The fragment header
     is index and count (bytes), fragment size and length (shorts, `MSG_ReadShort` sign-extends),
     and the copy to `fragmentBuffer + index * fragSize` is not checked against anything. Only the
-    reassembly checks the total against `msg->maxsize`. `0x3B0008` reads 4 aligned bytes, it is
-    `MSG_ReadLong`, not `MSG_ReadBits`. Silinium's Anti-Freeze drops such fragments.
+    reassembly checks the total against `msg->maxsize`, but writes 4 bytes more. The second header
+    byte is the index of the last fragment, not a count. The received mask has 128 bits, an index
+    of 128..255 sets bits past it. `0x3B0008` reads 4 aligned bytes, it is `MSG_ReadLong`, not
+    `MSG_ReadBits`. Silinium's Anti-Freeze drops such fragments.
 
 ## Open questions
 

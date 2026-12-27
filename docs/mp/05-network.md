@@ -35,10 +35,16 @@ sequence, `+0x10..+0x24` remote address, `+0x28` fragment sequence, `+0x2C` frag
 `+0x30` fragmentBuffer, `+0x34` fragmentBufferSize (server 0x800, client 0x10000), `+0x44` / `+0x48`
 outgoing buffer and size, `+0xD0..+0xDC` bitmask of the received fragments.
 
-`Netchan_Process` reads the sequence with `MSG_ReadLong` (and a qport short on the server). Bit 31
-marks a fragment, bit 29 a fragment ack. A fragment carries index and count (bytes), fragment size
-and length (signed shorts); `0x3C839C` copies `length` bytes to `fragmentBuffer + index * fragSize`
-without any check, so a negative length crashes the console (journal 65).
+`Netchan_Process` calls `MSG_BeginReading`, then reads the sequence with `MSG_ReadLong` (and a
+qport short on the server). Bit 31 marks a fragment, bit 29 a fragment ack, bit 30 asks for an ack
+(the copy still happens); the low 29 bits are the sequence. A fragment carries its index and the
+index of the last fragment (bytes; completion needs bits 0..last), fragment size and length (signed
+shorts). The bit for the index is set in a 128-bit received mask (`+0xD0`, 4 words) for any index
+0..255. `0x3C839C` copies `length` bytes to `fragmentBuffer + index * fragSize` without any check,
+so a negative length crashes the console (journal 65). The total (`+0x2C`, reset with the mask when
+the sequence is newer than `+0x28`) only grows for a fragment whose bit was clear; the reassembly
+(`0x3C8188`) checks `total <= maxsize` and writes `4 + total` bytes. The game's sender (`0x3C69D8`)
+sends `seq | 0xC0000000` in fragments of 0x4CE bytes.
 
 ## Connection flow
 
