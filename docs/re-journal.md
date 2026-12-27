@@ -516,7 +516,9 @@ works is described in `docs/mp/05-network.md`.
     `MSG_ReadBits`. The ack path (bit 29, `0x3C80F4`) reads four mask words from the packet and ORs
     them into `+0xD0..+0xDC`, no index. A fragment older than the message being reassembled
     (`+0x28`) doesn't reset anything: it is copied into the newer message. Silinium's Anti-Freeze
-    drops bad fragments and, without a report, older ones.
+    drops bad fragments and, without a report, older ones. A fragmented `Netchan_Transmit` clears
+    the mask and the total together (`0x3C8928`), and the server's message has `maxsize` 0x10000
+    (`0x39FB6C`), so an honest sender never fails the reassembly size check on the host.
 
 ## Open questions
 

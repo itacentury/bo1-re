@@ -47,7 +47,10 @@ the sequence is newer than `+0x28`) only grows for a fragment whose bit was clea
 sequence newer than `+0x0C` (or equal, with bit 30); a fragment older than `+0x28` is copied into the
 newer message without a reset. The ack path (bit 29, `0x3C80F4`) skips the header, reads four mask
 words and ORs them into `+0xD0..+0xDC` (no index). The game's sender (`0x3C69D8`)
-sends `seq | 0xC0000000` in fragments of 0x4CE bytes.
+sends `seq | 0xC0000000` in fragments of 0x4CE bytes. `Netchan_Transmit` clears the total and the
+mask together for a message above 0x4CD bytes (`0x3C8928`), so the mask also holds the acks of
+the own fragments; every reset of the mask resets the total. The server's packet `msg_t` has
+`maxsize` 0x10000 (`MSG_Init` `0x3B11A0` at `0x39FB7C`), which reaches `Netchan_Process` at `0x3EFA24`.
 
 ## Connection flow
 
