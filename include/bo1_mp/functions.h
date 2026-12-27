@@ -331,7 +331,7 @@ static const opd_t bo1_opd_NetMsg_memberJoin = { 0x00213270u, BO1_TOC };
 /* likely: leaves the party, opens menu_xboxlive_lobbyended, closes the lobby menus and starts the private party lobby again. Name inferred */
 #define BO1_ADDR_Party_LobbyEnded 0x00216178u
 
-/* likely: the old host won the migration; if it is no good host 0x216178 with @MENU_NOGOODHOST. Name inferred */
+/* likely: the old host won the migration; if Live_IsGoodHost (0x697B20) is false 0x216178 with @MENU_NOGOODHOST. Name inferred */
 #define BO1_ADDR_Party_StayHost 0x00216260u
 
 /* likely: stores the own nomination and sends it to all members (nominee). The game passes preferred 0 (0x2184F8), receivers compare it first (0x21A944). Names inferred */
@@ -364,6 +364,9 @@ static const opd_t bo1_opd_DB_FindXAssetHeader = { 0x002601A0u, BO1_TOC };
 #define BO1_ADDR_DB_LoadXAssets 0x002615C0u
 typedef void (*DB_LoadXAssets_t)(XZoneInfo *zoneInfo, unsigned int zoneCount, int sync);
 static const opd_t bo1_opd_DB_LoadXAssets = { 0x002615C0u, BO1_TOC };
+
+/* guess: (re)starts Demonware networking: stops the old bdNet object via 0x271CD8 (0x81A490 sets its state +0x9C to 0), creates a new one (0x81A3E8) and configures the cod7-stun.* hosts. Callers 0x68CF80 and the sign-out path 0x6941F0 (XBOXLIVE_SIGNEDOUT). Name inferred */
+#define BO1_ADDR_DW_StartNet 0x002723D0u
 
 /* likely: reads the userinfo via SV_GetUserinfo (0x3EAB20); strings name, clanAbbrev, xuid, UnnamedPlayer, cg_predictItems; callers include GScr_updateclientnames, ClientConnect (0x2C2FB8) and 0x3E5EF8 */
 #define BO1_ADDR_ClientUserinfoChanged 0x002C2AE8u
@@ -1297,11 +1300,21 @@ static const opd_t bo1_opd_Friends_ComparePresence = { 0x00674848u, BO1_TOC };
 /* guess: reads friendsNewsLastFetchTime, calls Friends_FindByXuid 5x; only caller 0x695940. Name inferred */
 #define BO1_ADDR_Live_UpdateFriendsNews 0x00684600u
 
+/* likely: writes the allow-host byte 0x1FE0908 only while it is set, so it can only be cleared; set by the Live init (0x68E56C). Only caller SV_ServerThread (0x3F0530, value 0) when a server frame sum exceeds 100, which then runs hostmigration_start. Name inferred */
+#define BO1_ADDR_Live_ClearAllowHost 0x0068C2B8u
+typedef void (*Live_ClearAllowHost_t)(bool value);
+static const opd_t bo1_opd_Live_ClearAllowHost = { 0x0068C2B8u, BO1_TOC };
+
 /* guess: MENU_GAME_INVITE / MENU_GAME_INVITE_MESSAGE, PLATFORM_INVITE_ALREADY_INGAME, sv_running; calls Friends_FindByXuid. Callers 0x216A00 (2x). Silinium calls it sessinfo (unverified). Name inferred */
 #define BO1_ADDR_Live_SendGameInvite 0x00690D98u
 
 /* guess: 'Error loading trophy module %08X', NPWR01247, PLATFORM_INVITE_FRIEND_OFFLINE / _NOT_JOINABLE; calls Friends_FindByXuid. Only caller 0x3A1468. Name inferred */
 #define BO1_ADDR_Live_HandleInvite 0x00691E90u
+
+/* likely: false if the Demonware NAT type is 3 (0x697CC4), the allow-host byte 0x1FE0908 is clear, the host ratio check 0x6ABF30 fails, the bdNet object [0x2762C28] has byte +4 clear or state +0x9C != 2, or the bandwidth for the slots (0x3A5488) exceeds the measured one [0x2002748] (0x697C24, -1 = unknown passes). Callers: Party_StayHost (0x2162BC), matchmaking (0x1F7228), own nomination (0x218274, 0x218690), 0x1EAF08. Names inferred */
+#define BO1_ADDR_Live_IsGoodHost 0x00697B20u
+typedef bool (*Live_IsGoodHost_t)(int controller, int slots);
+static const opd_t bo1_opd_Live_IsGoodHost = { 0x00697B20u, BO1_TOC };
 
 /* guess: tail call of Crc32 with seed 0; LiveStats_UploadStats uses it for the stats CRC (re-journal 44) */
 #define BO1_ADDR_Crc32_Buffer 0x0069F110u
@@ -1312,6 +1325,11 @@ static const opd_t bo1_opd_Crc32_Buffer = { 0x0069F110u, BO1_TOC };
 #define BO1_ADDR_LiveStats_ValidateChecksum 0x0069F900u
 typedef int (*LiveStats_ValidateChecksum_t)(const char *buffer, unsigned int size);
 static const opd_t bo1_opd_LiveStats_ValidateChecksum = { 0x0069F900u, BO1_TOC };
+
+/* likely: reads MATCHES_HOSTED(_COMPLETED(_STREAK)) and MATCHES_PLAYED(_COMPLETED(_STREAK)) from the stats and compares the ratios with allowHost_matchesHostedRatio / disableHost_matchesPlayedRatio and the dvars next to them (0x2028D48 ff.). Name inferred */
+#define BO1_ADDR_LiveStats_HostRatioOk 0x006ABF30u
+typedef bool (*LiveStats_HostRatioOk_t)(int controller);
+static const opd_t bo1_opd_LiveStats_HostRatioOk = { 0x006ABF30u, BO1_TOC };
 
 /* likely: switch on kind 0..5 over statsBuffers + controller*0x26694 (kind 4: global 0x2137C40); kind 0 switches to the basic-training copy while xblive_basictraining */
 #define BO1_ADDR_LiveStats_GetStatsBuffer 0x006B1E98u

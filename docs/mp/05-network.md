@@ -265,7 +265,29 @@ countdown is aborted (`0x20F348`, `party_forceMigrateOnMatchStartRegression`) an
 start with `party_forceMigrateAfterRound` (`0x1F1860`). With enough players `Party_HostFrame` then
 calls `0x2187F8` (`0x20F4DC`) instead of starting the countdown, so by default every new lobby
 looks for a better host once. The same happens while `0x6FF0E8` returns false (file share write
-running, meaning inferred) with `party_requestMigrateDuringAutoStartIfStreaming`.
+running, meaning inferred) with `party_requestMigrateDuringAutoStartIfStreaming`. A finished
+migration clears the flag: `Party_BecomeHost` on the new host (`0x1EC280`), `Party_MigrationFrame`
+when the old host won (`0x219174`), `NetMsg_migrateto` (`0x2199EC`); `0x1E86C0` (in `0x1E85E8`)
+clears it as well. These are all byte, halfword and word stores that hit `+0x56EA`.
+
+**Who may host** (`Live_IsGoodHost`, `0x697B20`, arguments probably controller and slots): false if
+
+- the NAT type from Demonware is 3 (`0x697CC4`),
+- the allow-host byte `0x1FE0908` is clear. The Live init sets it (`0x68E56C`); `SV_ServerThread`
+  clears it for good through `0x68C2B8` when a sum over the last server frames exceeds 100, and then
+  runs `hostmigration_start` (`0x3F0530`),
+- the host ratio from the stats fails (`0x6ABF30`: `MATCHES_HOSTED*` and `MATCHES_PLAYED*` against
+  `allowHost_matchesHostedRatio`, `disableHost_matchesPlayedRatio` and the dvars next to them),
+- Demonware's network doesn't run: the bdNet object `[0x2762C28]` has byte `+4` clear or its state
+  `+0x9C` isn't 2. Its start (`0x81C310`) sets 2, start and pump errors (bind, socket, DNS, IP or NAT
+  discovery) set negative values, `0x81A490` sets 0. The restart `0x2723D0` goes through that, among
+  others from the sign-out path (`0x6941F0`, `XBOXLIVE_SIGNEDOUT`),
+- the bandwidth the slots need (`0x3A5488`) exceeds the measured one `[0x2002748]` (`0x697C24`; -1,
+  unknown, passes).
+
+Callers: `Party_StayHost` (`0x2162BC`, ends the lobby with `@MENU_NOGOODHOST` after a won vote),
+matchmaking (`0x1F7228`), the own nomination (`0x218274`, `0x218690`) and `0x1EAF08`. Traced
+statically, not seen on a console.
 
 **How a nominee is compared** (`NetMsg_nominee`, `0x21A944` ff.): `Party_SendNomination`
 (`0x2164C8`) sends the nominee's xuid and four values. In this order: preferred flag (set wins),
