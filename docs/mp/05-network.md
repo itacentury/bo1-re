@@ -43,7 +43,10 @@ shorts). The bit for the index is set in a 128-bit received mask (`+0xD0`, 4 wor
 0..255. `0x3C839C` copies `length` bytes to `fragmentBuffer + index * fragSize` without any check,
 so a negative length crashes the console (journal 65). The total (`+0x2C`, reset with the mask when
 the sequence is newer than `+0x28`) only grows for a fragment whose bit was clear; the reassembly
-(`0x3C8188`) checks `total <= maxsize` and writes `4 + total` bytes. The game's sender (`0x3C69D8`)
+(`0x3C8188`) checks `total <= maxsize` and writes `4 + total` bytes. The fragment path only runs for a
+sequence newer than `+0x0C` (or equal, with bit 30); a fragment older than `+0x28` is copied into the
+newer message without a reset. The ack path (bit 29, `0x3C80F4`) skips the header, reads four mask
+words and ORs them into `+0xD0..+0xDC` (no index). The game's sender (`0x3C69D8`)
 sends `seq | 0xC0000000` in fragments of 0x4CE bytes.
 
 ## Connection flow

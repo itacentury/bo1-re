@@ -513,7 +513,10 @@ works is described in `docs/mp/05-network.md`.
     reassembly checks the total against `msg->maxsize`, but writes 4 bytes more. The second header
     byte is the index of the last fragment, not a count. The received mask has 128 bits, an index
     of 128..255 sets bits past it. `0x3B0008` reads 4 aligned bytes, it is `MSG_ReadLong`, not
-    `MSG_ReadBits`. Silinium's Anti-Freeze drops such fragments.
+    `MSG_ReadBits`. The ack path (bit 29, `0x3C80F4`) reads four mask words from the packet and ORs
+    them into `+0xD0..+0xDC`, no index. A fragment older than the message being reassembled
+    (`+0x28`) doesn't reset anything: it is copied into the newer message. Silinium's Anti-Freeze
+    drops bad fragments and, without a report, older ones.
 
 ## Open questions
 
