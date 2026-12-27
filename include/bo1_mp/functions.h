@@ -714,6 +714,11 @@ static const opd_t bo1_opd_Sys_GetValue = { 0x003D2C40u, BO1_TOC };
 typedef void (*SV_KickClient_t)(client_t *cl, char *playerName, int maxPlayerNameLen);
 static const opd_t bo1_opd_SV_KickClient = { 0x003DFD90u, BO1_TOC };
 
+/* likely: server handler of hostmigration_start (OPD 0xB4AD60, registered at 0x3E13C0; the client registration is the empty stub 0x3996D8). Outside public online games 0x3F0FC8; otherwise returns if 0x68F1A8 is false or a migration runs (0x3F11C0), else SV_MigrationStart with the optional argument */
+#define BO1_ADDR_SV_Cmd_hostmigration_start_f 0x003E02C8u
+typedef void (*SV_Cmd_hostmigration_start_f_t)(void);
+static const opd_t bo1_opd_SV_Cmd_hostmigration_start_f = { 0x003E02C8u, BO1_TOC };
+
 /* guess: forum list */
 #define BO1_ADDR_SV_MapRestart 0x003E0660u
 typedef void (*SV_MapRestart_t)(int fast_restart);
@@ -855,6 +860,14 @@ static const opd_t bo1_opd_SV_WaitServer = { 0x003F0650u, BO1_TOC };
 #define BO1_ADDR_SV_WakeServer 0x003F0708u
 typedef int (*SV_WakeServer_t)(int unknown, int msec);
 static const opd_t bo1_opd_SV_WakeServer = { 0x003F0708u, BO1_TOC };
+
+/* guess: ends the match for everyone: EXE_MATCHENDED, hostquit. Called by hostmigration_start outside public online games. Name inferred */
+#define BO1_ADDR_SV_EndMatchHostQuit 0x003F0FC8u
+
+/* likely: in-game host migration: only below a per-match limit ([0x172F484] < dvar [0x172F4E0]) and with more than 2 clients; sets the migrating byte 0x172F47C, counts up 0x172F484, drops the clients with EXE_MIGRATIONDROPPED and sends mstart. Name inferred */
+#define BO1_ADDR_SV_MigrationStart 0x003F2AF8u
+typedef void (*SV_MigrationStart_t)(const char *arg);
+static const opd_t bo1_opd_SV_MigrationStart = { 0x003F2AF8u, BO1_TOC };
 
 /* likely: caps the client rate with sv_maxRate, sv_debugRate prints, 'mdata'. Callers 0x3F3670 (2x) and SV_SendClientMessages (4x). Name from CoD4 */
 #define BO1_ADDR_SV_RateMsec 0x003F3158u
@@ -1300,7 +1313,7 @@ static const opd_t bo1_opd_Friends_ComparePresence = { 0x00674848u, BO1_TOC };
 /* guess: reads friendsNewsLastFetchTime, calls Friends_FindByXuid 5x; only caller 0x695940. Name inferred */
 #define BO1_ADDR_Live_UpdateFriendsNews 0x00684600u
 
-/* likely: writes the allow-host byte 0x1FE0908 only while it is set, so it can only be cleared; set by the Live init (0x68E56C). Only caller SV_ServerThread (0x3F0530, value 0) when a server frame sum exceeds 100, which then runs hostmigration_start. Name inferred */
+/* likely: writes the allow-host byte 0x1FE0908 only while it is set, so it can only be cleared; set by the Live init (0x68E56C). Only caller SV_ServerThread (0x3F0530, value 0): in a public online game with sv_endGameIfISuck, when more than 100 of the last 200 server frames (ring 0x1703954) had more than 2 clients with most of them lagged out; it then runs hostmigration_start. Name inferred */
 #define BO1_ADDR_Live_ClearAllowHost 0x0068C2B8u
 typedef void (*Live_ClearAllowHost_t)(bool value);
 static const opd_t bo1_opd_Live_ClearAllowHost = { 0x0068C2B8u, BO1_TOC };

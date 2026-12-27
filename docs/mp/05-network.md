@@ -274,8 +274,7 @@ clears it as well. These are all byte, halfword and word stores that hit `+0x56E
 
 - the NAT type from Demonware is 3 (`0x697CC4`),
 - the allow-host byte `0x1FE0908` is clear. The Live init sets it (`0x68E56C`); `SV_ServerThread`
-  clears it for good through `0x68C2B8` when a sum over the last server frames exceeds 100, and then
-  runs `hostmigration_start` (`0x3F0530`),
+  clears it for good through `0x68C2B8` when most players lag out (see *Lagging host* below),
 - the host ratio from the stats fails (`0x6ABF30`: `MATCHES_HOSTED*` and `MATCHES_PLAYED*` against
   `allowHost_matchesHostedRatio`, `disableHost_matchesPlayedRatio` and the dvars next to them),
 - Demonware's network doesn't run: the bdNet object `[0x2762C28]` has byte `+4` clear or its state
@@ -286,8 +285,23 @@ clears it as well. These are all byte, halfword and word stores that hit `+0x56E
   unknown, passes).
 
 Callers: `Party_StayHost` (`0x2162BC`, ends the lobby with `@MENU_NOGOODHOST` after a won vote),
-matchmaking (`0x1F7228`), the own nomination (`0x218274`, `0x218690`) and `0x1EAF08`. Traced
-statically, not seen on a console.
+matchmaking (`0x1F7228`), the own nomination (`0x218274`, `0x218690`) and `0x1EAF08`.
+`Party_StayHost` passes `*(party + 0) + 0x7B0` and the sum of `+0x48` and `+0x4C` of the same
+pointer (`0x2162A0`); the nomination adds the same two (`0x218584`). Traced statically, not seen on
+a console.
+
+**Lagging host** (`sv_endGameIfISuck`, default 1, "End the match if most of the players are lagged
+out"): in a public online game `SV_ServerThread` keeps a ring of the last 200 server frames
+(`0x1703954`, index `0x1703A1C`). A frame is marked when more than 2 clients are there and more of
+them are lagged out than not (`0x3F031C`). Above 100 marked frames (`0x3F0400`) the host clears the
+allow-host byte and queues `hostmigration_start` (`0x3F0530`). The command's client registration is
+the empty stub `0x3996D8`, its server handler `0x3E02C8` (OPD `0xB4AD60`) calls
+`SV_MigrationStart` (`0x3F2AF8`) in a public online game, unless `0x68F1A8` is false or a migration
+already runs (`0x172F47C`, read by `0x3F11C0`), and `0x3F0FC8` (`EXE_MATCHENDED`, `hostquit`)
+otherwise. `SV_MigrationStart` needs fewer migrations than a limit (`[0x172F484]` < dvar
+`[0x172F4E0]`) and more than 2 clients, sets `0x172F47C`, drops the clients with
+`EXE_MIGRATIONDROPPED` and sends `mstart`: the match moves to another player. Traced statically,
+not seen on a console.
 
 **How a nominee is compared** (`NetMsg_nominee`, `0x21A944` ff.): `Party_SendNomination`
 (`0x2164C8`) sends the nominee's xuid and four values. In this order: preferred flag (set wins),
