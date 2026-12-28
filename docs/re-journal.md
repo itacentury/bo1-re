@@ -558,7 +558,8 @@ works is described in `docs/mp/05-network.md`.
 
 ## Drawing over players (MP)
 
-68. **What a 2D overlay needs to draw on players (static, not run on a console).** `Menu_PaintAll`
+68. **What a 2D overlay needs to draw on players.** Found statically, then confirmed by drawing with it
+    on a console at 720p and 1080p; split screen and lower resolutions are untested. `Menu_PaintAll`
     is called in a match at `0xF25EC`, in the 2D function `0xF1D08` that also leads to
     `CG_DrawOverheadNames`, so the refdef and the poses there are those of the frame.
     - **Projection** (`0xF3D84` ff.): with `d = pos - vieworg`,
@@ -572,7 +573,8 @@ works is described in `docs/mp/05-network.md`.
       string id of the tag. `SL_GetString` always passes user 1, and `0x5B8448`-`0x5B8458` adds no
       reference when that user already holds one, so a lookup per frame doesn't leak.
     - **clientinfo** (`cg + i * 0x5D0 + 0x5DAF8`): `+0x450` are the view angles (passed to
-      `AngleVectors` at `0x190ECC`); `+0x90` not 0 probably means dead (unverified).
+      `AngleVectors` at `0x190ECC`); `+0x90` is not 0 for a dead player, other cases are
+      unknown.
     - **Kill icon**: `WeaponDef + 0x578`, `0x65C` in the field table minus the `0xE4` bytes of the
       variant def. The int behind it (`+0x57C`, `killIconRatio`) is the icon's aspect ratio:
       0 = 1:1, 1 = 2:1, 2 = 4:1 (names at `0xB59E9C`). The kill feed (`0x109B88`) draws 2:1 with
