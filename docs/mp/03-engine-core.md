@@ -18,6 +18,7 @@ Addresses: MP TU13. Every entry is in `data/mp/functions.csv` / `globals.csv` wi
 | `0x4CA568` / `0x4CA508` | `Dvar_RegisterLinearColorRGB` / `Dvar_RegisterColorXYZ` |
 | `0x4C8570` | `Dvar_SetVariant(dvar, value, source)` |
 | `0x4C45D0` | `Dvar_ValueToString(dvar, value)` |
+| `0x4C4880` | `Dvar_DisplayableValue(dvar)` (name inferred): `Dvar_ValueToString(dvar, dvar->current)` |
 | `0x4C44A0` | `Dvar_IsValidName(name)` |
 
 `dvarType_t`: `0 bool, 1 float, 2 vec2, 3 vec3, 4 vec4, 5 int, 6 enum, 7 string, 8 color,

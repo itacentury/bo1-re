@@ -934,6 +934,9 @@ static const opd_t bo1_opd_Playlist_PickRotationEntry = { 0x00441930u, BO1_TOC }
 typedef void (*Menu_PaintAll_t)(int localClientNum, UiContext *uiContext);
 static const opd_t bo1_opd_Menu_PaintAll = { 0x00465368u, BO1_TOC };
 
+/* guess: menu expression: looks a dvar up through 0x4C6B68, int/enum read directly, other types via 0x4C4880 + strtol. Name inferred from its code (Silinium), crash path of journal 67 */
+#define BO1_ADDR_dvarInt 0x0049E280u
+
 /* likely: paired with CopyString */
 #define BO1_ADDR_FreeString 0x004BC090u
 typedef void (*FreeString_t)(const char *s, int unused);
@@ -963,6 +966,11 @@ static const opd_t bo1_opd_Dvar_ValueToString = { 0x004C45D0u, BO1_TOC };
 #define BO1_ADDR_Dvar_GetLatchedValue 0x004C4840u
 typedef DvarValue (*Dvar_GetLatchedValue_t)(const dvar_t *dvar);
 static const opd_t bo1_opd_Dvar_GetLatchedValue = { 0x004C4840u, BO1_TOC };
+
+/* guess: leaf: loads dvar->current (+0x18, 16 bytes) into r4/r5 and tail-calls Dvar_ValueToString. Name inferred (journal 67) */
+#define BO1_ADDR_Dvar_DisplayableValue 0x004C4880u
+typedef const char * (*Dvar_DisplayableValue_t)(const dvar_t *dvar);
+static const opd_t bo1_opd_Dvar_DisplayableValue = { 0x004C4880u, BO1_TOC };
 
 /* likely: takes dvar_t* (forum prototype with a name is wrong): bool type -> current.enabled, else strtol(current.string) != 0 */
 #define BO1_ADDR_Dvar_GetBool 0x004C4FF0u

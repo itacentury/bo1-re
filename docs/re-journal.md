@@ -540,6 +540,22 @@ works is described in `docs/mp/05-network.md`.
     command, or the GSC builtin `starthostmigration` (`0x308848`, just `Cbuf_AddText`). Traced statically,
     not seen on a console.
 
+## Dvar formatting crash (MP)
+
+67. **A string dvar with a garbage value crashes the host in a menu.** A host's main thread froze
+    in `strlen` (`0x3F190`, DAR `0x875CD2DC`) while a client spammed chat with text icons (Silinium's
+    Anti-Freeze dropped those, so they are not the cause). Path from the stack walk of the core dump:
+    `Menu_PaintAll` → `0x464B98` / `0x462CF0` → `0x49E280`, a menu expression function
+    (`dvarInt`, name inferred: it looks the dvar up through `0x4C6B68`, reads int/enum types
+    directly and others via `0x4C4880` + `strtol`) → `0x4C4880` (`Dvar_DisplayableValue`, name
+    inferred), which loads `dvar->current` into r4/r5 and tail-calls `Dvar_ValueToString`
+    (`0x4C45D0`). For a string dvar (type 7, `0x4C4758`) that returns `va("%s", value.string)`
+    with no check, not even for NULL; `vsnprintf` faults in `strlen`. `DvarValue` is passed by
+    value, the string is the high word of r4. The core dump (`/dev_hdd0/game_debug`) held only the
+    main thread's stack (`0xD0001000`, size `0x18000`); a saved register held `0x01921A00`,
+    `s_dvarPool[1811]`. Which dvar that is and who wrote the pointer is unknown. Silinium's
+    Anti-Freeze now hooks `Dvar_ValueToString`, reads such a value as `""` and logs the dvar's name.
+
 ## Open questions
 
 - Meaning of dvar flags `0x100`, `0x1000`, `0x2000`; field at `dvar_t+0x48`.
@@ -576,5 +592,8 @@ works is described in `docs/mp/05-network.md`.
   `Voice_IsTalking` (`0x56AD20`) returns, and the names of the voice functions (all inferred).
 - Map vote (55): the real weights of the rotation entries (`playlists_mp.info` comes from the
   playlist download and was not available), and the PS3 menu's condition for the lock on Previous.
+- Dvar formatting crash (67): which dvar is at pool index 1811 in that state, and what writes
+  a garbage pointer into a string dvar's value. Name and arguments of `0x4C6B68` (dvar lookup
+  under the registration lock).
 - Host migration (59): the state of a lobby that stays without a map vote. What `0x68C278`
   returns, and `0x698C98`, which suppresses the host timeout (`0x1FC3D0`).
