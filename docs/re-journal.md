@@ -664,10 +664,24 @@ works is described in `docs/mp/05-network.md`.
       while the dvar `r_stereo3DMode` (`0x22A97FC`) is 1 and depending on flags of the view, probably
       for the second eye. The other branches store 0. The renderer's start (`0x739188`) reads the same
       dvar for the buffer layout, so a later change doesn't fit the buffers.
-    - **Who can set it**: a host, any dvar of a client. `v <name> <value> ...` (`0x166010`) and the
-      configstrings `0x17`-`0xAC` (names, the value `0x96` further, set by `0x1646F0` up to the first
-      empty name) both call `0x4CF160`. Which of them was used, or that it was the host, isn't in the
-      dump; the host had sent invalid `C`/`a` and `j` commands right before.
+    - **Layout marker**: the renderer's start stores the scene height (name inferred) at `0x22C7794`
+      (`0x739274`, the only write): `0x21C` if the dvar is 1, else `0x260`. It is 0 before.
+    - **Who can set it**: a host, any dvar of a client, in four ways. All end in `Dvar_SetVariant`
+      (`0x4C8570`), which is only called with `bl`:
+      - `v <name> <value> ...` (`0x166010`) calls `0x4CF110`, which passes the source on to `0x4CED78`.
+        Only `cg_thirdPerson` takes `0x4CF160` there (`0x1668C4`).
+      - The dvar configstrings `0x17`-`0xAC` (names, the value `0x96` further) on `d`: `0x1646F0` sets
+        all of them up to the first empty name, through `0x4CF160`.
+      - The same configstrings from the gamestate: `0x1613C0`, called when the cgame starts
+        (`0x11CA4C`).
+      - The systeminfo, configstring 1: `CL_ParseGamestate` calls `0x1D8510` (`0x1D94AC`), which sets
+        every key of the info string, unless a server runs locally (inferred).
+
+      Which of them was used, or that it was the host, isn't in the dump; the host had sent invalid
+      `C`/`a` and `j` commands right before.
+    - **The game's own way** (inferred from the code): when `r_stereo3DOn` (`0x22A97F8`) was modified,
+      `SCR_DrawFullScreen`'s caller (`0x1DC910`) runs the command `startMultiplayer`, so the renderer
+      starts again with the right layout. No code sets `r_stereo3DMode` by name.
 
 ## Open questions
 

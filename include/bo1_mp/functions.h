@@ -157,6 +157,11 @@ static const opd_t bo1_opd_CScr_GetMethod = { 0x001448B0u, BO1_TOC };
 typedef BuiltinFunction (*CScr_GetFunction_t)(const char **pName, int *type);
 static const opd_t bo1_opd_CScr_GetFunction = { 0x00144AC0u, BO1_TOC };
 
+/* guess: sets the dvars of the configstrings 0x17-0xAC (value 0x96 further) up to the first empty name with 0x4CF160; caller CG init 0x11CA4C. Name made up, not from the engine */
+#define BO1_ADDR_CG_SetDvarsFromConfigstrings 0x001613C0u
+typedef void (*CG_SetDvarsFromConfigstrings_t)(int localClientNum);
+static const opd_t bo1_opd_CG_SetDvarsFromConfigstrings = { 0x001613C0u, BO1_TOC };
+
 /* likely: called by CG_ExecuteNewServerCommands after the command is tokenized; switch on argv(0)[0] (table 0x164C7C), 'C' -> BG_GetWeaponDef(strtol(argv1)), 'a' -> 0x198330, 'j' -> 0x28BCA8, all unchecked */
 #define BO1_ADDR_CG_ServerCommand 0x00164BB8u
 typedef void (*CG_ServerCommand_t)(int localClientNum);
@@ -212,6 +217,11 @@ static const opd_t bo1_opd_CL_RelayPacket = { 0x001CB160u, BO1_TOC };
 #define BO1_ADDR_CL_ConnectionlessPacket 0x001CC320u
 typedef bool (*CL_ConnectionlessPacket_t)(int localClientNum, netadr_t from, msg_t *msg, int time);
 static const opd_t bo1_opd_CL_ConnectionlessPacket = { 0x001CC320u, BO1_TOC };
+
+/* guess: parses the info string in configstring 1 and sets every key as dvar with 0x4CF160; caller CL_ParseGamestate 0x1D94AC. Name from CoD4 */
+#define BO1_ADDR_CL_SystemInfoChanged 0x001D8510u
+typedef void (*CL_SystemInfoChanged_t)(int localClientNum);
+static const opd_t bo1_opd_CL_SystemInfoChanged = { 0x001D8510u, BO1_TOC };
 
 /* likely: called by CL_ParseServerMessage; "configstring > MAX_CONFIGSTRINGS" */
 #define BO1_ADDR_CL_ParseGamestate 0x001D8D08u
@@ -1113,7 +1123,7 @@ static const opd_t bo1_opd_Dvar_RegisterInt = { 0x004CAA80u, BO1_TOC };
 typedef dvar_t * (*Dvar_RegisterBool_t)(const char *name, bool value, unsigned short flags, const char *description);
 static const opd_t bo1_opd_Dvar_RegisterBool = { 0x004CAAE0u, BO1_TOC };
 
-/* guess: sets any dvar by name from a string, creates a missing one: tail call to 0x4CED78 with source 0. Used by the server command v (0x1668C4), the dvar configstrings (0x164728) and the UI. Name from the IW engine */
+/* guess: sets any dvar by name from a string, creates a missing one: tail call to 0x4CED78 with source 0. Used by the dvar configstrings (0x164728, gamestate 0x16142C), the systeminfo (0x1D85F0) and the UI; the server command v only for cg_thirdPerson (0x1668C4), else 0x4CF110. Name from the IW engine */
 #define BO1_ADDR_Dvar_SetFromStringByName 0x004CF160u
 
 /* guess: name inferred (Hunk-style allocator with a debug name, e.g. 'svs.clients', 'svs.snapshotEntities'); 46 callers. Argument meanings from SV_AllocClients only */
