@@ -584,9 +584,16 @@ works is described in `docs/mp/05-network.md`.
       the rectangle and multiplies x again. An angle computed from buffer pixels is therefore wrong
       at 1080p (1280x1080), where they aren't square. Below 1080 lines it takes the buffer's
       pixels as square, so at 480p and 576p length and angle have to be computed from them.
-    - **Split screen**: the game scales with the size and position of the client's viewport
-      (`0xD69D04 + localClientNum * 0x78`: position `+0x38`/`+0x3C`, size `+0x40`/`+0x44`, read at
-      `0xF3E84` ff.). `CL_GetLocalClientActiveCount` (`0x704D70`) counts the active local clients.
+    - **Split screen** (static, not run on a console): the 2D function `0xF1D08` runs once per local
+      client and passes its number to `Menu_PaintAll` (`0xF25EC`). Per client there are a `cg_t`
+      (stride `0x6B100`), a `centity_t *` in the array at `0xC3DFC0` (indexed at `0x116DC0`) and a
+      placement at `0xD69D04 + localClientNum * 0x78`. `0x17A6F0` computes the client's viewport from
+      the layout table at `0xB5AB94` (two players: upper and lower half) and `0x228A70` writes the
+      placement: `+0x38`/`+0x3C` always 0, `+0x40`/`+0x44` the size of the viewport in pixels.
+      2D positions count from the corner of the viewport: the 2D projection (`0x7705B0`) is built from
+      its size alone. The backend sets the viewport of each view (`0x79F1A8`, `0x76B9C0`) and writes it
+      to the RSX (`0x76F1C0`, method `0xA00`), so what leaves it should be cut off like the 3D
+      scene. `CL_GetLocalClientActiveCount` (`0x704D70`) counts the active local clients.
 
 ## Open questions
 
