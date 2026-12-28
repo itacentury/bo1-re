@@ -252,11 +252,19 @@ of RTM tools use these.
     - `a <n>` (`0x165BEC`, select weapon) passes `strtol(argv1)` to `0x198330`, which calls
       `BG_GetWeaponDef` first. Seen on a client: a host sent index -1, `bg_weaponDefs[-1]` is
       `bg_lastParsedWeaponIndex` (`0x6A9`), the crash's DAR was `0x6B1` (`+0x8`). The game sends
-      it itself from `0x375500`.
+      it itself from `0x375500`. Index 0 is safe: entry 0 is the weapon "none" from
+      `DB_FindXAssetHeader` (`0xC1ED0`), only set by `0xC0E98` and `0xC0EF8`, which read from it
+      right away. In a match it is set in `CG_RegisterGraphics` (`0x11D688`) or `G_InitGame`
+      (`0x377194`); the reset `0xC0CD8` only clears the count.
     - `j <id> <drawType> <6 floats>` (`0x165C5C`) goes to `0x28BCA8`, which indexes the dynamic
       entity lists `0x1455C88` / `0x1455C98` (`+ drawType * 4`) with both numbers and writes to
-      the entry. The id is cut to 16 bits, the counts are `uint16_t[2]` at `0x1455C7E`
-      (`0x293AD8`). Static only, no sender was found in the EBOOT.
+      the entry. The id is cut to 16 bits, the counts are `uint16_t` at `0x1455C7E`
+      (`0x293AD8`): two for the client lists, probably followed by two for the server (inferred
+      from the 10 bytes up to `0x1455C88`, no direct access to them found). The floats are a
+      position and a direction. For a breakable they go through `0x294228` and `0x293E30` to
+      `0x542988`, which normalizes the direction and applies an impulse, without a check for NaN
+      or the size; whether bad values crash is unverified. Static only, no sender was found in the
+      EBOOT.
     - Not checked: the subcommands of `[` (`0x165B3C`) and what `d` runs in `0x164530`.
 42. **Text icons carry a raw `Material *`.** A text icon is 8 bytes: `^`, type, width,
     height, `Material *`. The game builds them itself with a pointer into its own memory.

@@ -84,6 +84,11 @@ static const opd_t bo1_opd_BG_GetWeaponVariantDef = { 0x000C0A80u, BO1_TOC };
 typedef WeaponDef * (*BG_GetWeaponDef_t)(unsigned int weaponIndex);
 static const opd_t bo1_opd_BG_GetWeaponDef = { 0x000C0A98u, BO1_TOC };
 
+/* guess: name made up from what it does. DB_FindXAssetHeader of the weapon "none"; entry 0 of bg_weaponDefs, set by 0xC0E98 and 0xC0EF8 (journal 41) */
+#define BO1_ADDR_BG_LoadWeaponNone 0x000C1ED0u
+typedef WeaponVariantDef * (*BG_LoadWeaponNone_t)(void);
+static const opd_t bo1_opd_BG_LoadWeaponNone = { 0x000C1ED0u, BO1_TOC };
+
 /* guess: name from CoD4. Only caller 0xD50B8. Reads cg_useWeaponBasedVariableZoom and cg_adsZoomToggleStyle and picks adsZoomFov1/2/3 (weaponDef +0x64/+0x68/+0x6C) by ps.heldWeapons[i].zoomLevel (+0x10) */
 #define BO1_ADDR_CG_CalcFov 0x000D2FC0u
 
@@ -386,10 +391,13 @@ static const opd_t bo1_opd_DB_LoadXAssets = { 0x002615C0u, BO1_TOC };
 typedef void (*DynEntCl_DestroyEvent_t)(int localClientNum, unsigned short id, unsigned int drawType, const float *hitPos, const float *hitDir);
 static const opd_t bo1_opd_DynEntCl_DestroyEvent = { 0x0028BCA8u, BO1_TOC };
 
-/* guess: name from CoD4. ((uint16_t *)0x1455C7E)[drawType] */
+/* guess: name from CoD4. ((uint16_t *)0x1455C7E)[drawType]; probably two server counts follow (inferred) */
 #define BO1_ADDR_DynEnt_GetEntityCount 0x00293AD8u
 typedef unsigned short (*DynEnt_GetEntityCount_t)(int drawType);
 static const opd_t bo1_opd_DynEnt_GetEntityCount = { 0x00293AD8u, BO1_TOC };
+
+/* guess: name made up from what it does. spawns a physics piece of a broken dynamic entity (dynEntPieces_* dvars) and calls 0x542988 with the hit position and direction (journal 41) */
+#define BO1_ADDR_DynEntCl_SpawnPhysPiece 0x00293E30u
 
 /* likely: reads the userinfo via SV_GetUserinfo (0x3EAB20); strings name, clanAbbrev, xuid, UnnamedPlayer, cg_predictItems; callers include GScr_updateclientnames, ClientConnect (0x2C2FB8) and 0x3E5EF8 */
 #define BO1_ADDR_ClientUserinfoChanged 0x002C2AE8u
@@ -1145,6 +1153,9 @@ static const opd_t bo1_opd_I_stricmp = { 0x004DD8C0u, BO1_TOC };
 
 /* guess: returns unless phys_debugDangerousRigidBodies is set, then adds debug lines (CL_AddDebugLine via 0xF9330). Only caller 0x5577B8. Name inferred */
 #define BO1_ADDR_Phys_DebugDangerousRigidBodies 0x0053F690u
+
+/* guess: name made up from what it does. normalizes the direction and applies an impulse at a position to a physics body, no check for NaN (journal 41) */
+#define BO1_ADDR_Phys_ApplyImpulseAt 0x00542988u
 
 /* guess: reads ragdoll_enable and cl_paused; only caller 0x540C68 (0x540D00). Per silinium returns early without ragdolls (unverified). Name inferred */
 #define BO1_ADDR_Ragdoll_Update 0x00553200u
