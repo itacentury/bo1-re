@@ -722,6 +722,17 @@ works is described in `docs/mp/05-network.md`.
       `(index + 0x800000) & 0xFFFFFF` (`0x5BD360` finds an element by index).
     - **WeaponVariantDef**: `+0x0` is the internal name (`0xA8F88` returns it for `weapon_%s`), `+0x94`
       the `dpadIcon`.
+72. **Deployed killstreaks as the client sees them.** Found statically, not confirmed on a console.
+    - **eType** (`gentity + 0xBE`): 11 turret (`0x380498`), 12 helicopter (`0x307EB8`), 13 plane
+      (`0x318074`), 14 vehicle (`0x3401C4`), 16 its wreck, 17 actor (`0x5FB234`, dogs), 19 its corpse.
+      The owner and team byte (71) is the same for all of them, the compass reads it as well.
+    - **Vehicle defs**: `0x13D0DE4`, stride `0x1DD8`, count at `0x140C8E4`, index in the entityState
+      byte `+0x88` (`0x340218`, `0xE5614`). Name `+0x0`, field table at `0xB56580`, `compassIcon` as a
+      name at `+0x1C20` and as a material at `+0x1C60` (`0x111B28`, on every client). Turrets and
+      vehicles have their weapon index at `+0xCA`. Planes don't seem to set the vehicle index.
+    - **Models**: entityState `+0xC2` is the model index of a `script_model`, `+0xC8` the one enemies
+      see (`setenemymodel`). `0x100C78` picks one and reads the `XModel *` from
+      `*(0xC3DFBC) + localClientNum * 0x32D0 + 0x2AC + index * 4`; there are 512 (`0x37011C`).
 
 ## Open questions
 
