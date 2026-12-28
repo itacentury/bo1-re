@@ -265,8 +265,11 @@ of RTM tools use these.
       `0x542988`, which normalizes the direction and applies an impulse, without a check for NaN
       or the size; whether bad values crash is unverified. A zero direction is safe: at length 0
       the `fsel` at `0x542A3C` divides by 1.0 (`0x9289C0`) instead. Static only, no sender was
-      found in the EBOOT.
-    - Not checked: the subcommands of `[` (`0x165B3C`) and what `d` runs in `0x164530`.
+      found in the EBOOT, but a host sent an invalid one to a client.
+    - Looked through without finding a write indexed by the host's numbers: the subcommands of `[`
+      (`0x165B3C`) and what `d` runs in `0x164530`. Not every function they call was followed.
+    - `x`, `y` and `z` carry a long configstring in parts. `CL_CGameNeedsServerCommand` joins them in
+      the buffer `0xCF7FD0` to a `d` and runs that itself, so a filter on the text of `d` misses it.
 42. **Text icons carry a raw `Material *`.** A text icon is 8 bytes: `^`, type, width,
     height, `Material *`. The game builds them itself with a pointer into its own memory.
     The backend draw loop (`RB_DrawText`, `0x798490`) only takes types 1 and 2
@@ -644,6 +647,27 @@ works is described in `docs/mp/05-network.md`.
     - **`party_hostname`** (dvar at `0xD60CE4`) is copied from the host's member slot on party events
       only (`0x1E866C`, `0x20114C`, `0x20D00C`, `0x2107C8`), so it keeps the old name after a rename
       during a match (seen on a console).
+
+## 3D mode freeze (MP)
+
+70. **`r_stereo3DMode` 1 during a session stops the RSX.** A client hung without a PPU exception ("Timed out
+    waiting for flip, bailing..." comes from the flip wait `0x790FC0`). The log next to the core dump
+    named the RSX: graphics error 256, color address violation.
+    - **Dump**: the note `RSX_DEBUG_INFO` holds the last methods as pairs (method, data) from `+0x61C`.
+      They set the frame buffer (color offset `0x2C60000`, pitch `0x1400`, 1280x1080) with
+      `SURFACE_CLIP_VERTICAL` (`0x204`) `0x043802EE` and `WINDOW_OFFSET` (`0x2B8`) `0x02EE0000`: y is 750.
+      The tile ends 1088 lines after the color offset, so the lower lines are outside of it.
+    - **Render targets**: table at `0x2506280`, `0x20` bytes per entry, x at `+0x14`, y at `+0x16`, width
+      `+0x1C`, height `+0x1E`. `0x76DAD0` writes an entry to the command buffer. The index of the
+      current frame buffer is at `0x22C78A0`.
+    - **Source of the 750**: `0x7906A0` and `0x790934` store it as y of the current frame buffer, only
+      while the dvar `r_stereo3DMode` (`0x22A97FC`) is 1 and depending on flags of the view, probably
+      for the second eye. The other branches store 0. The renderer's start (`0x739188`) reads the same
+      dvar for the buffer layout, so a later change doesn't fit the buffers.
+    - **Who can set it**: a host, any dvar of a client. `v <name> <value> ...` (`0x166010`) and the
+      configstrings `0x17`-`0xAC` (names, the value `0x96` further, set by `0x1646F0` up to the first
+      empty name) both call `0x4CF160`. Which of them was used, or that it was the host, isn't in the
+      dump; the host had sent invalid `C`/`a` and `j` commands right before.
 
 ## Open questions
 

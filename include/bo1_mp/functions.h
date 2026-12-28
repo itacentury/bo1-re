@@ -1113,6 +1113,9 @@ static const opd_t bo1_opd_Dvar_RegisterInt = { 0x004CAA80u, BO1_TOC };
 typedef dvar_t * (*Dvar_RegisterBool_t)(const char *name, bool value, unsigned short flags, const char *description);
 static const opd_t bo1_opd_Dvar_RegisterBool = { 0x004CAAE0u, BO1_TOC };
 
+/* guess: sets any dvar by name from a string, creates a missing one: tail call to 0x4CED78 with source 0. Used by the server command v (0x1668C4), the dvar configstrings (0x164728) and the UI. Name from the IW engine */
+#define BO1_ADDR_Dvar_SetFromStringByName 0x004CF160u
+
 /* guess: name inferred (Hunk-style allocator with a debug name, e.g. 'svs.clients', 'svs.snapshotEntities'); 46 callers. Argument meanings from SV_AllocClients only */
 #define BO1_ADDR_Alloc_Named 0x004D5320u
 typedef void * (*Alloc_Named_t)(int allocType, int size, int align, const char *name);
@@ -1511,6 +1514,9 @@ static const opd_t bo1_opd_R_AddCmdDrawText = { 0x00754410u, BO1_TOC };
 #define BO1_ADDR_R_AddCmdDrawStretchPicRotateXY 0x00754B48u
 typedef void (*R_AddCmdDrawStretchPicRotateXY_t)(float x, float y, float w, float h, float s0, float t0, float s1, float t1, float angle, const float *color, Material *material);
 static const opd_t bo1_opd_R_AddCmdDrawStretchPicRotateXY = { 0x00754B48u, BO1_TOC };
+
+/* guess: writes entry r5 of the render target table (0x2506280, 0x20 bytes each) to the RSX command buffer, x/y from +0x14/+0x16 (journal 70). Name inferred */
+#define BO1_ADDR_R_SetRenderTarget 0x0076DAD0u
 
 /* guess: checks r_texFilterAnisoMax (0x790868), r_vsync, r_stereo3DMode, r_occlusionReports with R_CheckDvarModified; callers 0x7521E0, 0x797B48. Per silinium rebuilds the sampler states (unverified). Name inferred */
 #define BO1_ADDR_R_UpdateDvarState 0x007906C8u
