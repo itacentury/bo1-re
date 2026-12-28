@@ -764,6 +764,12 @@ works is described in `docs/mp/05-network.md`.
     - **Thrown grenades**: `0x2F5518` creates them without the owner and team byte (71), the scripts set
       it right after (`grenade_fire` in the PC `_weapons.gsc`), but only for frags and semtex. Flash,
       concussion, smoke and gas grenades keep 0.
+    - **Trajectory**: `pos` is at `gentity + 0xC` (`centity + 0x1E8`): `trType` (byte), `trTime`
+      `+0x10`, `trDuration` `+0x14`, `trBase` `+0x18`, `trDelta` `+0x24`; `apos` is the same from
+      `+0x30`. Thrown grenades start with type 6 (gravity) or 1 (`0x2F5518`). `G_SetOrigin`
+      (`0x36F4E8`) sets 0 (stationary), called for a missile that is slow enough after a bounce
+      (`0x2F708C`), and so does sticking to an entity (`0x2F8FA8`, `0x2F92E8`). `0x36F558` is the same
+      for the angles. A thrown tomahawk stays such a missile until it is picked up. Static only.
     - **Predicted playerState**: `cg + 0x3EF9C`, `0x26F4` bytes, copied from `snap + 0x10` (`0x136268`).
       Origin `+0x24`, view height `+0x190`: `0x179800` adds them up to the normal view origin. Bit
       `0x10000000` of `+0xE4` is `isremotecontrolling` (`0x2C4D28`).
