@@ -743,6 +743,11 @@ works is described in `docs/mp/05-network.md`.
       with its first shot. `rc_car_weapon_mp` (`rc_car_medium_mp`) has no `killIcon`. The compass icons
       `hud_anim_*` of the helicopters hold several frames side by side. The killstreak's own weapon
       (`supplydrop_mp`, `helicopter_comlink_mp`, ...) has a clear `dpadIcon`.
+    - **Planes** (PC `_spyplane.gsc`, `_airstrike.gsc`, `_napalm.gsc`, not confirmed on a console): spy
+      planes are a `script_model` (eType 6) with the model `t5_veh_jet_u2`, the counter-spy plane also
+      has client flag 11. With teams `setvisibletoteam` shows them only to the other team, without them
+      to everyone but the owner. The SR-71 is a `tag_origin` with effects. `spawnplane` (eType 13, owner
+      and team set) makes the bombers: `t5_veh_air_b52` and `t5_veh_jet_f4_gearup`.
     - **Models**: entityState `+0xC2` is the model index of a `script_model`, `+0xC8` the one enemies
       see (`setenemymodel`). `0x100C78` picks one and reads the `XModel *` from
       `*(0xC3DFBC) + localClientNum * 0x32D0 + 0x2AC + index * 4`; there are 512 (`0x37011C`).
