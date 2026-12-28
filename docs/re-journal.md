@@ -578,7 +578,11 @@ works is described in `docs/mp/05-network.md`.
     - **Lines**: `R_AddCmdDrawStretchPicRotateXY` (`0x754B48`). Its handler `0x796068` divides x and w
       by `2/3` (`0x94CC74`) when the buffer height at `0x22AC64A` is 1080 and by 1 otherwise, turns
       the rectangle and multiplies x again. An angle computed from buffer pixels is therefore wrong
-      at 1080p (1280x1080), where they aren't square.
+      at 1080p (1280x1080), where they aren't square. Below 1080 lines it takes the buffer's
+      pixels as square, so at 480p and 576p length and angle have to be computed from them.
+    - **Split screen**: the game scales with the size and position of the client's viewport
+      (`0xD69D04 + localClientNum * 0x78`: position `+0x38`/`+0x3C`, size `+0x40`/`+0x44`, read at
+      `0xF3E84` ff.). `CL_GetLocalClientActiveCount` (`0x704D70`) counts the active local clients.
 
 ## Open questions
 

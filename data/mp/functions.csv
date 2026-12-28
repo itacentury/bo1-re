@@ -293,6 +293,7 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x006B97D8,,LiveStats_UploadStats,,live,guess,"name inferred: clears buffer[8] bit 0 (dirty), stores Crc32_Buffer(buffer + 4, 0x9964) at buffer + 0, then creates a task of 0x9968 bytes (0x4BFD20); sets the dirty bit again if that fails. No direct callers (re-journal 44)"
 0x006DEE78,,Demo_IsRecordingEnabled,bool Demo_IsRecordingEnabled(void),game,guess,"onlinegame, demo_enabled, demo_recordBasicTraining, demo_recordPrivateMatch, Com_SessionModeIs; 11 callers incl. G_InitGame (0x2EEE0C) and Demo_ShouldRecordSnapshot. Name inferred"
 0x006FEFD8,,Demo_ShouldRecordSnapshot,,game,guess,"demo_recordingrate, Demo_IsRecordingEnabled; called per snapshot from SV_SendClientMessages (0x3F78E4, 0x3F85B0). Name inferred"
+0x00704D70,,CL_GetLocalClientActiveCount,int CL_GetLocalClientActiveCount(void),client,likely,"name from CoD4. Sums bit 0 of the 4 local client entries at 0xD1E25C (stride 0x1058), the bit 0x704D30 returns for one client (re-journal 68)"
 0x0072D568,,R_CheckDvarModified,bool R_CheckDvarModified(dvar_t *dvar),render,likely,returns dvar->modified and clears it (Dvar_ClearModified); 14 callers. Name from CoD4
 0x00734350,,R_RegisterFont,"Font_s *R_RegisterFont(const char *name, int imageTrack)",render,guess,forum list
 0x00745440,,Material_Register,"Material *Material_Register(const char *name, int imageTrack)",render,likely,"DB_FindXAssetHeader(ASSET_TYPE_MATERIAL=6, name); imageTrack unused; Material_RegisterHandle adds the empty-name check"

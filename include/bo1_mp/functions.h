@@ -1388,6 +1388,11 @@ static const opd_t bo1_opd_Demo_IsRecordingEnabled = { 0x006DEE78u, BO1_TOC };
 /* guess: demo_recordingrate, Demo_IsRecordingEnabled; called per snapshot from SV_SendClientMessages (0x3F78E4, 0x3F85B0). Name inferred */
 #define BO1_ADDR_Demo_ShouldRecordSnapshot 0x006FEFD8u
 
+/* likely: name from CoD4. Sums bit 0 of the 4 local client entries at 0xD1E25C (stride 0x1058), the bit 0x704D30 returns for one client (re-journal 68) */
+#define BO1_ADDR_CL_GetLocalClientActiveCount 0x00704D70u
+typedef int (*CL_GetLocalClientActiveCount_t)(void);
+static const opd_t bo1_opd_CL_GetLocalClientActiveCount = { 0x00704D70u, BO1_TOC };
+
 /* likely: returns dvar->modified and clears it (Dvar_ClearModified); 14 callers. Name from CoD4 */
 #define BO1_ADDR_R_CheckDvarModified 0x0072D568u
 typedef bool (*R_CheckDvarModified_t)(dvar_t *dvar);
