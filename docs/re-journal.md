@@ -574,7 +574,9 @@ works is described in `docs/mp/05-network.md`.
     - **clientinfo** (`cg + i * 0x5D0 + 0x5DAF8`): `+0x450` are the view angles (passed to
       `AngleVectors` at `0x190ECC`); `+0x90` not 0 probably means dead (unverified).
     - **Kill icon**: `WeaponDef + 0x578`, `0x65C` in the field table minus the `0xE4` bytes of the
-      variant def.
+      variant def. The int behind it (`+0x57C`, `killIconRatio`) is the icon's aspect ratio:
+      0 = 1:1, 1 = 2:1, 2 = 4:1 (names at `0xB59E9C`). The kill feed (`0x109B88`) draws 2:1 with
+      2.8 x 1.4 and 4:1 with 2.8 x 0.7; its 1:1 branch wasn't followed to the values.
     - **Lines**: `R_AddCmdDrawStretchPicRotateXY` (`0x754B48`). Its handler `0x796068` divides x and w
       by `2/3` (`0x94CC74`) when the buffer height at `0x22AC64A` is 1080 and by 1 otherwise, turns
       the rectangle and multiplies x again. An angle computed from buffer pixels is therefore wrong
