@@ -736,6 +736,13 @@ works is described in `docs/mp/05-network.md`.
       byte `+0x88` (`0x340218`, `0xE5614`). Name `+0x0`, field table at `0xB56580`, `compassIcon` as a
       name at `+0x1C20` and as a material at `+0x1C60` (`0x111B28`, on every client). Turrets and
       vehicles have their weapon index at `+0xCA`. Planes don't seem to set the vehicle index.
+    - **Icons of the vehicles** (PC vehicle and weapon files, not compared with the PS3 fastfiles): the
+      weapon doesn't tell the helicopters apart. `heli_supplydrop_mp` and `heli_ai_mp` start with
+      `cobra_20mm_mp`, whose `killIcon` is `hud_obit_huey`, the one of `huey_minigun_gunner_mp`
+      (`heli_gunner_mp`). The attack helicopter switches to `cobra_20mm_comlink_mp` (`hud_obit_cobra`)
+      with its first shot. `rc_car_weapon_mp` (`rc_car_medium_mp`) has no `killIcon`. The compass icons
+      `hud_anim_*` of the helicopters hold several frames side by side. The killstreak's own weapon
+      (`supplydrop_mp`, `helicopter_comlink_mp`, ...) has a clear `dpadIcon`.
     - **Models**: entityState `+0xC2` is the model index of a `script_model`, `+0xC8` the one enemies
       see (`setenemymodel`). `0x100C78` picks one and reads the `XModel *` from
       `*(0xC3DFBC) + localClientNum * 0x32D0 + 0x2AC + index * 4`; there are 512 (`0x37011C`).
