@@ -781,6 +781,12 @@ works is described in `docs/mp/05-network.md`.
       `0x806833`, plus `0x2008000` to hit characters.
     - **Care packages** use the models `mp_supplydrop_ally`, `_axis` and `_boobytrapped` (PC
       `_supplydrop.gsc`).
+    - **Deliveries** (PC `_supplydrop.gsc`, `_turret_killstreak.gsc`, not confirmed on a console): care
+      package, Sentry Gun and SAM Turret share the helicopter (`heli_supplydrop_mp`) and the crate
+      models. Only the thrown marker differs, a missile (eType 4) with the weapon `supplydrop_mp`,
+      `turret_drop_mp` or `tow_turret_drop_mp`. The helicopter starts when the marker lies still, the
+      marker is deleted about 4 seconds later (`fuseTime` 1 and 3 seconds of smoke). The crate drops
+      above the marker's position and stays for 90 seconds.
 
 ## Open questions
 
