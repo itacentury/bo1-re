@@ -700,8 +700,9 @@ works is described in `docs/mp/05-network.md`.
 
 ## Equipment, dropped weapons and killstreaks (MP)
 
-71. **What an overlay needs to draw entities other than players.** Found statically, not confirmed on
-    a console. Script names are from the PC rawfiles.
+71. **What an overlay needs to draw entities other than players.** Found statically, then confirmed on
+    a console by what Silinium's visuals draw with it. They don't use dropped weapons (item index).
+    Script names are from the PC rawfiles.
     - **entityState** lies at `centity + 0x1DC` and has the layout of the start of `gentity_t`
       (number `+0x0`, eType `+0xBE`, weapon `+0xCA`), so the server's writes give the meaning of its
       fields: eFlags `+0x4` (`0x20` = not drawn), script client flags `+0x8` (`setclientflag`,
@@ -725,7 +726,9 @@ works is described in `docs/mp/05-network.md`.
       `(index + 0x800000) & 0xFFFFFF` (`0x5BD360` finds an element by index).
     - **WeaponVariantDef**: `+0x0` is the internal name (`0xA8F88` returns it for `weapon_%s`), `+0x94`
       the `dpadIcon`.
-72. **Deployed killstreaks as the client sees them.** Found statically, not confirmed on a console.
+72. **Deployed killstreaks as the client sees them.** Found statically, then confirmed on a console by
+    what Silinium's visuals draw with it. Static only, as they don't use it: planes, wrecks and
+    corpses, the model for the enemies, `indicatorRadius` and `isremotecontrolling`.
     - **eType** (`gentity + 0xBE`): 11 turret (`0x380498`), 12 helicopter (`0x307EB8`), 13 plane
       (`0x318074`), 14 vehicle (`0x3401C4`), 16 its wreck, 17 actor (`0x5FB234`, dogs), 19 its corpse.
       The owner and team byte (71) is the same for all of them, the compass reads it as well.
