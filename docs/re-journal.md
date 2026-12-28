@@ -609,9 +609,10 @@ works is described in `docs/mp/05-network.md`.
       1 = without PSN, 2 = with PSN, checked by `0x68F228`), name (`+0x4`, returned by `0x68BF48`). The npid is in a table of its own at
       `0x2000934`, `0x24` bytes per controller. Signed out of PSN the live frame
       (`0x695940`) puts the first user into state 1 (`0x691D18`), so 0 is only seen for a moment.
-    - **Guests**: `0x68D5E8` signs a further local player in. It copies state and name of a signed in
-      user, cuts the name to 13 characters, appends `(%d)` with controller + 1 (`Name(2)`, no space)
-      and sets the guest flag (`+0x41`). `<name> %d` (`0x690018`) is only the fallback of `0x68FE98`,
+    - **Guests**: `0x68D5E8` signs a further local player in. It copies state and name of the
+      first user (controller 0 to 3) that has a name and isn't a guest, so a renamed first player
+      passes the new name on. It cuts the name to 13 characters, appends `(%d)` with controller + 1
+      (`Name(2)`, no space) and sets the guest flag (`+0x41`). `<name> %d` (`0x690018`) is only the fallback of `0x68FE98`,
       with the name of the PS3 user.
     - **Stats of a guest**: `0x6ABCC0` copies the live and the basic training stats buffer of the user
       they belong to (`0x692C58`) into the guest's own, if that user's stats are there (`0x6B2278`).
