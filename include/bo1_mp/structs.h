@@ -177,9 +177,25 @@ _Static_assert(sizeof(struct msg_t) == 0x28, "sizeof msg_t");
 struct cg_t
 {
     int clientNum; /* +0x0 confirmed */
-    char _pad0004[0x6B0FC];
+    char _pad0004[0x24];
+    snapshot_t * snap; /* +0x28 likely */
+    snapshot_t * nextSnap; /* +0x2C likely */
+    char _pad0030[0x419F4];
+    float refdef_tanHalfFovX; /* +0x41A24 likely */
+    float refdef_tanHalfFovY; /* +0x41A28 likely */
+    char _pad41A2C[0x4];
+    float refdef_vieworg[3]; /* +0x41A30 likely */
+    char _pad41A3C[0x4];
+    float refdef_viewaxis[9]; /* +0x41A40 likely */
+    char _pad41A64[0x2969C];
 };
 _Static_assert(offsetof(struct cg_t, clientNum) == 0x0, "cg_t.clientNum");
+_Static_assert(offsetof(struct cg_t, snap) == 0x28, "cg_t.snap");
+_Static_assert(offsetof(struct cg_t, nextSnap) == 0x2C, "cg_t.nextSnap");
+_Static_assert(offsetof(struct cg_t, refdef_tanHalfFovX) == 0x41A24, "cg_t.refdef_tanHalfFovX");
+_Static_assert(offsetof(struct cg_t, refdef_tanHalfFovY) == 0x41A28, "cg_t.refdef_tanHalfFovY");
+_Static_assert(offsetof(struct cg_t, refdef_vieworg) == 0x41A30, "cg_t.refdef_vieworg");
+_Static_assert(offsetof(struct cg_t, refdef_viewaxis) == 0x41A40, "cg_t.refdef_viewaxis");
 _Static_assert(sizeof(struct cg_t) == 0x6B100, "sizeof cg_t");
 
 /* Cmd_EndTokenizedString 0x39A150 and SV_Cmd_ArgvBuffer 0x3997C8 index +0x84/+0xA4 with nesting * 4; client instance at Sys_GetValue(4), server instance sv_cmd_args 0x1461F74. Names after +0xA4 from CoD4 */

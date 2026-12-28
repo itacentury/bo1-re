@@ -219,6 +219,7 @@ wrong; read the fields above and test single bits.
 | `0x754410` | `R_AddCmdDrawText(text, maxChars, font, x, y, xScale, yScale, rotation, color, style)` |
 | `0x7538E8` | `AddBaseDrawTextCmd(text, maxChars, font, x, y, w, xScale, yScale, rotation, color, style, cursorPos, cursor)` — returns the command the `*WithEffects` variants (`0x753B78`, `0x753CD8`, `0x753E48`, `0x754108`) fill in |
 | `0x751940` | `R_AddCmdDrawStretchPic(x, y, w, h, s0, t0, s1, t1, color, material)` (guess) |
+| `0x754B48` | `R_AddCmdDrawStretchPicRotateXY(x, y, w, h, s0, t0, s1, t1, angle, color, material)`, clockwise degrees (likely) |
 | `0x745440` | `Material_Register(name, imageTrack)` — `DB_FindXAssetHeader(6, name)` |
 | `0x1C5FA0` | `CL_RegisterFont(name, imageTrack)` — fonts: `fonts/normalfont`, `fonts/bigfont`, `fonts/smallfont`, `fonts/boldfont`, `fonts/consolefont`, `fonts/extrabigfont`, `fonts/objectivefont`, `fonts/smallDevFont`, `fonts/bigDevFont` |
 | `0x7458D8` | `Material_RegisterHandle(name, imageTrack)` (e.g. `"white"`) |

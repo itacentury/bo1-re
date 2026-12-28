@@ -6,6 +6,7 @@ addr,name,type,size,subsystem,confidence,notes
 0x00BD8778,bg_lastParsedWeaponIndex,int,4,bgame,likely,BG_GetNumWeapons returns it + 1; name inferred
 0x00BD877C,bg_weaponDefs,WeaponDef *[],,bgame,likely,"weapon table indexed by BG_GetWeaponDef without a bounds check (""C <n>"" server command, re-journal 41)"
 0x00C3DFB8,cg_ptr,cg_t *,,cgame,confirmed,pointer to cg_t[4] (stride 0x6B100); +0x0 clientNum; client name at + i*0x5D0 + 0x5DB04
+0x00C3DFC0,cg_entities,centity_t *,,cgame,likely,"pointer to the centity_t array of local client 0, stride 0x31C: +0x30 interpolated origin, +0x29A eType (1 = player), +0x2A6 weapon index (re-journal 68)"
 0x00D223C8,clientConnections,clientConnection_t *,4,client,confirmed,"+ localClientNum * 0x35890, see structs.json clientConnection_t; read by CL_CGameNeedsServerCommand"
 0x00D24DE4,debugLineBuffer,void *,4,client,guess,"CL_AddDebugLine returns at once while this is 0 (0xD24CE0 + 0x104); 5 more readers 0x1CBCC0, 0x1DC0C8, 0x39F430, 0x3A4A64, 0x3C8C68. Set only in debug builds (unverified). Name inferred"
 0x00DD8C68,g_materialPool,Material[],,db,likely,"XAsset pool of type 6 (g_assetPools[6]) in the eboot BSS, so a real Material* has a 0 high byte; size unverified"

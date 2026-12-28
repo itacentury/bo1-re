@@ -372,6 +372,42 @@
         "type": "int",
         "name": "clientNum",
         "confidence": "confirmed"
+      },
+      {
+        "offset": "0x28",
+        "type": "snapshot_t *",
+        "name": "snap",
+        "confidence": "likely"
+      },
+      {
+        "offset": "0x2C",
+        "type": "snapshot_t *",
+        "name": "nextSnap",
+        "confidence": "likely"
+      },
+      {
+        "offset": "0x41A24",
+        "type": "float",
+        "name": "refdef_tanHalfFovX",
+        "confidence": "likely"
+      },
+      {
+        "offset": "0x41A28",
+        "type": "float",
+        "name": "refdef_tanHalfFovY",
+        "confidence": "likely"
+      },
+      {
+        "offset": "0x41A30",
+        "type": "float[3]",
+        "name": "refdef_vieworg",
+        "confidence": "likely"
+      },
+      {
+        "offset": "0x41A40",
+        "type": "float[9]",
+        "name": "refdef_viewaxis",
+        "confidence": "likely"
       }
     ]
   },

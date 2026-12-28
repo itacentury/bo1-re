@@ -93,6 +93,11 @@ static const opd_t bo1_opd_BG_GetWeaponDef = { 0x000C0A98u, BO1_TOC };
 /* guess: cg_drawFriendlyNames, cg_oneFriendlyHeadTracePerFrame, cg_drawThroughWalls, cg_friendlyNameFade*, cg_canSeeFriendlyFrustum*; only caller 0xF1C68. Name inferred */
 #define BO1_ADDR_CG_UpdateFriendlyNameVisibility 0x000F5440u
 
+/* likely: 0 when the model lacks the tag (DObjGetBoneIndex 0x4E7868), else poses the bone (0xFC048) and copies the translation. The wrapper 0x118958 calls Com_Error instead. Name from CoD4 */
+#define BO1_ADDR_CG_DObjGetWorldTagPos 0x000FD7F0u
+typedef int (*CG_DObjGetWorldTagPos_t)(centity_t *cent, DObj_s *obj, unsigned int tagName, float *pos);
+static const opd_t bo1_opd_CG_DObjGetWorldTagPos = { 0x000FD7F0u, BO1_TOC };
+
 /* guess: leaf: 0 unless ragdoll_enable is set, else 1 for an entity type (byte at r3+0) of 12..14 (cmplwi 0xB / 0xE). Callers 0x100D88, 0x101930, 0x528038 (2x), 0x528A58. Types 12-14 likely the corpse types (unverified). Name inferred */
 #define BO1_ADDR_CG_IsRagdollEntity 0x00111C50u
 
@@ -603,6 +608,11 @@ static const opd_t bo1_opd_Com_Error = { 0x003A2B38u, BO1_TOC };
 typedef void (*Com_Frame_t)(void);
 static const opd_t bo1_opd_Com_Frame = { 0x003A3A50u, BO1_TOC };
 
+/* likely: index shorts at 0x15799F0 + (localClientNum * 0x604 + handle) * 2 into the DObj pool of Com_GetServerDObj (0x3A55E8), NULL for index 0. Name from CoD4 */
+#define BO1_ADDR_Com_GetClientDObj 0x003A5650u
+typedef DObj_s * (*Com_GetClientDObj_t)(int handle, int localClientNum);
+static const opd_t bo1_opd_Com_GetClientDObj = { 0x003A5650u, BO1_TOC };
+
 /* likely: dvar walk callback (no direct callers, not a Ghidra start: stdu after b/nop at 0x3A7910): skips cl_cdkey (I_stricmp), writes the latched value through 0x4C4840, uses g_dvarCount. Name from CoD4 */
 #define BO1_ADDR_Dvar_WriteSingleVariable 0x003A7918u
 
@@ -730,7 +740,7 @@ static const opd_t bo1_opd_SV_MapRestart = { 0x003E0660u, BO1_TOC };
 typedef void (*SV_FastRestart_f_t)(void);
 static const opd_t bo1_opd_SV_FastRestart_f = { 0x003E0848u, BO1_TOC };
 
-/* likely: SV_Cmd_TokenizeString(s), then a linear strcmp walk of the svcmds table (0xB5DDA4, {name, Cmd_Function_s*}; first entry "userinfo"); a matched command is called through its function pointer, else (when clientOK) falls through to game ClientCommand (0x2D6140). */
+/* likely: SV_Cmd_TokenizeString(s), then a linear strcmp walk of the svcmds table (0xB5DDA4, {name, Cmd_Function_s*}); the table holds only "userinfo" and "disconnect" (read 2026-12-28), so every other command (hostmigration_start included) falls through, when clientOK, to game ClientCommand (0x2D6140). hostmigration_start is not reachable from a client this way: it is a local Cmd_AddServerCommand (0x14648B0). */
 #define BO1_ADDR_SV_ExecuteClientCommand 0x003E1B60u
 typedef void (*SV_ExecuteClientCommand_t)(client_t *cl, const char *s, int clientOK);
 static const opd_t bo1_opd_SV_ExecuteClientCommand = { 0x003E1B60u, BO1_TOC };
@@ -936,6 +946,11 @@ static const opd_t bo1_opd_Menu_PaintAll = { 0x00465368u, BO1_TOC };
 
 /* guess: menu expression: looks a dvar up through 0x4C6B68, int/enum read directly, other types via 0x4C4880 + strtol. Name inferred from its code (Silinium), crash path of journal 67 */
 #define BO1_ADDR_dvarInt 0x0049E280u
+
+/* likely: degrees; each output may be NULL. Name from Quake 3 */
+#define BO1_ADDR_AngleVectors 0x004BB998u
+typedef void (*AngleVectors_t)(const float *angles, float *forward, float *right, float *up);
+static const opd_t bo1_opd_AngleVectors = { 0x004BB998u, BO1_TOC };
 
 /* likely: paired with CopyString */
 #define BO1_ADDR_FreeString 0x004BC090u
@@ -1432,6 +1447,11 @@ static const opd_t bo1_opd_R_AddCmdDrawTextWithEffects = { 0x00754108u, BO1_TOC 
 #define BO1_ADDR_R_AddCmdDrawText 0x00754410u
 typedef void (*R_AddCmdDrawText_t)(const char *text, int maxChars, Font_s *font, float x, float y, float xScale, float yScale, float rotation, const float *color, int style);
 static const opd_t bo1_opd_R_AddCmdDrawText = { 0x00754410u, BO1_TOC };
+
+/* likely: render command 11, handler 0x796068: turns the rectangle about its center by angle degrees, clockwise on the screen, in square pixels (re-journal 68). Name from CoD4 */
+#define BO1_ADDR_R_AddCmdDrawStretchPicRotateXY 0x00754B48u
+typedef void (*R_AddCmdDrawStretchPicRotateXY_t)(float x, float y, float w, float h, float s0, float t0, float s1, float t1, float angle, const float *color, Material *material);
+static const opd_t bo1_opd_R_AddCmdDrawStretchPicRotateXY = { 0x00754B48u, BO1_TOC };
 
 /* guess: checks r_texFilterAnisoMax (0x790868), r_vsync, r_stereo3DMode, r_occlusionReports with R_CheckDvarModified; callers 0x7521E0, 0x797B48. Per silinium rebuilds the sampler states (unverified). Name inferred */
 #define BO1_ADDR_R_UpdateDvarState 0x007906C8u

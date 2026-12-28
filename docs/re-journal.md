@@ -556,6 +556,30 @@ works is described in `docs/mp/05-network.md`.
     `s_dvarPool[1811]`. Which dvar that is and who wrote the pointer is unknown. Silinium's
     Anti-Freeze now hooks `Dvar_ValueToString`, reads such a value as `""` and logs the dvar's name.
 
+## Drawing over players (MP)
+
+68. **What a 2D overlay needs to draw on players (static, not run on a console).** `Menu_PaintAll`
+    is called in a match at `0xF25EC`, in the 2D function `0xF1D08` that also leads to
+    `CG_DrawOverheadNames`, so the refdef and the poses there are those of the frame.
+    - **Projection** (`0xF3D84` ff.): with `d = pos - vieworg`,
+      `x = (1 - d·left / (tanHalfFovX * d·forward)) * width / 2`, the same with up, tanHalfFovY and
+      the height for y. The refdef is at `cg + 0x41A00`: size `+0x8`/`+0xC`, tangents
+      `+0x24`/`+0x28`, vieworg `+0x30`, axes (forward, left, up) `+0x40`.
+    - **Entities**: `*0xC3DFC0`, stride `0x31C`. Those in the current snapshot are listed at
+      `cg.nextSnap` (`+0x2C`): count `+0x2704`, entities `+0x270C`, stride `0xE0`, the first word is
+      the entity number (loop at `0xF5684`).
+    - **Bones**: `Com_GetClientDObj` (`0x3A5650`), then `CG_DObjGetWorldTagPos` (`0xFD7F0`) with the
+      string id of the tag. `SL_GetString` always passes user 1, and `0x5B8448`-`0x5B8458` adds no
+      reference when that user already holds one, so a lookup per frame doesn't leak.
+    - **clientinfo** (`cg + i * 0x5D0 + 0x5DAF8`): `+0x450` are the view angles (passed to
+      `AngleVectors` at `0x190ECC`); `+0x90` not 0 probably means dead (unverified).
+    - **Kill icon**: `WeaponDef + 0x578`, `0x65C` in the field table minus the `0xE4` bytes of the
+      variant def.
+    - **Lines**: `R_AddCmdDrawStretchPicRotateXY` (`0x754B48`). Its handler `0x796068` divides x and w
+      by `2/3` (`0x94CC74`) when the buffer height at `0x22AC64A` is 1080 and by 1 otherwise, turns
+      the rectangle and multiplies x again. An angle computed from buffer pixels is therefore wrong
+      at 1080p (1280x1080), where they aren't square.
+
 ## Open questions
 
 - Meaning of dvar flags `0x100`, `0x1000`, `0x2000`; field at `dvar_t+0x48`.
