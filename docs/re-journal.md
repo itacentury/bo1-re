@@ -698,6 +698,29 @@ works is described in `docs/mp/05-network.md`.
       connect response (`0x1CCB30`), still while the systeminfo is parsed, 8 while loading (`0x1CD8B4`),
       10 in game, 0 without a server.
 
+## Equipment, dropped weapons and killstreaks (MP)
+
+71. **What an overlay needs to draw entities other than players.** Found statically, not confirmed on
+    a console. Script names are from the PC rawfiles.
+    - **entityState** lies at `centity + 0x1DC` and has the layout of the start of `gentity_t`
+      (number `+0x0`, eType `+0xBE`, weapon `+0xCA`), so the server's writes give the meaning of its
+      fields: eFlags `+0x4` (`0x20` = not drawn), script client flags `+0x8` (`setclientflag`,
+      `0x31F008`), item index `+0x98`, owner and team `+0xD7`.
+    - **eType** (switch at `0x101A34`): 3 item, 4 missile, 6 `script_model`. Dropped weapons are items
+      with weapon index = item index % 2048 (`0x101ADC`, set at `0x2E6304`). Grenades, projectiles and
+      planted equipment are missiles with the weapon index at `+0xCA`.
+    - **Owner and team** are one byte, `clientNum << 2 | team`: `setowner` (`0x322300`), `setteam`
+      (`0x321F34`), the launch of a missile (`0x2F9000`).
+    - **Tactical insertion**: the scripts replace the thrown one with a `script_model` without a
+      weapon, client flag 2. Vehicles use flag 2 for a timeout, but have another eType.
+    - **Killstreaks** are only in the server's script variables: `self.pers["cur_kill_streak"]` (int)
+      and `self.pers["killstreaks"]` (names, the last one is used first). No transfer to the clients
+      was found.
+    - **Script arrays**: elements are variables of the array object. The key is the string id or
+      `(index + 0x800000) & 0xFFFFFF` (`0x5BD360` finds an element by index).
+    - **WeaponVariantDef**: `+0x0` is the internal name (`0xA8F88` returns it for `weapon_%s`), `+0x94`
+      the `dpadIcon`.
+
 ## Open questions
 
 - Meaning of dvar flags `0x100`, `0x1000`, `0x2000`; field at `dvar_t+0x48`.
