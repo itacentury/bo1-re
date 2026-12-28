@@ -747,7 +747,13 @@ works is described in `docs/mp/05-network.md`.
       the entity). `damageConeAngle` (`+0x5C4`, float) counts to each side, 180 is all around.
       `indicatorRadius` is at `+0x5B8` (`0xEE980`).
     - **Thrown grenades**: `0x2F5518` creates them without the owner and team byte (71), the scripts set
-      it right after (`grenade_fire` in the PC `_weapons.gsc`).
+      it right after (`grenade_fire` in the PC `_weapons.gsc`), but only for frags and semtex. Flash,
+      concussion, smoke and gas grenades keep 0.
+    - **Predicted playerState**: `cg + 0x3EF9C`, `0x26F4` bytes, copied from `snap + 0x10` (`0x136268`).
+      Origin `+0x24`, view height `+0x190`: `0x179800` adds them up to the normal view origin. Bit
+      `0x10000000` of `+0xE4` is `isremotecontrolling` (`0x2C4D28`).
+    - **Friendly fire** on the client: the PC `_serversettings.gsc` copies `scr_team_fftype` to
+      `ui_friendlyfire` and makes it a server info dvar. That it arrives is not checked.
     - **Client trace**: `0x1A1C98` (results, start, end, pass entity, content mask, 0, 0), likely
       `CG_LocationalTrace`. Fraction at `+0x10` of the results, hit entity through `0x38BD00`. The
       overhead names use it with the mask `0x280B001` (`0xF5E78`), the client's `bullettrace` with
