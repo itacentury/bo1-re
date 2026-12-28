@@ -152,7 +152,7 @@ static const opd_t bo1_opd_CScr_GetMethod = { 0x001448B0u, BO1_TOC };
 typedef BuiltinFunction (*CScr_GetFunction_t)(const char **pName, int *type);
 static const opd_t bo1_opd_CScr_GetFunction = { 0x00144AC0u, BO1_TOC };
 
-/* likely: called by CG_ExecuteNewServerCommands after the command is tokenized; switch on argv(0)[0] (table 0x164C7C), 'C' -> BG_GetWeaponDef(strtol(argv1)) */
+/* likely: called by CG_ExecuteNewServerCommands after the command is tokenized; switch on argv(0)[0] (table 0x164C7C), 'C' -> BG_GetWeaponDef(strtol(argv1)), 'a' -> 0x198330, 'j' -> 0x28BCA8, all unchecked */
 #define BO1_ADDR_CG_ServerCommand 0x00164BB8u
 typedef void (*CG_ServerCommand_t)(int localClientNum);
 static const opd_t bo1_opd_CG_ServerCommand = { 0x00164BB8u, BO1_TOC };
@@ -161,6 +161,11 @@ static const opd_t bo1_opd_CG_ServerCommand = { 0x00164BB8u, BO1_TOC };
 #define BO1_ADDR_CG_ExecuteNewServerCommands 0x00166DF0u
 typedef void (*CG_ExecuteNewServerCommands_t)(int localClientNum, int latestSequence);
 static const opd_t bo1_opd_CG_ExecuteNewServerCommands = { 0x00166DF0u, BO1_TOC };
+
+/* guess: name from CoD4. Server command 'a' (0x165C54); BG_GetWeaponDef(weaponIndex) unchecked, -1 crashes (journal 41) */
+#define BO1_ADDR_CG_SelectWeaponIndex 0x00198330u
+typedef void (*CG_SelectWeaponIndex_t)(int localClientNum, playerState_t *ps, unsigned int weaponIndex);
+static const opd_t bo1_opd_CG_SelectWeaponIndex = { 0x00198330u, BO1_TOC };
 
 /* likely: name inferred, likely CoD4's WeaponRunXModelAnims. Only cgame reader of ps.weapAnim (+0x558) / weapAnimLeft (+0x55C); starts an animation when the value differs from the last one played or forceRestart is set */
 #define BO1_ADDR_CG_RunViewmodelAnims 0x0019D120u
@@ -212,6 +217,9 @@ static const opd_t bo1_opd_CL_ParseGamestate = { 0x001D8D08u, BO1_TOC };
 #define BO1_ADDR_CL_ParseServerMessage 0x001D9640u
 typedef void (*CL_ParseServerMessage_t)(int localClientNum, msg_t *msg);
 static const opd_t bo1_opd_CL_ParseServerMessage = { 0x001D9640u, BO1_TOC };
+
+/* guess: starts the frame's full screen command list (0x74ECE0) after the views of all local clients and draws the lobby's menus (0x432FF8); callers 0x1DC850 (2x). Name inferred (re-journal 68) */
+#define BO1_ADDR_SCR_DrawFullScreen 0x001DC4B0u
 
 /* likely: 0 unless +0x5718 and +0x5714 are set, else counts the members whose status byte (+0x11B0, stride 0x220) is above 2. Name inferred */
 #define BO1_ADDR_Party_GetMemberCount 0x001E6748u
@@ -373,6 +381,16 @@ static const opd_t bo1_opd_DB_LoadXAssets = { 0x002615C0u, BO1_TOC };
 /* guess: (re)starts Demonware networking: stops the old bdNet object via 0x271CD8 (0x81A490 sets its state +0x9C to 0), creates a new one (0x81A3E8) and configures the cod7-stun.* hosts. Callers 0x68CF80 and the sign-out path 0x6941F0 (XBOXLIVE_SIGNEDOUT). Name inferred */
 #define BO1_ADDR_DW_StartNet 0x002723D0u
 
+/* guess: name from CoD4. Server command 'j' (0x165EE4); id and drawType index the lists at 0x1455C88 / 0x1455C98 unchecked (journal 41) */
+#define BO1_ADDR_DynEntCl_DestroyEvent 0x0028BCA8u
+typedef void (*DynEntCl_DestroyEvent_t)(int localClientNum, unsigned short id, unsigned int drawType, const float *hitPos, const float *hitDir);
+static const opd_t bo1_opd_DynEntCl_DestroyEvent = { 0x0028BCA8u, BO1_TOC };
+
+/* guess: name from CoD4. ((uint16_t *)0x1455C7E)[drawType] */
+#define BO1_ADDR_DynEnt_GetEntityCount 0x00293AD8u
+typedef unsigned short (*DynEnt_GetEntityCount_t)(int drawType);
+static const opd_t bo1_opd_DynEnt_GetEntityCount = { 0x00293AD8u, BO1_TOC };
+
 /* likely: reads the userinfo via SV_GetUserinfo (0x3EAB20); strings name, clanAbbrev, xuid, UnnamedPlayer, cg_predictItems; callers include GScr_updateclientnames, ClientConnect (0x2C2FB8) and 0x3E5EF8 */
 #define BO1_ADDR_ClientUserinfoChanged 0x002C2AE8u
 typedef void (*ClientUserinfoChanged_t)(int clientNum);
@@ -509,6 +527,11 @@ static const opd_t bo1_opd_G_FreeEntity = { 0x00371DB0u, BO1_TOC };
 typedef gentity_t * (*G_Spawn_t)(void);
 static const opd_t bo1_opd_G_Spawn = { 0x00373488u, BO1_TOC };
 
+/* guess: name from CoD4. Sends 'a <weaponIndex>' to the client */
+#define BO1_ADDR_G_SelectWeaponIndex 0x00375500u
+typedef void (*G_SelectWeaponIndex_t)(int clientNum, int weaponIndex);
+static const opd_t bo1_opd_G_SelectWeaponIndex = { 0x00375500u, BO1_TOC };
+
 /* guess: forum list */
 #define BO1_ADDR_G_GetWeaponIndexForName 0x00375548u
 typedef int (*G_GetWeaponIndexForName_t)(const char *name);
@@ -612,6 +635,11 @@ static const opd_t bo1_opd_Com_Frame = { 0x003A3A50u, BO1_TOC };
 #define BO1_ADDR_Com_GetClientDObj 0x003A5650u
 typedef DObj_s * (*Com_GetClientDObj_t)(int handle, int localClientNum);
 static const opd_t bo1_opd_Com_GetClientDObj = { 0x003A5650u, BO1_TOC };
+
+/* guess: name, clanAbbrev, xuid, natType, rank, npid ... into the buffer at 0x1581F90; sent by the client frame 0x1CDC80. Name inferred (re-journal 69) */
+#define BO1_ADDR_CL_BuildUserinfo 0x003A73C0u
+typedef char * (*CL_BuildUserinfo_t)(int localClientNum, int dvarBits);
+static const opd_t bo1_opd_CL_BuildUserinfo = { 0x003A73C0u, BO1_TOC };
 
 /* likely: dvar walk callback (no direct callers, not a Ghidra start: stdu after b/nop at 0x3A7910): skips cl_cdkey (I_stricmp), writes the latched value through 0x4C4840, uses g_dvarCount. Name from CoD4 */
 #define BO1_ADDR_Dvar_WriteSingleVariable 0x003A7918u
@@ -1336,10 +1364,20 @@ static const opd_t bo1_opd_Friends_ComparePresence = { 0x00674848u, BO1_TOC };
 /* guess: reads friendsNewsLastFetchTime, calls Friends_FindByXuid 5x; only caller 0x695940. Name inferred */
 #define BO1_ADDR_Live_UpdateFriendsNews 0x00684600u
 
+/* likely: 0x2000A14 + controller * 0x48. Name inferred (re-journal 69) */
+#define BO1_ADDR_Live_GetLocalUserName 0x0068BF48u
+typedef const char * (*Live_GetLocalUserName_t)(int controller);
+static const opd_t bo1_opd_Live_GetLocalUserName = { 0x0068BF48u, BO1_TOC };
+
 /* likely: writes the allow-host byte 0x1FE0908 only while it is set, so it can only be cleared; set by the Live init (0x68E56C). Only caller SV_ServerThread (0x3F0530, value 0): in a public online game with sv_endGameIfISuck, when more than 100 of the last 200 server frames (ring 0x1703954) had more than 2 clients with most of them lagged out; it then runs hostmigration_start. Name inferred */
 #define BO1_ADDR_Live_ClearAllowHost 0x0068C2B8u
 typedef void (*Live_ClearAllowHost_t)(bool value);
 static const opd_t bo1_opd_Live_ClearAllowHost = { 0x0068C2B8u, BO1_TOC };
+
+/* likely: copies state and name of a signed in user, appends (controller + 1) and sets the guest flag +0x41. Name inferred (re-journal 69) */
+#define BO1_ADDR_Live_SignInGuest 0x0068D5E8u
+typedef int (*Live_SignInGuest_t)(int controller);
+static const opd_t bo1_opd_Live_SignInGuest = { 0x0068D5E8u, BO1_TOC };
 
 /* guess: MENU_GAME_INVITE / MENU_GAME_INVITE_MESSAGE, PLATFORM_INVITE_ALREADY_INGAME, sv_running; calls Friends_FindByXuid. Callers 0x216A00 (2x). Silinium calls it sessinfo (unverified). Name inferred */
 #define BO1_ADDR_Live_SendGameInvite 0x00690D98u
@@ -1361,6 +1399,11 @@ static const opd_t bo1_opd_Crc32_Buffer = { 0x0069F110u, BO1_TOC };
 #define BO1_ADDR_LiveStats_ValidateChecksum 0x0069F900u
 typedef int (*LiveStats_ValidateChecksum_t)(const char *buffer, unsigned int size);
 static const opd_t bo1_opd_LiveStats_ValidateChecksum = { 0x0069F900u, BO1_TOC };
+
+/* likely: copies stats kinds 5 and 1 of the user the guest belongs to (0x692C58). Name inferred (re-journal 69) */
+#define BO1_ADDR_LiveStats_CopyToGuest 0x006ABCC0u
+typedef void (*LiveStats_CopyToGuest_t)(int controller);
+static const opd_t bo1_opd_LiveStats_CopyToGuest = { 0x006ABCC0u, BO1_TOC };
 
 /* likely: reads MATCHES_HOSTED(_COMPLETED(_STREAK)) and MATCHES_PLAYED(_COMPLETED(_STREAK)) from the stats and compares the ratios with allowHost_matchesHostedRatio / disableHost_matchesPlayedRatio and the dvars next to them (0x2028D48 ff.). Name inferred */
 #define BO1_ADDR_LiveStats_HostRatioOk 0x006ABF30u

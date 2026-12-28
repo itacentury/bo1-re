@@ -248,6 +248,16 @@ of RTM tools use these.
     `Cmd_TokenizeStringWithLimit(text, 3)` (`0x39B828`). `CG_ExecuteNewServerCommands`
     only calls `Cmd_EndTokenizedString` (`0x39A150`) when it returned 1. A filter that reads
     argv there has to tokenize the same way, or it checks a different argv than the game.
+    More unchecked commands in `CG_ServerCommand`:
+    - `a <n>` (`0x165BEC`, select weapon) passes `strtol(argv1)` to `0x198330`, which calls
+      `BG_GetWeaponDef` first. Seen on a client: a host sent index -1, `bg_weaponDefs[-1]` is
+      `bg_lastParsedWeaponIndex` (`0x6A9`), the crash's DAR was `0x6B1` (`+0x8`). The game sends
+      it itself from `0x375500`.
+    - `j <id> <drawType> <6 floats>` (`0x165C5C`) goes to `0x28BCA8`, which indexes the dynamic
+      entity lists `0x1455C88` / `0x1455C98` (`+ drawType * 4`) with both numbers and writes to
+      the entry. The id is cut to 16 bits, the counts are `uint16_t[2]` at `0x1455C7E`
+      (`0x293AD8`). Static only, no sender was found in the EBOOT.
+    - Not checked: the subcommands of `[` (`0x165B3C`) and what `d` runs in `0x164530`.
 42. **Text icons carry a raw `Material *`.** A text icon is 8 bytes: `^`, type, width,
     height, `Material *`. The game builds them itself with a pointer into its own memory.
     The backend draw loop (`RB_DrawText`, `0x798490`) only takes types 1 and 2
