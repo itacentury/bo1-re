@@ -667,7 +667,9 @@ works is described in `docs/mp/05-network.md`.
     - **Layout marker**: the renderer's start stores the scene height (name inferred) at `0x22C7794`
       (`0x739274`, the only write): `0x21C` if the dvar is 1, else `0x260`. It is 0 before.
     - **Who can set it**: a host, any dvar of a client, in four ways. All end in `Dvar_SetVariant`
-      (`0x4C8570`), which is only called with `bl`:
+      (`0x4C8570`). Most callers use `bl`, five small setters a tail call (`0x4C9278`, `0x4C98C0`,
+      `0x4C9950`, `0x4CB6D0`, `0x4CB760`), which matters for a hook that saves r2 in the caller's frame.
+      The source argument doesn't tell a host from the game's menus: `0x4CF160` passes 0 for both.
       - `v <name> <value> ...` (`0x166010`) calls `0x4CF110`, which passes the source on to `0x4CED78`.
         Only `cg_thirdPerson` takes `0x4CF160` there (`0x1668C4`).
       - The dvar configstrings `0x17`-`0xAC` (names, the value `0x96` further) on `d`: `0x1646F0` sets
@@ -681,7 +683,11 @@ works is described in `docs/mp/05-network.md`.
       `C`/`a` and `j` commands right before.
     - **The game's own way** (inferred from the code): when `r_stereo3DOn` (`0x22A97F8`) was modified,
       `SCR_DrawFullScreen`'s caller (`0x1DC910`) runs the command `startMultiplayer`, so the renderer
-      starts again with the right layout. No code sets `r_stereo3DMode` by name.
+      starts again with the right layout. No code sets `r_stereo3DMode` by name. `r_stereo3DOn` has
+      the archive flag (`0x201`), so a value set by a host is probably saved.
+    - **Connection state** of local client 0: `0xD1E264` (stride `0x1058`, names inferred). 7 from the
+      connect response (`0x1CCB30`), still while the systeminfo is parsed, 8 while loading (`0x1CD8B4`),
+      10 in game, 0 without a server.
 
 ## Open questions
 
