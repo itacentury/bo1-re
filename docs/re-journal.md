@@ -710,7 +710,10 @@ works is described in `docs/mp/05-network.md`.
       with weapon index = item index % 2048 (`0x101ADC`, set at `0x2E6304`). Grenades, projectiles and
       planted equipment are missiles with the weapon index at `+0xCA`.
     - **Owner and team** are one byte, `clientNum << 2 | team`: `setowner` (`0x322300`), `setteam`
-      (`0x321F34`), the launch of a missile (`0x2F9000`).
+      (`0x321F34`), the launch of a missile (`0x2F9000`). `setowner` and `setteam` each keep the
+      other's bits, so an owner without a team is possible. A missile whose shooter is no client gets
+      owner 0 (`0x2F93B8`) with the team from `gentity + 0x238`, so with a team set, owner 0 is not
+      necessarily client 0.
     - **Tactical insertion**: the scripts replace the thrown one with a `script_model` without a
       weapon, client flag 2. Vehicles use flag 2 for a timeout, but have another eType.
     - **Killstreaks** are only in the server's script variables: `self.pers["cur_kill_streak"]` (int)
