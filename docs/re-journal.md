@@ -594,6 +594,29 @@ works is described in `docs/mp/05-network.md`.
       its size alone. The backend sets the viewport of each view (`0x79F1A8`, `0x76B9C0`) and writes it
       to the RSX (`0x76F1C0`, method `0xA00`), so what leaves it is cut off like the 3D
       scene. `CL_GetLocalClientActiveCount` (`0x704D70`) counts the active local clients.
+    - **Full screen pass** (static, not confirmed on a console): after the views of all local
+      clients the screen update (`0x1DC850`) calls `0x1DC4B0` (`SCR_DrawFullScreen`, name inferred). It
+      starts a command list of its own (`0x74ECE0`, `-0x830` in the frame data), which the backend
+      (`0x797B48`) runs after the views (`0x79F1A8`) on the whole buffer. The menus of the lobby are
+      drawn there, through `0x432FF8`. What a split screen overlay should show only once belongs
+      behind it.
+
+## Local player names (MP)
+
+69. **Where the name of a local player lives.** Found statically; renaming the first player this way
+    works on a console, the rest isn't confirmed.
+    - **Sign-in info**: `0x2000A10`, `0x48` bytes per controller: state (`+0x0`, 0 = signed out, checked
+      by `0x68F228`), name (`+0x4`, returned by `0x68BF48`). The npid is in a table of its own at
+      `0x2000934`, `0x24` bytes per controller. The game names further local players
+      `<name> <controller + 1>` (`0x690018`).
+    - **Userinfo**: built per local client by `0x3A73C0`. The client frame (`0x1CDC80`) sends it when bit
+      1 of `dvar_modifiedFlags` is set. `Com_Frame` calls that for all four clients
+      (`0x3A4490`-`0x3A44B4`) and clears the bit after them (`0x3A44B8`), so all of them send it.
+    - **Party**: `0x207BD0` copies the name into the member slot and sets its address type
+      (`+0x68`) to 2, the local console.
+    - **`party_hostname`** (dvar at `0xD60CE4`) is copied from the host's member slot on party events
+      only (`0x1E866C`, `0x20114C`, `0x20D00C`, `0x2107C8`), so it keeps the old name after a rename
+      during a match (seen on a console).
 
 ## Open questions
 
