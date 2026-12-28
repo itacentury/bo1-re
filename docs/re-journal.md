@@ -683,8 +683,17 @@ works is described in `docs/mp/05-network.md`.
       `C`/`a` and `j` commands right before.
     - **The game's own way** (inferred from the code): when `r_stereo3DOn` (`0x22A97F8`) was modified,
       `SCR_DrawFullScreen`'s caller (`0x1DC910`) runs the command `startMultiplayer`, so the renderer
-      starts again with the right layout. No code sets `r_stereo3DMode` by name. `r_stereo3DOn` has
-      the archive flag (`0x201`), so a value set by a host is probably saved.
+      starts again with the right layout. `r_stereo3DOn` has the archive flag (`0x201`), so a value
+      set by a host is probably saved.
+    - **The game doesn't write `r_stereo3DMode` itself**: of the ten uses of `0x22A97FC` one registers
+      the dvar (`0x72F0DC`), nine read it; its name is only used there. Registering it again keeps the
+      value, `Dvar_ResetCheats` skips it (flags `0x1`), and `0x4C8F90` only restores values that loading
+      a save game (`0x4CDFE8`, inferred) stored at `+0x48` with the mark at `+0x15`. Not checked: menus
+      and configs, which can set any dvar by name (the fastfiles weren't readable).
+    - **Tail calls into hooks**: following the direct branches from the entry of all 105 functions
+      silinium calls or hooks, none reaches `Dvar_SetVariant`. The only one that reaches another hooked
+      function is `Party_StartHostMigration` (`Party_SendNomination`, `0x2185DC`, `0x2187F4`), which
+      silinium handles. The indirect jumps (`bctr`) in them are jump tables.
     - **Connection state** of local client 0: `0xD1E264` (stride `0x1058`, names inferred). 7 from the
       connect response (`0x1CCB30`), still while the systeminfo is parsed, 8 while loading (`0x1CD8B4`),
       10 in game, 0 without a server.
