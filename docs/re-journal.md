@@ -736,6 +736,14 @@ works is described in `docs/mp/05-network.md`.
     - **Models**: entityState `+0xC2` is the model index of a `script_model`, `+0xC8` the one enemies
       see (`setenemymodel`). `0x100C78` picks one and reads the `XModel *` from
       `*(0xC3DFBC) + localClientNum * 0x32D0 + 0x2AC + index * 4`; there are 512 (`0x37011C`).
+    - **Angles**: `centity + 0x3C`, behind the origin (`+0x30`). `0x4BB690` turns them into an axis
+      (`0x100104`, `0x116C7C`).
+    - **Explosives**: `explosionRadius` and `explosionInnerDamage` of the weapon field table are at
+      `WeaponDef + 0x5B0` and `+0x5BC` (table offset - `0xE4`). What sets off a claymore is only in the
+      PC `_weaponobjects.gsc`: 192 units, 70 degrees to both sides (`scr_weaponobject_radius`,
+      `scr_weaponobject_coneangle`).
+    - **Care packages** use the models `mp_supplydrop_ally`, `_axis` and `_boobytrapped` (PC
+      `_supplydrop.gsc`).
 
 ## Open questions
 
