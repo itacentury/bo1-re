@@ -605,10 +605,17 @@ works is described in `docs/mp/05-network.md`.
 
 69. **Where the name of a local player lives.** Found statically; renaming the first player this way
     works on a console, the rest isn't confirmed.
-    - **Sign-in info**: `0x2000A10`, `0x48` bytes per controller: state (`+0x0`, 0 = signed out, checked
-      by `0x68F228`), name (`+0x4`, returned by `0x68BF48`). The npid is in a table of its own at
-      `0x2000934`, `0x24` bytes per controller. The game names further local players
-      `<name> <controller + 1>` (`0x690018`).
+    - **Sign-in info**: `0x2000A10`, `0x48` bytes per controller: state (`+0x0`, 0 = signed out,
+      1 = without PSN, 2 = with PSN, checked by `0x68F228`), name (`+0x4`, returned by `0x68BF48`). The npid is in a table of its own at
+      `0x2000934`, `0x24` bytes per controller. Signed out of PSN the live frame
+      (`0x695940`) puts the first user into state 1 (`0x691D18`), so 0 is only seen for a moment.
+    - **Guests**: `0x68D5E8` signs a further local player in. It copies state and name of a signed in
+      user, cuts the name to 13 characters, appends `(%d)` with controller + 1 (`Name(2)`, no space)
+      and sets the guest flag (`+0x41`). `<name> %d` (`0x690018`) is only the fallback of `0x68FE98`,
+      with the name of the PS3 user.
+    - **Stats of a guest**: `0x6ABCC0` copies the live and the basic training stats buffer of the user
+      they belong to (`0x692C58`) into the guest's own, if that user's stats are there (`0x6B2278`).
+      After that the two are separate. Whether a guest's stats are ever uploaded isn't traced.
     - **Userinfo**: built per local client by `0x3A73C0`. The client frame (`0x1CDC80`) sends it when bit
       1 of `dvar_modifiedFlags` is set. `Com_Frame` calls that for all four clients
       (`0x3A4490`-`0x3A44B4`) and clears the bit after them (`0x3A44B8`), so all of them send it.
