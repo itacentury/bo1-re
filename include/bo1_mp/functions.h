@@ -1154,7 +1154,7 @@ static const opd_t bo1_opd_I_stricmp = { 0x004DD8C0u, BO1_TOC };
 /* guess: returns unless phys_debugDangerousRigidBodies is set, then adds debug lines (CL_AddDebugLine via 0xF9330). Only caller 0x5577B8. Name inferred */
 #define BO1_ADDR_Phys_DebugDangerousRigidBodies 0x0053F690u
 
-/* guess: name made up from what it does. normalizes the direction and applies an impulse at a position to a physics body, no check for NaN (journal 41) */
+/* guess: name made up from what it does. normalizes the direction and applies an impulse at a position to a physics body; guards against length 0 (0x542A3C), no check for NaN (journal 41) */
 #define BO1_ADDR_Phys_ApplyImpulseAt 0x00542988u
 
 /* guess: reads ragdoll_enable and cl_paused; only caller 0x540C68 (0x540D00). Per silinium returns early without ragdolls (unverified). Name inferred */

@@ -263,8 +263,9 @@ of RTM tools use these.
       from the 10 bytes up to `0x1455C88`, no direct access to them found). The floats are a
       position and a direction. For a breakable they go through `0x294228` and `0x293E30` to
       `0x542988`, which normalizes the direction and applies an impulse, without a check for NaN
-      or the size; whether bad values crash is unverified. Static only, no sender was found in the
-      EBOOT.
+      or the size; whether bad values crash is unverified. A zero direction is safe: at length 0
+      the `fsel` at `0x542A3C` divides by 1.0 (`0x9289C0`) instead. Static only, no sender was
+      found in the EBOOT.
     - Not checked: the subcommands of `[` (`0x165B3C`) and what `d` runs in `0x164530`.
 42. **Text icons carry a raw `Material *`.** A text icon is 8 bytes: `^`, type, width,
     height, `Material *`. The game builds them itself with a pointer into its own memory.
