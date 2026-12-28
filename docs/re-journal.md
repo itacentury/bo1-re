@@ -715,7 +715,9 @@ works is described in `docs/mp/05-network.md`.
       weapon, client flag 2. Vehicles use flag 2 for a timeout, but have another eType.
     - **Killstreaks** are only in the server's script variables: `self.pers["cur_kill_streak"]` (int)
       and `self.pers["killstreaks"]` (names, the last one is used first). No transfer to the clients
-      was found.
+      was found. `pers` itself is no variable of the player object but an engine field: the client
+      field table (`0xB32730`, `pers` at `0xB32AB0`) has it at `gclient + 0x270C`, a `uint16` object
+      id (getter `0x356378`), set by `ClientConnect` (`0x2C3094`) and at `0x302934`.
     - **Script arrays**: elements are variables of the array object. The key is the string id or
       `(index + 0x800000) & 0xFFFFFF` (`0x5BD360` finds an element by index).
     - **WeaponVariantDef**: `+0x0` is the internal name (`0xA8F88` returns it for `weapon_%s`), `+0x94`
