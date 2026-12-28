@@ -742,6 +742,16 @@ works is described in `docs/mp/05-network.md`.
       `WeaponDef + 0x5B0` and `+0x5BC` (table offset - `0xE4`). What sets off a claymore is only in the
       PC `_weaponobjects.gsc`: 192 units, 70 degrees to both sides (`scr_weaponobject_radius`,
       `scr_weaponobject_coneangle`).
+    - **Explosion damage** falls linearly from `explosionInnerDamage` at the center to
+      `explosionOuterDamage` (`WeaponDef + 0x5C0`) at the radius (`0x2DA7C4`, distance to the bounds of
+      the entity). `damageConeAngle` (`+0x5C4`, float) counts to each side, 180 is all around.
+      `indicatorRadius` is at `+0x5B8` (`0xEE980`).
+    - **Thrown grenades**: `0x2F5518` creates them without the owner and team byte (71), the scripts set
+      it right after (`grenade_fire` in the PC `_weapons.gsc`).
+    - **Client trace**: `0x1A1C98` (results, start, end, pass entity, content mask, 0, 0), likely
+      `CG_LocationalTrace`. Fraction at `+0x10` of the results, hit entity through `0x38BD00`. The
+      overhead names use it with the mask `0x280B001` (`0xF5E78`), the client's `bullettrace` with
+      `0x806833`, plus `0x2008000` to hit characters.
     - **Care packages** use the models `mp_supplydrop_ally`, `_axis` and `_boobytrapped` (PC
       `_supplydrop.gsc`).
 
