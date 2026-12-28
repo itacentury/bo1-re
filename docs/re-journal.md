@@ -520,6 +520,26 @@ works is described in `docs/mp/05-network.md`.
     the mask and the total together (`0x3C8928`), and the server's message has `maxsize` 0x10000
     (`0x39FB6C`), so an honest sender never fails the reassembly size check on the host.
 
+## Host migration trigger (MP)
+
+66. **A member can't start an in-game host migration.** In a match a migration is started only by
+    `hostmigration_start` → `SV_Cmd_hostmigration_start_f` (`0x3E02C8`) → `SV_MigrationStart`
+    (`0x3F2AF8`), or by the lagging-host path in `SV_ServerThread`. `hostmigration_start` is a local
+    command (`Cmd_AddServerCommand`, list `0x14648B0`), reachable only through `Cbuf_AddText`, not over
+    the net. A networked client command runs `SV_ClientCommand` (`0x3E47B8`) → `SV_ExecuteClientCommand`
+    (`0x3E1B60`); its `svcmds` whitelist (`0xB5DDA4`) holds only `userinfo` and `disconnect`, and the
+    fall-through game `ClientCommand` (`0x2D6140`) handles only
+    `say/say_team/mr/follownext/followprev/where/callvote/vote/spawndebug_*` — no migration, no migrate
+    vote. The in-game migration messages (`mstart` …, table `0xB31910`) flow host → clients. The lag path
+    marks a server frame only when more than 2 clients are active **and** a strict majority lags
+    (`r4 > r3` at `0x3F031C`; the per-client field `~client + 0x4FCD0` vs. a threshold `+0x18`, both
+    unverified), so a single member can't force it — it needs a lagging majority, and a member can only make itself
+    count as lagged. The member-reachable packet bugs (e.g. the unchecked `Netchan_Process` fragment copy,
+    65) crash the host rather than call `SV_MigrationStart`; a crashed in-game host goes unreachable,
+    after which a public match migrates and otherwise ends. The only clean trigger is host-side: the
+    command, or the GSC builtin `starthostmigration` (`0x308848`, just `Cbuf_AddText`). Traced statically,
+    not seen on a console.
+
 ## Open questions
 
 - Meaning of dvar flags `0x100`, `0x1000`, `0x2000`; field at `dvar_t+0x48`.

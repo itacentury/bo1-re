@@ -306,6 +306,28 @@ otherwise. `SV_MigrationStart` needs fewer migrations than a limit (`[0x172F484]
 `EXE_MIGRATIONDROPPED` and sends `mstart`: the match moves to another player. Traced statically,
 not seen on a console.
 
+The per-client classification (`0x3F00F0`–`0x3F0318`) splits the active clients (state `+0x00` = 5,
+`+0x20` = 4) into two counts by comparing a per-client field (`~client + 0x4FCD0`, meaning unverified,
+likely how far the client lags behind the server) against a server threshold (`+0x18` of a server
+struct): `field >= threshold` counts as lagged (`r4`), otherwise ok (`r3`). A frame is marked only when
+the total is more than 2 **and** `r4 > r3` (a strict majority lags). So no single client can push the
+host over the 100-frame line: it needs a majority of the players to lag at once, and a member can only
+make *itself* count as lagged by withholding its own traffic. Traced statically, not seen on a console.
+
+**No client-reachable trigger.** A member cannot start an in-game migration with a command or packet.
+`hostmigration_start` is a local command only: it is added with `Cmd_AddServerCommand` (`0x3998B8`, tail
+call at `0x3E13D8`) into the console list `0x14648B0` and reached only through `Cbuf_AddText`, never over
+the net. A networked client command goes `SV_ClientCommand` (`0x3E47B8`) → `SV_ExecuteClientCommand`
+(`0x3E1B60`), whose `svcmds` whitelist (`0xB5DDA4`) holds only `userinfo` and `disconnect`; everything
+else falls through to the game `ClientCommand` (`0x2D6140`), which handles only `say`, `say_team`, `mr`,
+`follownext`, `followprev`, `where`, `callvote`, `vote` and `spawndebug_*` — no migration and no migrate
+vote. The in-game migration messages (`mstart` … in table `0xB31910`) flow host → clients, not the other
+way. The only clean trigger is host-side: the console command, or the GSC builtin `starthostmigration`
+(`0x308848`) that just runs `Cbuf_AddText("hostmigration_start\n")`. The member-reachable memory-safety
+bugs in the host's packet path (the unchecked `Netchan_Process` fragment copy, re-journal 65) crash the
+host rather than invoke `SV_MigrationStart`; a crashed in-game host goes unreachable, after which a public
+match migrates and otherwise ends. Traced statically, not seen on a console.
+
 **How a nominee is compared** (`NetMsg_nominee`, `0x21A944` ff.): `Party_SendNomination`
 (`0x2164C8`) sends the nominee's xuid and four values. In this order: preferred flag (set wins),
 a value that is probably the NAT type (`0x68FDA0`, lower wins), a further flag (set wins),
