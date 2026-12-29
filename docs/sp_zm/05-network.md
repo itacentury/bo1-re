@@ -74,6 +74,16 @@ only starts the countdown if
    place. `Party_GetStatusText` (`0x5006C0`) has the same condition at `0x500C60` and then always
    shows `MENU_WAITING_FOR_1_MORE_PLAYER`, so `party_minplayers` 1 and 2 look the same alone.
 
+**Private and system link lobbies** (journal 75) start with the menu's start button. It opens
+`startmatch_popup` (`PLATFORM_MIN_ONE_REMOTE`) if `aloneinlobbyignoresplitscreen( 1 )` (`0x43B5E8`) is
+true and runs `xpartygo` otherwise (read in the PC version's menus, the PS3 ones were not compared).
+`xpartygo` (`0x4EE098`) itself doesn't check for local players there.
+
+**In the match** `SV_WakeServer` (`0x4CD220`) counts the clients with a state above 1. With exactly one
+it calls `Com_Error` with `EXE_TOOFEWPLAYERS` (`0x4CD944`), if `onlinegame` or `systemlink`,
+`sv_running`, `ui_ethernetLinkActive` and `all_players_are_connected` are set. MP doesn't have the
+string.
+
 **Ready state**: `xpartyready` sets the own state and sends `ready <0/1>` to the host.
 `NetMsg_ready` (`0x5210E0`) stores it in the member (`+0xE0`) and sends partystate if it changed. A
 member compares its own state with its entry in the party and sends it again every 200 ms while they

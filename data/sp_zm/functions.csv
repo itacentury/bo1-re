@@ -70,6 +70,7 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x003DF030,,UI_Refresh,void UI_Refresh(int localClientNum),ui,likely,calls Menu_PaintAll (0x407150) like in MP
 0x003ED100,,UIScript_scriptmenuresponse,,ui,likely,"sends ""cmd mr <serverId> <menu> <response>"" with cl.serverId (0x16F4980)"
 0x00407150,,Menu_PaintAll,"void Menu_PaintAll(int localClientNum, UiContext *uiContext)",ui,likely,"matched from mp 0x00465368. called by UI_Refresh (0x3DF030) and the cgame draw (0xD2AC0) like in MP. Draws ""fps: %f"" and ""ui_showlist: "" itself; was listed as UI_DrawDebugOverlay"
+0x0043B5E8,0x00A49B00,UI_AloneInLobbyIgnoreSplitscreen,,ui,likely,"menu expression function aloneinlobbyignoresplitscreen (debug string 0x82C500), r5 = operand stack. True if LobbyParty has at most 1 member (0x4F9880), with a non-zero argument if the results of 0x4F9880 and 0x4FADB0 are equal; result 1 set at 0x43B790. Name inferred"
 0x00448DB8,,FreeString,"void FreeString(const char *s, int unused)",common,likely,matched from mp 0x004BC090 (exact). paired with CopyString
 0x00448DF0,,CopyString,"const char *CopyString(const char *s, int unused)",common,likely,matched from mp 0x004BC0C8 (exact). returns interned copy; freed by 0x4BC090
 0x00451C20,,Dvar_IsValidName,bool Dvar_IsValidName(const char *name),dvar,likely,"matched from mp 0x004C44A0 (exact). setclientdvar/setdvar: ""Dvar %s has an invalid dvar name"""
@@ -113,7 +114,7 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x004C9FE8,,SV_ConnectionlessPacket,"void SV_ConnectionlessPacket(netadr_t from, msg_t *msg)",server,likely,dispatch on getchallenge/connect/getinfo/getstatus; status reply split out into SVC_Status
 0x004CA4C0,,SV_AddServerCommand,"void SV_AddServerCommand(client_t *client, int type, const char *cmd)",server,likely,"matched from mp 0x003EED08 (strings). ""EXE_SERVERCOMMANDOVERFLOW"""
 0x004CC698,,SV_WaitServer,void SV_WaitServer(void),sv,guess,matched from mp 0x003F0650
-0x004CD220,,SV_WakeServer,"int SV_WakeServer(int unknown, int msec)",sv,guess,matched from mp 0x003F0708. called by Com_Frame (0x39F3E0) and 0x4EA948; r4 = msec
+0x004CD220,,SV_WakeServer,"int SV_WakeServer(int unknown, int msec)",sv,guess,matched from mp 0x003F0708. called by Com_Frame (0x39F3E0) and 0x4EA948; r4 = msec. Unlike MP ends an online or LAN match with one client: Com_Error EXE_TOOFEWPLAYERS (0x4CD944)
 0x004D2928,,SV_SendClientSnapshot,void SV_SendClientSnapshot(client_t *client),server,likely,"matched from mp 0x003F62A8 (strings). ""EXE_SERVERMESSAGEOVERFLOW""; forum list"
 0x004E3780,,CL_CheckForResend,void CL_CheckForResend(int localClientNum),client,likely,14/15 MP strings shared
 0x004EB330,,CL_ConnectionlessPacket,"bool CL_ConnectionlessPacket(int localClientNum, netadr_t from, msg_t *msg, int time)",client,likely,13/17 MP strings shared

@@ -819,6 +819,16 @@ works is described in `docs/mp/05-network.md`.
     - The ready check is a separate one before it (`0x5155A8`, `0x4F9B48`). The ready byte is at
       member `+0xE0` in both games. `NetMsg_ready` turns the number into 0 or 1 at `0x52120C`. How the
       members send their state again is in `docs/sp_zm/05-network.md`.
+75. **Two more checks keep a zombies match from being played alone.** Both messages were seen on the
+    console: a public match started alone, with the checks of 74 patched, ended with "not enough
+    players to continue", and a private one didn't start with only local players. The causes are
+    static and not confirmed on a console.
+    - `SV_WakeServer` (`0x4CD220`) has the only reference to `EXE_TOOFEWPLAYERS` (`0x4CD954`). With
+      `onlinegame` off the check needs `systemlink` (`0x4CD274`, `0x4CD780`), so a solo game skips it.
+    - The popup of a private lobby comes from the menu, not from `xpartygo`. The text
+      (`PLATFORM_MIN_ONE_REMOTE`) and the condition were read in the PC version (`patch.ff`,
+      `xboxlive_privatelobby.menu` and `systemlink_lobby.menu` of the mod tools). Only these two start
+      buttons use `aloneinlobbyignoresplitscreen` (`0x43B5E8`).
 
 ## Open questions
 

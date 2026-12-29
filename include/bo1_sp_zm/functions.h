@@ -342,6 +342,10 @@ static const opd_t bo1_opd_UI_Refresh = { 0x003DF030u, BO1_TOC };
 typedef void (*Menu_PaintAll_t)(int localClientNum, UiContext *uiContext);
 static const opd_t bo1_opd_Menu_PaintAll = { 0x00407150u, BO1_TOC };
 
+/* likely: menu expression function aloneinlobbyignoresplitscreen (debug string 0x82C500), r5 = operand stack. True if LobbyParty has at most 1 member (0x4F9880), with a non-zero argument if the results of 0x4F9880 and 0x4FADB0 are equal; result 1 set at 0x43B790. Name inferred */
+#define BO1_ADDR_UI_AloneInLobbyIgnoreSplitscreen 0x0043B5E8u
+#define BO1_GAME_OPD_UI_AloneInLobbyIgnoreSplitscreen 0x00A49B00u /* the game's own descriptor */
+
 /* likely: matched from mp 0x004BC090 (exact). paired with CopyString */
 #define BO1_ADDR_FreeString 0x00448DB8u
 typedef void (*FreeString_t)(const char *s, int unused);
@@ -558,7 +562,7 @@ static const opd_t bo1_opd_SV_AddServerCommand = { 0x004CA4C0u, BO1_TOC };
 typedef void (*SV_WaitServer_t)(void);
 static const opd_t bo1_opd_SV_WaitServer = { 0x004CC698u, BO1_TOC };
 
-/* guess: matched from mp 0x003F0708. called by Com_Frame (0x39F3E0) and 0x4EA948; r4 = msec */
+/* guess: matched from mp 0x003F0708. called by Com_Frame (0x39F3E0) and 0x4EA948; r4 = msec. Unlike MP ends an online or LAN match with one client: Com_Error EXE_TOOFEWPLAYERS (0x4CD944) */
 #define BO1_ADDR_SV_WakeServer 0x004CD220u
 typedef int (*SV_WakeServer_t)(int unknown, int msec);
 static const opd_t bo1_opd_SV_WakeServer = { 0x004CD220u, BO1_TOC };
