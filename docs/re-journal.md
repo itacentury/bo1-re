@@ -525,7 +525,7 @@ works is described in `docs/mp/05-network.md`.
     `ps.weapAnim` (`+0x558`) differs from the last one played (bit `0x400` flips with every start).
     A snapshot only has the state at the end of a server frame, so what starts and ends within one
     is never played. Silinium's Precam Animations swaps in the snapshot's weapon fields for that
-    call only. Static analysis, not seen on a console.
+    call only. Found statically; the hook and the swap work on a console, the names are inferred.
 
 65. **A packet fragment with a negative length crashes the host.** A host's server thread faulted
     in `memcpy` (`0x3F138`, SRR0 `0x3F410`) called from `Netchan_Process` (`0x3C7C18`, LR
