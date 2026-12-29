@@ -119,12 +119,19 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x004EB330,,CL_ConnectionlessPacket,"bool CL_ConnectionlessPacket(int localClientNum, netadr_t from, msg_t *msg, int time)",client,likely,13/17 MP strings shared
 0x004F18C0,,CL_ParseServerMessage,"void CL_ParseServerMessage(int localClientNum, msg_t *msg)",client,confirmed,"matched from mp 0x001D9640 (strings). ""Compressed msg overflow in CL_ParseServerMessage"""
 0x004F9928,,Party_GetMemberCount,int Party_GetMemberCount(PartyData_s *party),party,likely,"matched from mp 0x001E6748. member status bytes at +0x1028, stride 0x108"
+0x004F9B48,,Party_EnoughReady,"bool Party_EnoughReady(int ready, int notReady)",party,likely,true if party_readyPercentRequired is 0 or ready >= percentage * all members; only caller 0x5155A8. Name inferred
 0x004FA070,,Party_IsHost,int Party_IsHost(PartyData_s *party),party,likely,"needs +0x1928, +0x192C and +0x1920"
 0x004FA1B0,,Party_BanName,void Party_BanName(const char *name),party,likely,"matched from mp 0x001E7338. list at LobbyParty (0x17218A8) + 0x15DC, 16 x 0x24; the banClient body 0x4C2948 calls it"
 0x004FA6A8,,Party_IsBanned,int Party_IsBanned(const char *name),party,likely,matched from mp 0x001E7830
+0x004FC8C8,,Party_SetLocalReady,"void Party_SetLocalReady(PartyData_s *party, bool ready)",party,likely,"matched from mp 0x001E9C10. body of xpartyready; returns if party_readyPercentRequired is 0, else own state +0x1939, ready byte (+0xE0) of the local members, sends ""%iready %i"" to the host. Name inferred"
+0x004FF4D8,,Party_GetLocalMemberCount,int Party_GetLocalMemberCount(PartyData_s *party),party,likely,"like Party_GetMemberCount, but only members whose xuid passes Live_IsLocalXuid. Name inferred"
+0x005006C0,,Party_GetStatusText,"const char *Party_GetStatusText(PartyData_s *party, int *seconds)",party,likely,"the lobby status line by the state bits at +0x19D0 (MENU_WAITING_FOR_1_MORE_PLAYER, MENU_MATCH_WILL_BEGIN, ...). Name inferred"
+0x005131C0,,Party_SendMemberState,"void Party_SendMemberState(PartyData_s *party, int memberIndex)",party,likely,host only: clears the bit of the member in the +0xB4 mask of all members and sends partystate (0x512550). Name inferred
 0x00515178,,Party_UpdateState,void Party_UpdateState(PartyData_s *party),party,likely,matched from mp 0x00207770. returns unless the local player hosts the party
+0x005155A8,,Party_CheckReady,bool Party_CheckReady(PartyData_s *party),party,likely,counts the ready members (0x4F9AD8) for 0x4F9B48; on the host also false while party_editingsettings is set. Name inferred
 0x005167E8,,Party_RemoveMember,,party,likely,called by Party_KickMember (0x51A958) like in MP
 0x0051A958,,Party_KickMember,"void Party_KickMember(PartyData_s *party, int memberIndex, const char *reason)",party,likely,matched from mp 0x0020DA18. removes the members through 0x5167E8
+0x0051B978,,Party_HostFrame,,party,likely,matched from mp 0x0020E5F0. host side of the lobby; needs a member on another console before the countdown (0x51C3F0). Name inferred
 0x005257F0,,Party_UpdatePlayerCountStrings,void Party_UpdatePlayerCountStrings(PartyData_s *party),party,likely,matched from mp 0x0021B278
 0x0053F3B0,,CG_RegisterGraphics,"void CG_RegisterGraphics(int localClientNum, const char *mapname)",cgame,likely,"25/48 MP strings shared, same size"
 0x0054A130,,CScr_GetSPFunctionOrMethod,void *CScr_GetSPFunctionOrMethod(const char **pName),csc,likely,references both SP-only CSC tables 0xA5F69C (functions) and 0xA3E8E8 (player methods)

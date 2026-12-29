@@ -51,15 +51,33 @@ matched with MP (see [functions.csv](../../data/sp_zm/functions.csv)) and are st
 | `+0x1878` | | host index (likely) |
 | `+0x1920` | | the local player hosts it |
 | `+0x1928` / `+0x192C` | | active / also required by `Party_IsHost` (`0x4FA070`) |
+| `+0x1939` / `+0x193C` | `+0x5725` / `+0x5728` | own ready state / when it was last sent |
 | `+0x19AC` | | party id |
+| `+0x19D0` | `+0x57DC` | state bits, as in MP |
 | `+0x19D4` | | linked party |
 
 Member fields are where MP has them: status byte `+0x0` (used if above 2), xuid `+0x10`, name
-`+0x18`, clan tag `+0x5C`, rank `+0xC8`, prestige `+0xCC`.
+`+0x18`, clan tag `+0x5C`, rank `+0xC8`, prestige `+0xCC`, ready byte `+0xE0`.
 
 `party_minplayers` and `party_maxplayers` only take 1 to 4 (defaults 2 and 4), `com_maxclients`
 too; it takes the place of MP's `sv_maxclients`. The branch MP mods patch to force the host is
 `0x51BFEC` (`beq cr1`, `0x4186FBF0`) in `0x51B978`.
+
+## Lobby start
+
+Traced statically (journal 74), names inferred. In a public lobby `Party_HostFrame` (`0x51B978`)
+only starts the countdown if
+
+1. there are at least `party_minplayers` members (`0x51C34C`),
+2. enough of them are ready (`Party_CheckReady` `0x5155A8`, dvar `party_readyPercentRequired`),
+3. at least one member is on another console (`0x51C3F0`, `beq cr6`). MP has no such check at this
+   place. `Party_GetStatusText` (`0x5006C0`) has the same condition at `0x500C60` and then always
+   shows `MENU_WAITING_FOR_1_MORE_PLAYER`, so `party_minplayers` 1 and 2 look the same alone.
+
+**Ready state**: `xpartyready` sets the own state and sends `ready <0/1>` to the host.
+`NetMsg_ready` (`0x5210E0`) stores it in the member (`+0xE0`) and sends partystate if it changed. A
+member compares its own state with its entry in the party and sends it again every 200 ms while they
+differ (`0x50AFB4`), so a host that only writes the byte is overruled.
 
 ## Server clients
 

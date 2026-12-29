@@ -588,6 +588,11 @@ static const opd_t bo1_opd_CL_ParseServerMessage = { 0x004F18C0u, BO1_TOC };
 typedef int (*Party_GetMemberCount_t)(PartyData_s *party);
 static const opd_t bo1_opd_Party_GetMemberCount = { 0x004F9928u, BO1_TOC };
 
+/* likely: true if party_readyPercentRequired is 0 or ready >= percentage * all members; only caller 0x5155A8. Name inferred */
+#define BO1_ADDR_Party_EnoughReady 0x004F9B48u
+typedef bool (*Party_EnoughReady_t)(int ready, int notReady);
+static const opd_t bo1_opd_Party_EnoughReady = { 0x004F9B48u, BO1_TOC };
+
 /* likely: needs +0x1928, +0x192C and +0x1920 */
 #define BO1_ADDR_Party_IsHost 0x004FA070u
 typedef int (*Party_IsHost_t)(PartyData_s *party);
@@ -603,10 +608,35 @@ static const opd_t bo1_opd_Party_BanName = { 0x004FA1B0u, BO1_TOC };
 typedef int (*Party_IsBanned_t)(const char *name);
 static const opd_t bo1_opd_Party_IsBanned = { 0x004FA6A8u, BO1_TOC };
 
+/* likely: matched from mp 0x001E9C10. body of xpartyready; returns if party_readyPercentRequired is 0, else own state +0x1939, ready byte (+0xE0) of the local members, sends "%iready %i" to the host. Name inferred */
+#define BO1_ADDR_Party_SetLocalReady 0x004FC8C8u
+typedef void (*Party_SetLocalReady_t)(PartyData_s *party, bool ready);
+static const opd_t bo1_opd_Party_SetLocalReady = { 0x004FC8C8u, BO1_TOC };
+
+/* likely: like Party_GetMemberCount, but only members whose xuid passes Live_IsLocalXuid. Name inferred */
+#define BO1_ADDR_Party_GetLocalMemberCount 0x004FF4D8u
+typedef int (*Party_GetLocalMemberCount_t)(PartyData_s *party);
+static const opd_t bo1_opd_Party_GetLocalMemberCount = { 0x004FF4D8u, BO1_TOC };
+
+/* likely: the lobby status line by the state bits at +0x19D0 (MENU_WAITING_FOR_1_MORE_PLAYER, MENU_MATCH_WILL_BEGIN, ...). Name inferred */
+#define BO1_ADDR_Party_GetStatusText 0x005006C0u
+typedef const char * (*Party_GetStatusText_t)(PartyData_s *party, int *seconds);
+static const opd_t bo1_opd_Party_GetStatusText = { 0x005006C0u, BO1_TOC };
+
+/* likely: host only: clears the bit of the member in the +0xB4 mask of all members and sends partystate (0x512550). Name inferred */
+#define BO1_ADDR_Party_SendMemberState 0x005131C0u
+typedef void (*Party_SendMemberState_t)(PartyData_s *party, int memberIndex);
+static const opd_t bo1_opd_Party_SendMemberState = { 0x005131C0u, BO1_TOC };
+
 /* likely: matched from mp 0x00207770. returns unless the local player hosts the party */
 #define BO1_ADDR_Party_UpdateState 0x00515178u
 typedef void (*Party_UpdateState_t)(PartyData_s *party);
 static const opd_t bo1_opd_Party_UpdateState = { 0x00515178u, BO1_TOC };
+
+/* likely: counts the ready members (0x4F9AD8) for 0x4F9B48; on the host also false while party_editingsettings is set. Name inferred */
+#define BO1_ADDR_Party_CheckReady 0x005155A8u
+typedef bool (*Party_CheckReady_t)(PartyData_s *party);
+static const opd_t bo1_opd_Party_CheckReady = { 0x005155A8u, BO1_TOC };
 
 /* likely: called by Party_KickMember (0x51A958) like in MP */
 #define BO1_ADDR_Party_RemoveMember 0x005167E8u
@@ -615,6 +645,9 @@ static const opd_t bo1_opd_Party_UpdateState = { 0x00515178u, BO1_TOC };
 #define BO1_ADDR_Party_KickMember 0x0051A958u
 typedef void (*Party_KickMember_t)(PartyData_s *party, int memberIndex, const char *reason);
 static const opd_t bo1_opd_Party_KickMember = { 0x0051A958u, BO1_TOC };
+
+/* likely: matched from mp 0x0020E5F0. host side of the lobby; needs a member on another console before the countdown (0x51C3F0). Name inferred */
+#define BO1_ADDR_Party_HostFrame 0x0051B978u
 
 /* likely: matched from mp 0x0021B278 */
 #define BO1_ADDR_Party_UpdatePlayerCountStrings 0x005257F0u

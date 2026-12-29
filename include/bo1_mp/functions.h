@@ -256,6 +256,11 @@ static const opd_t bo1_opd_Party_BanName = { 0x001E7338u, BO1_TOC };
 typedef int (*Party_IsBanned_t)(const char *name);
 static const opd_t bo1_opd_Party_IsBanned = { 0x001E7830u, BO1_TOC };
 
+/* likely: body of xpartyready; returns if party_readyPercentRequired is 0, else own state +0x5725, ready byte (+0xE0) of the local members, sends "%iready %i" to the host. Name inferred */
+#define BO1_ADDR_Party_SetLocalReady 0x001E9C10u
+typedef void (*Party_SetLocalReady_t)(PartyData_s *party, bool ready);
+static const opd_t bo1_opd_Party_SetLocalReady = { 0x001E9C10u, BO1_TOC };
+
 /* likely: host migration, the local player won: rebuilds the tickets, opens the vote (0x1E882C), sequence +0xC + 1, state 0x20 unless it was waiting (4), Party_UpdateState. Draws no map. Name inferred */
 #define BO1_ADDR_Party_BecomeHost 0x001EC228u
 typedef void (*Party_BecomeHost_t)(PartyData_s *party, int localClientNum);
@@ -327,6 +332,11 @@ static const opd_t bo1_opd_Party_WriteMembers = { 0x00204820u, BO1_TOC };
 
 /* guess: host side match start: sets g_gametype, then sv_maxclients = party_maxplayers (0x2066A0-0x2066B0). Name inferred */
 #define BO1_ADDR_Party_StartMatch 0x00206480u
+
+/* likely: host only: clears the bit of the member in a mask of all members, like sp_zm 0x005131C0; called after the ready byte changed (0x1E9D74, 0x212FD4). Name inferred */
+#define BO1_ADDR_Party_SendMemberState 0x002069B8u
+typedef void (*Party_SendMemberState_t)(PartyData_s *party, int memberIndex);
+static const opd_t bo1_opd_Party_SendMemberState = { 0x002069B8u, BO1_TOC };
 
 /* likely: returns unless the local player hosts the party (0x1E7068); copies ui_mapname / ui_gametype into party_mapname / party_gametype (0x1EAE70 / 0x1EAE38) and sends partystate. Name inferred */
 #define BO1_ADDR_Party_UpdateState 0x00207770u

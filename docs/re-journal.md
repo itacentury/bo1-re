@@ -807,6 +807,19 @@ works is described in `docs/mp/05-network.md`.
       menus through `UI_Refresh` (`0x3DF030`). Unlike in MP it has no tail call. The backend should be
       `0x6D8E20` (MP `0x797B48`), matched only by its call site.
 
+## Lobby start (SP/ZM)
+
+74. **A zombies lobby with only local players never starts.** Seen on the console: with
+    `party_minplayers` 1 and 2 a lobby with one player shows the same text, waiting for 1 more
+    player. Everything below is static and not confirmed on a console.
+    - `Party_HostFrame` (`0x51B978`, MP `0x20E5F0`) compares the member count with the local members
+      (`0x4FF4D8`) and stays in the waiting state if they are equal (`0x51C3F0`). The MP function goes
+      on without it (`0x20F23C`). The status text (`0x5006C0`) sets the missing players to 1 in the
+      same case (`0x500C60`).
+    - The ready check is a separate one before it (`0x5155A8`, `0x4F9B48`). The ready byte is at
+      member `+0xE0` in both games. `NetMsg_ready` turns the number into 0 or 1 at `0x52120C`. How the
+      members send their state again is in `docs/sp_zm/05-network.md`.
+
 ## Open questions
 
 - Meaning of dvar flags `0x100`, `0x1000`, `0x2000`; field at `dvar_t+0x48`.
