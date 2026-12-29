@@ -74,7 +74,8 @@ too; it takes the place of MP's `sv_maxclients`. The branch MP mods patch to for
 
 ## Lobby start
 
-Traced statically (journal 74), names inferred. In a public lobby `Party_HostFrame` (`0x51B978`)
+Traced statically (journal 74), names inferred; that patching check 3 lets a lobby start alone is
+confirmed on a console. In a public lobby `Party_HostFrame` (`0x51B978`)
 only starts the countdown if
 
 1. there are at least `party_minplayers` members (`0x51C34C`),
@@ -85,13 +86,14 @@ only starts the countdown if
 
 **Private and system link lobbies** (journal 75) start with the menu's start button. It opens
 `startmatch_popup` (`PLATFORM_MIN_ONE_REMOTE`) if `aloneinlobbyignoresplitscreen( 1 )` (`0x43B5E8`) is
-true and runs `xpartygo` otherwise (read in the PC version's menus, the PS3 ones were not compared).
+true and runs `xpartygo` otherwise. That is read in the PC version's menus; the PS3 ones seem to
+differ, because the popup still opens there with the function patched to return 0.
 `xpartygo` (`0x4EE098`) itself doesn't check for local players there.
 
 **In the match** `SV_WakeServer` (`0x4CD220`) counts the clients with a state above 1. With exactly one
 it calls `Com_Error` with `EXE_TOOFEWPLAYERS` (`0x4CD944`), if `onlinegame` or `systemlink`,
 `sv_running`, `ui_ethernetLinkActive` and `all_players_are_connected` are set. MP doesn't have the
-string.
+string. Confirmed on a console: with the branch at `0x4CD948` patched, a public match runs alone.
 
 **Ready state**: `xpartyready` sets the own state and sends `ready <0/1>` to the host.
 `NetMsg_ready` (`0x5210E0`) stores it in the member (`+0xE0`) and sends partystate if it changed. A

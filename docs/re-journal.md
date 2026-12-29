@@ -791,7 +791,8 @@ works is described in `docs/mp/05-network.md`.
 ## Split screen and key bindings (SP/ZM)
 
 73. **The full screen pass and the key bindings work as in MP.** Found statically by comparing with
-    the MP code of 68, not confirmed on a console.
+    the MP code of 68. Confirmed on a console with Silinium: its menu draws over the whole split
+    screen, and the sprint button is found while it is open. The backend address below is not.
     - **Key bindings**: `unbindall` (`0x1758B8`, MP `0x1C32E0`) indexes `playerKeys` at `0xB4EA4C`
       (MP `0xD19798`), in both `0x1128` bytes per local client. The key entries start at `+0x120`,
       `0x10` bytes each, with the pointer to the command text (0 if unbound) at `+0xC`. The table of
@@ -811,7 +812,8 @@ works is described in `docs/mp/05-network.md`.
 
 74. **A zombies lobby with only local players never starts.** Seen on the console: with
     `party_minplayers` 1 and 2 a lobby with one player shows the same text, waiting for 1 more
-    player. Everything below is static and not confirmed on a console.
+    player. With the branch at `0x51C3F0` patched, a public lobby starts alone (seen on the console).
+    The rest below is static.
     - `Party_HostFrame` (`0x51B978`, MP `0x20E5F0`) compares the member count with the local members
       (`0x4FF4D8`) and stays in the waiting state if they are equal (`0x51C3F0`). The MP function goes
       on without it (`0x20F23C`). The status text (`0x5006C0`) sets the missing players to 1 in the
@@ -821,14 +823,15 @@ works is described in `docs/mp/05-network.md`.
       members send their state again is in `docs/sp_zm/05-network.md`.
 75. **Two more checks keep a zombies match from being played alone.** Both messages were seen on the
     console: a public match started alone, with the checks of 74 patched, ended with "not enough
-    players to continue", and a private one didn't start with only local players. The causes are
-    static and not confirmed on a console.
+    players to continue", and a private one didn't start with only local players. The first cause is
+    confirmed: with the branch at `0x4CD948` patched, a public match runs alone. The second is open.
     - `SV_WakeServer` (`0x4CD220`) has the only reference to `EXE_TOOFEWPLAYERS` (`0x4CD954`). With
       `onlinegame` off the check needs `systemlink` (`0x4CD274`, `0x4CD780`), so a solo game skips it.
     - The popup of a private lobby comes from the menu, not from `xpartygo`. The text
       (`PLATFORM_MIN_ONE_REMOTE`) and the condition were read in the PC version (`patch.ff`,
       `xboxlive_privatelobby.menu` and `systemlink_lobby.menu` of the mod tools). Only these two start
-      buttons use `aloneinlobbyignoresplitscreen` (`0x43B5E8`).
+      buttons use `aloneinlobbyignoresplitscreen` (`0x43B5E8`). On the PS3 it must be something else:
+      with the function patched to never return 1 (`0x43B790`), the popup still opens.
 76. **Zombies has the vote for a new host too.** `docs/sp_zm/05-network.md` said the handler table was
     missing. It is at `0xA3E210` with three entries (`findbest`, `nominee`, `nomresend`), its lookup
     `0x522AD0` is only reached by a tail call (`0x4FDBF0`). Found through the format strings
