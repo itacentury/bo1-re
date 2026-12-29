@@ -1,12 +1,16 @@
 addr,name,type,size,subsystem,confidence,notes
 0x00A5BEC8,netProtocolVersion,int,4,net,likely,"0x440, or 0xC40 for BLES01033; set at boot in 0x372E68. Name inferred"
 0x00B4EA4C,playerKeys,,,client,likely,"name from CoD4. Stride 0x1128 per local client, key entries of 0x10 bytes at +0x120, binding (command text) at +0xC of an entry; indexed by unbindall 0x1758B8 (re-journal 73)"
+0x00C74EF4,g_assetEntryPool,XAssetEntry[25000],0x61A80,db,likely,matched from mp 0x00EC8C74. 16-byte entries
+0x00CD737C,g_assetHashTable,unsigned short[25000],0xC350,db,likely,index into g_assetEntryPool by hash of type and name. Name inferred
 0x00EE7BF2,g_hudelems,game_hudelem_t[],,game,likely,stride 0x84 (MP 0x7C); address of the in-use byte the newhudelem builtins scan (HudElem_Alloc is inlined); the array may start a few bytes lower
 0x00FA2800,level,level_locals_t,,game,confirmed,"level.clients at +0x0 (lwz 0x2800(lis 0xFA)), indexed with sizeof(gclient_t)=0x1D30"
 0x00FA805C,g_entities,gentity_t[],,game,confirmed,stride 0x34C (SP/ZM gentity_t); 930 refs next to mulli 0x34C
 0x011E5E88,voiceInitialized,uint8_t,1,voice,likely,same as MP 0x1B29450
 0x011E5E89,voiceDisabled,uint8_t,1,voice,likely,"same as MP 0x1B29451, written by Voice_SetDisabled 0x37E888 and Voice_Init 0x37F220"
+0x011F9FF4,sv_cmd_args,CmdArgs,,cmd,likely,matched from mp 0x01461F74. same layout
 0x011FC92C,cmd_functions,cmd_function_t *,4,cmd,likely,matched from mp 0x014648AC (9/9 code refs agree). client command list head
+0x01210B08,com_maxclients,dvar_t *,4,common,likely,bound of the client number in the server command ^ (0x53A348)
 0x013DF84C,dvar_modifiedFlags,int,4,dvar,likely,matched from mp 0x018F019C (22 matching code refs)
 0x013DF850,g_dvarCount,int,4,dvar,likely,matched from mp 0x018F01A0 (7/7 code refs agree). compared against 0x1000
 0x013DF854,g_dvarReadLock,volatile int,4,dvar,likely,matched from mp 0x018F01A4 (16/16 code refs agree). lwarx/stwcx reader counter
@@ -15,6 +19,8 @@ addr,name,type,size,subsystem,confidence,notes
 0x0144F864,s_dvarHashTable,dvar_t *[1024],0x1000,dvar,likely,"matched from mp 0x019601B4 (6/6 code refs agree). bucket = hash & 0x3FF, chained via dvar_t::hashNext"
 0x01450864,dvar_cheats_ptr,dvar_t *,4,dvar,guess,"matched from mp 0x019611B4 (4/4 code refs agree). when non-null and current.enabled==0, CHEAT dvars are forced to reset value"
 0x015F221C,svs.clients,client_t *,4,server,likely,"stride 0x3DDC0: state +0x0, address type +0x24 (2 = loopback, the host), name +0x11378"
+0x016EB148,bigConfigString,char[16384],0x4000,client,likely,"MP 0x00CF7FD0. the server commands x, y and z join a long d here, z runs it. Name from CoD4"
+0x016F0EEC,clientConnections,clientConnection_t *,4,client,likely,"matched from mp 0x00D223C8. + localClientNum * 0x31608; last received command +0x10140, last executed +0x10144, commands +0x10148 (stride 0x200, MP 0x400)"
 0x016F4980,cl.serverId,int,4,client,likely,"read by UIScript_scriptmenuresponse 0x3ED100 for ""cmd mr"""
 0x017218A8,LobbyParty,PartyData_s,,party,likely,"matched from mp 0x00D53910; id +0x19AC, ban list +0x15DC"
 0x01724228,GameParty,PartyData_s,,party,likely,matched from mp 0x00D5A090

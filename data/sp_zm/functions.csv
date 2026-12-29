@@ -7,12 +7,17 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x000471D4,,vsnprintf,"int vsnprintf(char *buf, size_t n, const char *fmt, va_list ap)",libc,guess,matched from mp 0x000471A8 (exact). shared formatting core
 0x00048D1C,0x00A4C438,longjmp,"void longjmp(jmp_buf env, int val)",libc,likely,matched from mp 0x00048CF0 (exact). Scr_Error unwinds with val=-1
 0x00073A88,,BG_GetPerkIndexForName,unsigned int BG_GetPerkIndexForName(const char *perkName),bgame,guess,matched from mp 0x0007B720 (callee). forum list
+0x000A4938,,BG_GetNumWeapons,int BG_GetNumWeapons(void),bgame,likely,matched from mp 0x000C0A68
 0x000A4968,,BG_GetWeaponDef,WeaponDef *BG_GetWeaponDef(unsigned int weaponIndex),bgame,guess,matched from mp 0x000C0A98 (exact). forum list
 0x000CE720,,Terminal_GetCommand,void *Terminal_GetCommand(const char *name),ui,likely,"references the main-menu terminal command table 0xA56AD8 (dir, cat, zork, doa, 3arc ...)"
 0x0010E3B0,,CScr_GetMethod,"BuiltinMethod CScr_GetMethod(const char **pName, int *type)",csc,guess,matched from mp 0x001448B0 (callee). scans csc_methods (0xB311D8)
 0x0010E598,,CScr_GetFunction,"BuiltinFunction CScr_GetFunction(const char **pName, int *type)",csc,guess,matched from mp 0x00144AC0 (callee). scans csc_functions (0xB5A2F4)
+0x00129988,,CG_ConfigStringModified,,cgame,guess,"runs what a changed configstring means for cgame. Name from CoD4, prototype unknown"
+0x0012AEB8,,CG_ServerCommand,void CG_ServerCommand(int localClientNum),cgame,likely,matched from mp 0x00164BB8. switch on argv(0)[0] (table 0x12AF78); more unchecked numbers than MP: ? = 7 ^ (journal 77)
+0x0012EA60,,CG_ExecuteNewServerCommands,"void CG_ExecuteNewServerCommands(int localClientNum, int latestSequence)",cgame,likely,matched from mp 0x00166DF0. caller of CL_CGameNeedsServerCommand and CG_ServerCommand
 0x00179798,,SCR_DrawFullScreen,,client,guess,"counterpart of mp 0x001DC4B0: only caller of 0x68F508 (starts the full screen command list), draws the menus through UI_Refresh (0x3DF030); callers 0x179E78 (2x). Name inferred (re-journal 73)"
 0x0017E500,,CL_GetLocalClientActiveCount,int CL_GetLocalClientActiveCount(void),client,likely,"same code as mp 0x00704D70. Sums bit 0 of the 4 local client entries at 0x16F0980 (stride 0x158), see re-journal 73"
+0x001B31B8,,DB_LoadXAssets,"void DB_LoadXAssets(XZoneInfo *zoneInfo, unsigned int zoneCount, int sync)",db,likely,matched from mp 0x002615C0
 0x00236558,,Actor_GetMethod,BuiltinMethod Actor_GetMethod(const char **pName),gsc,confirmed,references the actor method table 0xA32FA8
 0x0025A8E0,,Player_GetMethod,BuiltinMethod Player_GetMethod(const char **pName),gsc,confirmed,references the player method table 0xA337EC
 0x0026CFF8,,ClientCommand,void ClientCommand(int clientNum),game,likely,SP version also handles god/noclip/ufo/notarget inline
@@ -54,8 +59,11 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x00395710,,Cmd_RemoveCommand,void Cmd_RemoveCommand(const char *name),cmd,likely,matched from mp 0x00399828 (exact). unlinks from cmd_functions
 0x003957A0,,Cmd_AddServerCommand,"void Cmd_AddServerCommand(const char *name, void (*function)(void), cmd_function_t *allocedCmd)",cmd,confirmed,"40 call sites with server command names (update_sv_savegameavailable, scriptUsage)"
 0x00395BA8,,Cbuf_AddText,"void Cbuf_AddText(int localClientNum, const char *text)",cmd,likely,matched from mp 0x00399CC8 (exact). command strings with trailing newline in r4
+0x00396F08,,Cmd_EndTokenizedString,void Cmd_EndTokenizedString(void),cmd,likely,matched from mp 0x0039A150
 0x00397160,,Cmd_AddCommand,"void Cmd_AddCommand(const char *name, void (*function)(void), cmd_function_t *allocedCmd)",cmd,guess,matched from mp 0x0039B280 (callee). links static cmd_function_t into cmd_functions
+0x00397418,,Cmd_TokenizeString,void Cmd_TokenizeString(const char *text),cmd,likely,matched from mp 0x0039B538
 0x003975A0,,SV_Cmd_TokenizeString,void SV_Cmd_TokenizeString(const char *text_in),cmd,guess,matched from mp 0x0039B6C0 (exact). forum list
+0x00397708,,Cmd_TokenizeStringWithLimit,"void Cmd_TokenizeStringWithLimit(const char *text, int maxTokens)",cmd,likely,"matched from mp 0x0039B828. CL_CGameNeedsServerCommand uses maxTokens 3 for ""3"" and 2 for d, x, y and z (MP 3)"
 0x003995E0,,CL_ControllerIndexFromClientNum,int CL_ControllerIndexFromClientNum(int localClientNum),client,guess,matched from mp 0x0039D640
 0x0039AD80,,Com_IsPublicOnlineGame,bool Com_IsPublicOnlineGame(void),party,likely,"onlinegame (0x1210BD0) && !xblive_privatematch (0x1210BD8), like mp 0x0039EC58 without its other modes. Name inferred"
 0x0039CB78,,Com_IsMenuLevel,bool Com_IsMenuLevel(const char *mapname),common,likely,"true for the maps ""frontend"" and menu_*; without an argument it takes the mapname dvar. Name inferred"
@@ -106,10 +114,12 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x004BDC78,0x00A49F60,SV_FastRestart_f,void SV_FastRestart_f(void),server,confirmed,matched from mp 0x003E0848 (name). fast_restart command handler
 0x004BE508,,SV_ExecuteClientCommand,"void SV_ExecuteClientCommand(client_t *cl, const char *s, int clientOK)",server,likely,calls ClientCommand (0x26CFF8)
 0x004BEEB0,,SV_GetChallenge,void SV_GetChallenge(netadr_t from),server,likely,"matched from mp 0x003E1F68 (strings). ""challengeResponse %i"""
+0x004C03D8,,SV_UserinfoChanged,void SV_UserinfoChanged(client_t *cl),server,likely,matched from mp 0x003E49D0. userinfo at client_t+0x720 as in MP
 0x004C0BC8,,SV_DirectConnect,void SV_DirectConnect(netadr_t from),server,likely,12/17 MP strings shared
 0x004C1E78,,SV_SendClientGameState,void SV_SendClientGameState(client_t *client),server,guess,"""EXE_NEEDSTATS"" (as mp 0x003E5200)"
 0x004C2948,,SV_BanClient,void SV_BanClient(client_t *cl),server,likely,skips clients with address type 2 (loopback); adds the name (client + 0x11378) with Party_BanName and drops the client. Name inferred
 0x004C4060,,SV_ClientCommand,"void SV_ClientCommand(client_t *cl, msg_t *msg)",server,likely,"""EXE_LOSTRELIABLECOMMANDS"""
+0x004C5060,,SV_GetUserinfo,"void SV_GetUserinfo(int index, char *buffer, int bufferSize)",server,likely,matched from mp 0x003EAB20
 0x004C5318,,SV_SetConfigstring,"void SV_SetConfigstring(int index, const char *val)",server,confirmed,"""SV_SetConfigstring: bad index %i"""
 0x004C9D38,,SVC_Status,void SVC_Status(netadr_t from),net,likely,statusResponse\n%s\n%s; inlined into SV_ConnectionlessPacket in MP
 0x004C9FE8,,SV_ConnectionlessPacket,"void SV_ConnectionlessPacket(netadr_t from, msg_t *msg)",server,likely,dispatch on getchallenge/connect/getinfo/getstatus; status reply split out into SVC_Status
@@ -117,7 +127,10 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x004CC698,,SV_WaitServer,void SV_WaitServer(void),sv,guess,matched from mp 0x003F0650
 0x004CD220,,SV_WakeServer,"int SV_WakeServer(int unknown, int msec)",sv,guess,matched from mp 0x003F0708. called by Com_Frame (0x39F3E0) and 0x4EA948; r4 = msec. Unlike MP ends an online or LAN match with one client: Com_Error EXE_TOOFEWPLAYERS (0x4CD944)
 0x004D2928,,SV_SendClientSnapshot,void SV_SendClientSnapshot(client_t *client),server,likely,"matched from mp 0x003F62A8 (strings). ""EXE_SERVERMESSAGEOVERFLOW""; forum list"
+0x004D46C0,,CL_SetConfigstring,"void CL_SetConfigstring(int localClientNum, int index, const char *text, int length)",client,guess,"called for every entry of the server command d and, with an empty text, for 3. The caller doesn't check the length against the end of the command. Name inferred"
+0x004D6048,,CL_CGameNeedsServerCommand,"int CL_CGameNeedsServerCommand(int localClientNum, int serverCommandNumber)",client,likely,"matched from mp 0x001A6F00. text at clc + 0x10148 + (n & 0x7F) * 0x200; table 0x4D6188: 3, w, x, n, d, B, z, y. ""d"" is a list of ""<hex index> <hex length> <text>"", Com_Error above index 0xC4C, length unchecked (journal 77)"
 0x004E3780,,CL_CheckForResend,void CL_CheckForResend(int localClientNum),client,likely,14/15 MP strings shared
+0x004E7540,,CL_RelayPacket,"int CL_RelayPacket(int localClientNum, msg_t *msg)",net,guess,matched from mp 0x001CB160. relay <n> indexes the party members (4) with strtol(argv1) unchecked as in MP
 0x004EB330,,CL_ConnectionlessPacket,"bool CL_ConnectionlessPacket(int localClientNum, netadr_t from, msg_t *msg, int time)",client,likely,13/17 MP strings shared
 0x004F18C0,,CL_ParseServerMessage,"void CL_ParseServerMessage(int localClientNum, msg_t *msg)",client,confirmed,"matched from mp 0x001D9640 (strings). ""Compressed msg overflow in CL_ParseServerMessage"""
 0x004F72C8,,Party_SendMessage,,party,likely,"matched from mp 0x001E13C8. (session, localClientNum, memberIndex, memberAddress, text), sends one party message; findbest and nominee go through it. Name inferred"
@@ -131,6 +144,7 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x00500098,,Party_FindMemberByAddress,,party,likely,"matched from mp 0x001EF198. (party, netadr in 3 registers) -> member index, negative if there is none; NetMsg_nominee finds the sender with it (0x524BD0). Name inferred"
 0x005006C0,,Party_GetStatusText,"const char *Party_GetStatusText(PartyData_s *party, int *seconds)",party,likely,"the lobby status line by the state bits at +0x19D0 (MENU_WAITING_FOR_1_MORE_PLAYER, MENU_MATCH_WILL_BEGIN, ...). Name inferred"
 0x005099C8,,Party_HostUnreachable,"void Party_HostUnreachable(PartyData_s *party, int localClientNum, const char *reason)",party,likely,matched from mp 0x001FA210. LobbyParty of a public online game: starts a vote (0x523A40). Name inferred
+0x005128B8,,Party_WriteMembers,"void Party_WriteMembers(PartyData_s *party, int unknown, int firstMember, int targetMember, msg_t *msg)",party,likely,"matched from mp 0x00204820. 4 members; name +0x18, clan tag +0x38 and +0x5C as in MP"
 0x005131C0,,Party_SendMemberState,"void Party_SendMemberState(PartyData_s *party, int memberIndex)",party,likely,host only: clears the bit of the member in the +0xB4 mask of all members and sends partystate (0x512550). Name inferred
 0x00515178,,Party_UpdateState,void Party_UpdateState(PartyData_s *party),party,likely,matched from mp 0x00207770. returns unless the local player hosts the party
 0x005155A8,,Party_CheckReady,bool Party_CheckReady(PartyData_s *party),party,likely,counts the ready members (0x4F9AD8) for 0x4F9B48; on the host also false while party_editingsettings is set. Name inferred
@@ -145,6 +159,7 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x00523EC0,,Party_MigrationFrame,,party,likely,"matched from mp 0x00218AE8. counts the nominations, does nothing while +0x192C is 0 (0x523FDC). Name inferred"
 0x005249F0,0x00A4A620,NetMsg_nominee,,party,likely,"matched from mp 0x0021A3E8. handler of nominee (OPD 0xA4A620); takes over a better nominee, preferred first (0x524F88), then NAT type, flag and bandwidth. Name inferred"
 0x005257F0,,Party_UpdatePlayerCountStrings,void Party_UpdatePlayerCountStrings(PartyData_s *party),party,likely,matched from mp 0x0021B278
+0x00534C00,,CG_GameMessage,"void CG_GameMessage(int localClientNum, const char *msg, int unknown)",cgame,guess,"matched from mp 0x00113550. Third parameter is new, 0 in the callers seen"
 0x0053F3B0,,CG_RegisterGraphics,"void CG_RegisterGraphics(int localClientNum, const char *mapname)",cgame,likely,"25/48 MP strings shared, same size"
 0x0054A130,,CScr_GetSPFunctionOrMethod,void *CScr_GetSPFunctionOrMethod(const char **pName),csc,likely,references both SP-only CSC tables 0xA5F69C (functions) and 0xA3E8E8 (player methods)
 0x005530D0,,CG_TransitionSnapshot,void CG_TransitionSnapshot(int localClientNum),cgame,guess,stores cg_t.nextSnap (+0x34) to cg_t.snap (+0x30) at 0x5534C4 after walking the clients of the old snapshot; called by 0x557690. Name from Q3 / CoD4
@@ -160,7 +175,7 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x00558AD0,,MSG_ReadByte,int MSG_ReadByte(msg_t *msg),net,likely,"matched from mp 0x003AFEC8 (exact). returns -1 past end, handles splitData"
 0x00558B38,,MSG_ReadShort,int MSG_ReadShort(msg_t *msg),net,likely,same code as mp 0x3AFF30
 0x00558C10,,MSG_ReadLong,int MSG_ReadLong(msg_t *msg),net,likely,same code as mp 0x3B0008 (was MSG_ReadBits). 87 callers from CL_ParseServerMessage
-0x0056FCA0,,Netchan_Process,"int Netchan_Process(netchan_t *chan, msg_t *msg)",net,guess,"matched from mp 0x3C7C18 (callee), callers 0x4CC168, 0x4EC300, 0x4EC364; fragment path not checked"
+0x0056FCA0,,Netchan_Process,"int Netchan_Process(netchan_t *chan, msg_t *msg)",net,guess,"matched from mp 0x3C7C18 (callee), callers 0x4CC168, 0x4EC300, 0x4EC364; fragment path has the same unchecked length (journal 77)"
 0x00572628,,ClientUserinfoChanged,void ClientUserinfoChanged(int clientNum),game,likely,"reads the userinfo; strings name, clanAbbrev, clanID, skills, UnnamedPlayer, badinfo, cg_predictItems as in mp 0x002C2AE8. Writes the name to gclient +0x1B40 (clientState_t.name)"
 0x005A3458,,SL_GetString,"unsigned int SL_GetString(const char *str, unsigned int user, scriptInstance_t inst)",gsc,likely,matched from mp 0x005B9A28
 0x005AFDA0,,FindEntityId,"unsigned int FindEntityId(scriptInstance_t inst, int entnum, unsigned int classnum, unsigned int clientNum)",gsc,likely,matched from mp 0x005C60B8
@@ -197,6 +212,7 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x00685790,,Material_Register,"Material *Material_Register(const char *name, int imageTrack)",render,likely,"matched from mp 0x00745440 (exact). DB_FindXAssetHeader(ASSET_TYPE_MATERIAL=6, name); imageTrack unused; Material_RegisterHandle adds the empty-name check"
 0x00685C28,,Material_RegisterHandle,"Material *Material_RegisterHandle(const char *name, int imageTrack)",render,guess,"matched from mp 0x007458D8 (callee). ""white"" in UI and CG asset setup; 206 call sites with material names"
 0x00692140,,R_AddCmdDrawStretchPic,"void R_AddCmdDrawStretchPic(float x, float y, float w, float h, float s0, float t0, float s1, float t1, const float *color, Material *material)",render,guess,matched from mp 0x00751940 (exact). forum list
+0x00693690,,R_AddCmdDrawConsoleText,"void R_AddCmdDrawConsoleText(const char *textPool, int poolSize, int firstChar, int charCount, Font_s *font, float x, float y, float xScale, float yScale, const float *color, int style)",render,guess,matched from mp 0x007533C0
 0x00693BB8,,AddBaseDrawTextCmd,"GfxCmdDrawText2D *AddBaseDrawTextCmd(const char *text, int maxChars, Font_s *font, float x, float y, float w, float xScale, float yScale, float rotation, const float *color, int style, int cursorPos, char cursor)",render,likely,"matched from mp 0x007538E8 (exact). shared by R_AddCmdDrawText (w=1.0, cursorPos=-1, cursor=0) and the *WithEffects variants, which fill the returned command; forum lists it as R_AddCmdDrawText with the wrong prototype"
 0x00693E48,,R_AddCmdDrawTextWithRedactEffects,"void R_AddCmdDrawTextWithRedactEffects(const char *text, int maxChars, Font_s *font, float x, float y, float xScale, float yScale, float rotation, const float *color, int style, const float *glowColor, Material *fxMaterial, Material *fxMaterialGlow, int fxBirthTime, int fxLetterTime, int fxDecayStartTime, int fxDecayDuration, int fxRedactDecayStartTime, int fxRedactDecayDuration)",render,likely,matched from mp 0x00753CD8 (exact). wraps AddBaseDrawTextCmd; prototype from forum list
 0x00694118,,R_AddCmdDrawTextWithEffects,"void R_AddCmdDrawTextWithEffects(const char *text, int maxChars, Font_s *font, float x, float y, float w, float xScale, float yScale, float rotation, const float *color, int style, const float *glowColor, Material *fxMaterial, Material *fxMaterialGlow, int fxBirthTime, int fxLetterTime, int fxDecayStartTime, int fxDecayDuration)",render,likely,matched from mp 0x00754108 (exact). wraps AddBaseDrawTextCmd; prototype from forum list

@@ -6,12 +6,16 @@
 
 #define BO1_netProtocolVersion 0x00A5BEC8u /* int (likely) */
 #define BO1_playerKeys 0x00B4EA4Cu /*  (likely) */
+#define BO1_g_assetEntryPool 0x00C74EF4u /* XAssetEntry[25000] (likely) */
+#define BO1_g_assetHashTable 0x00CD737Cu /* unsigned short[25000] (likely) */
 #define BO1_g_hudelems 0x00EE7BF2u /* game_hudelem_t[] (likely) */
 #define BO1_level 0x00FA2800u /* level_locals_t (confirmed) */
 #define BO1_g_entities 0x00FA805Cu /* gentity_t[] (confirmed) */
 #define BO1_voiceInitialized 0x011E5E88u /* uint8_t (likely) */
 #define BO1_voiceDisabled 0x011E5E89u /* uint8_t (likely) */
+#define BO1_sv_cmd_args 0x011F9FF4u /* CmdArgs (likely) */
 #define BO1_cmd_functions 0x011FC92Cu /* cmd_function_t * (likely) */
+#define BO1_com_maxclients 0x01210B08u /* dvar_t * (likely) */
 #define BO1_dvar_modifiedFlags 0x013DF84Cu /* int (likely) */
 #define BO1_g_dvarCount 0x013DF850u /* int (likely) */
 #define BO1_g_dvarReadLock 0x013DF854u /* volatile int (likely) */
@@ -20,6 +24,8 @@
 #define BO1_s_dvarHashTable 0x0144F864u /* dvar_t *[1024] (likely) */
 #define BO1_dvar_cheats_ptr 0x01450864u /* dvar_t * (guess) */
 #define BO1_svs_clients 0x015F221Cu /* client_t * (likely) */
+#define BO1_bigConfigString 0x016EB148u /* char[16384] (likely) */
+#define BO1_clientConnections 0x016F0EECu /* clientConnection_t * (likely) */
 #define BO1_cl_serverId 0x016F4980u /* int (likely) */
 #define BO1_LobbyParty 0x017218A8u /* PartyData_s (likely) */
 #define BO1_GameParty 0x01724228u /* PartyData_s (likely) */

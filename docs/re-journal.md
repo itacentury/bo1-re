@@ -837,6 +837,29 @@ works is described in `docs/mp/05-network.md`.
     - `Live_IsGoodHost` (`0x60E470`) lacks MP's host ratio check.
     - Only `migrateto` and `hostmigration_start` are missing, so a running match can't move.
 
+## Server commands (SP/ZM and MP)
+
+77. **More server commands use the host's numbers unchecked.** All cases of `CG_ServerCommand` and
+    `CL_CGameNeedsServerCommand` were read in both games for Silinium's anti-freeze. Static, no attack
+    with them was seen. The ones of 41 (`C`, `a`, `j`) are the same in SP/ZM.
+    - `N` (MP `0x6A1E20`, SP/ZM `0x615898`) writes to the stats buffer. A change is 4 hex digits for the
+      position, 1 for the number of bytes - 1, then 2 per byte. The position goes unchecked to
+      `0x5E6570` / `0x63C928`, which add `0x28`. The digits are only `c - 0x30` or `c - 0x37`, so a length
+      character above `F` overflows the stack buffers.
+    - `x`, `y`, `z`: a text that gets longer than `0x4000` bytes is a `Com_Error`. `z` runs whatever is in
+      the buffer, which is only a `d` because `x` writes it in front.
+    - SP/ZM `d` (`0x4D6760`): the index gives a `Com_Error` above `0xC4C`, the length goes unchecked to
+      `0x4D46C0`. MP only has the check of the index.
+    - SP/ZM `3` (`0x4D62A8`) clears configstrings from a start and count without a bound.
+    - SP/ZM `?` (`0x12D7C8`) clears `0x600` bytes at `cg + 0xBB6A0 + n * 0x600`, `=` (`0x12C44C`) writes
+      to an entity. `7` (`0x12C974`) indexes the 33 leaderboard ids at `0x8492E0` and `0x601630` copies
+      its values to an array of 10 ints on the stack. `^` (`0x53A348`) has a `Com_Error` for a client
+      above `com_maxclients`.
+    - The other bugs the anti-freeze covers are in SP/ZM too: the fragment copy of `Netchan_Process`
+      (`0x56FCA0`, 65), `relay` (`0x4E7540`) and the text icons (42).
+    - `Sys_GetValue` is `0x3B2C30` in SP/ZM. `data/cross/mp_sp_zm.csv` has `0x533930` (method `callee`),
+      which is wrong.
+
 ## Open questions
 
 - Meaning of dvar flags `0x100`, `0x1000`, `0x2000`; field at `dvar_t+0x48`.

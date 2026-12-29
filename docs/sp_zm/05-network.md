@@ -119,6 +119,23 @@ Demonware's network and the bandwidth (`0x60E690`), but not the host ratio. The 
 
 The migration of a running match doesn't exist: there is no `hostmigration_start`.
 
+## Server commands and configstrings
+
+`CG_ExecuteNewServerCommands` (`0x12EA60`) asks `CL_CGameNeedsServerCommand` (`0x4D6048`, MP
+`0x1A6F00`) for every new command and passes it to `CG_ServerCommand` (`0x12AEB8`, MP `0x164BB8`) if it
+returns 1. Both switch on `argv(0)[0]` alone. Static, not confirmed on a console (journal 77).
+
+`clc` is the pointer at `0x16F0EEC` with a stride of `0x31608`: last received command `+0x10140`, last
+executed `+0x10144`, 128 commands of `0x200` bytes at `+0x10148` (MP `0x400` bytes).
+
+| Command | Differs from MP | Handled in |
+|---|---|---|
+| `d <list>` | entries `<hex index> <hex length> <text>` back to back, 3149 (`0xC4D`) configstrings; MP has one `<index> <value>` and 2754 | `0x4D6760` |
+| `3 <first> <count>` | clears configstrings, not in MP | `0x4D62A8` |
+| `x`, `y`, `z` | split into 2 arguments instead of 3; joined in `0x16EB148` (MP `0xCF7FD0`) | `0x4D6604`, `0x4D69A8`, `0x4D690C` |
+| `?`, `=`, `7`, `^` | client, entity, leaderboard and client number, unchecked or with a `Com_Error` | `0x12D7C8`, `0x12C44C`, `0x12C974`, `0x53A348` |
+| `N <changes>` | same format, other stats buffer | `0x615898` (MP `0x6A1E20`) |
+
 ## Server clients
 
 `svs.clients` is the pointer at `0x15F221C`, stride `0x3DDC0`: state `+0x0`, address type `+0x24`,

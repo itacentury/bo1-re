@@ -7,6 +7,7 @@ addr,name,type,size,subsystem,confidence,notes
 0x00BD877C,bg_weaponDefs,WeaponDef *[],,bgame,likely,"weapon table indexed by BG_GetWeaponDef without a bounds check (""C <n>"" server command, re-journal 41)"
 0x00C3DFB8,cg_ptr,cg_t *,,cgame,confirmed,pointer to cg_t[4] (stride 0x6B100); +0x0 clientNum; client name at + i*0x5D0 + 0x5DB04
 0x00C3DFC0,cg_entities,centity_t *,,cgame,likely,"pointer to the centity_t array of local client 0, stride 0x31C: +0x30 interpolated origin, +0x29A eType (1 = player), +0x2A6 weapon index (re-journal 68)"
+0x00CF7FD0,bigConfigString,char[16384],0x4000,client,likely,"the server commands x, y and z join a long d here, z runs it (0x1A6F00). Name from CoD4"
 0x00D19798,playerKeys,,,client,likely,"name from CoD4. Stride 0x1128 per local client, key entries of 0x10 bytes at +0x120, binding (command text) at +0xC of an entry; indexed by unbind 0x1C3598 and unbindall 0x1C32E0 (re-journal 73)"
 0x00D223C8,clientConnections,clientConnection_t *,4,client,confirmed,"+ localClientNum * 0x35890, see structs.json clientConnection_t; read by CL_CGameNeedsServerCommand"
 0x00D24DE4,debugLineBuffer,void *,4,client,guess,"CL_AddDebugLine returns at once while this is 0 (0xD24CE0 + 0x104); 5 more readers 0x1CBCC0, 0x1DC0C8, 0x39F430, 0x3A4A64, 0x3C8C68. Set only in debug builds (unverified). Name inferred"

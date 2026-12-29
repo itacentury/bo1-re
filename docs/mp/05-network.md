@@ -73,6 +73,20 @@ the own fragments; every reset of the mask resets the total. The server's packet
 
 Host migration has its own `connectResponseMigration` path on the client.
 
+## Server commands with unchecked numbers
+
+A client uses these numbers of a host's command without a check, or ends the match with a `Com_Error`.
+Details in re-journal 41 and 77, the SP/ZM ones are in
+[../sp_zm/05-network.md](../sp_zm/05-network.md#server-commands-and-configstrings).
+
+| Command | Number | Valid |
+|---|---|---|
+| `C <n>`, `a <n>` | weapon | below `BG_GetNumWeapons` |
+| `j <id> <drawType> ...` | dynamic entity | below the count of its list |
+| `d <index> <value>` | configstring, `Com_Error` | below 2754 (`0xAC2`) |
+| `x`, `y`, `z` | length of the joined text (`0xCF7FD0`), `Com_Error` | below `0x4000` with the NUL |
+| `N <changes>` | position and length in the stats buffer (`0x6A1E20`) | inside the buffer, hex digits only |
+
 ## Client stats on the host
 
 A client sends its stats buffer to the host as OOB `stats` packets: chunk index byte, chunk

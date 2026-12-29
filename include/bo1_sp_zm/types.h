@@ -23,6 +23,7 @@ typedef struct PartyData_s PartyData_s; /* opaque */
 typedef struct UiContext UiContext; /* opaque */
 typedef struct VariableValue VariableValue; /* opaque */
 typedef struct WeaponDef WeaponDef; /* opaque */
+typedef struct XZoneInfo XZoneInfo; /* opaque */
 typedef struct client_t client_t; /* opaque */
 typedef struct netadr_t netadr_t; /* opaque */
 typedef struct netchan_t netchan_t; /* opaque */

@@ -44,6 +44,11 @@ static const opd_t bo1_opd_longjmp = { 0x00048D1Cu, BO1_TOC };
 typedef unsigned int (*BG_GetPerkIndexForName_t)(const char *perkName);
 static const opd_t bo1_opd_BG_GetPerkIndexForName = { 0x00073A88u, BO1_TOC };
 
+/* likely: matched from mp 0x000C0A68 */
+#define BO1_ADDR_BG_GetNumWeapons 0x000A4938u
+typedef int (*BG_GetNumWeapons_t)(void);
+static const opd_t bo1_opd_BG_GetNumWeapons = { 0x000A4938u, BO1_TOC };
+
 /* guess: matched from mp 0x000C0A98 (exact). forum list */
 #define BO1_ADDR_BG_GetWeaponDef 0x000A4968u
 typedef WeaponDef * (*BG_GetWeaponDef_t)(unsigned int weaponIndex);
@@ -64,6 +69,19 @@ static const opd_t bo1_opd_CScr_GetMethod = { 0x0010E3B0u, BO1_TOC };
 typedef BuiltinFunction (*CScr_GetFunction_t)(const char **pName, int *type);
 static const opd_t bo1_opd_CScr_GetFunction = { 0x0010E598u, BO1_TOC };
 
+/* guess: runs what a changed configstring means for cgame. Name from CoD4, prototype unknown */
+#define BO1_ADDR_CG_ConfigStringModified 0x00129988u
+
+/* likely: matched from mp 0x00164BB8. switch on argv(0)[0] (table 0x12AF78); more unchecked numbers than MP: ? = 7 ^ (journal 77) */
+#define BO1_ADDR_CG_ServerCommand 0x0012AEB8u
+typedef void (*CG_ServerCommand_t)(int localClientNum);
+static const opd_t bo1_opd_CG_ServerCommand = { 0x0012AEB8u, BO1_TOC };
+
+/* likely: matched from mp 0x00166DF0. caller of CL_CGameNeedsServerCommand and CG_ServerCommand */
+#define BO1_ADDR_CG_ExecuteNewServerCommands 0x0012EA60u
+typedef void (*CG_ExecuteNewServerCommands_t)(int localClientNum, int latestSequence);
+static const opd_t bo1_opd_CG_ExecuteNewServerCommands = { 0x0012EA60u, BO1_TOC };
+
 /* guess: counterpart of mp 0x001DC4B0: only caller of 0x68F508 (starts the full screen command list), draws the menus through UI_Refresh (0x3DF030); callers 0x179E78 (2x). Name inferred (re-journal 73) */
 #define BO1_ADDR_SCR_DrawFullScreen 0x00179798u
 
@@ -71,6 +89,11 @@ static const opd_t bo1_opd_CScr_GetFunction = { 0x0010E598u, BO1_TOC };
 #define BO1_ADDR_CL_GetLocalClientActiveCount 0x0017E500u
 typedef int (*CL_GetLocalClientActiveCount_t)(void);
 static const opd_t bo1_opd_CL_GetLocalClientActiveCount = { 0x0017E500u, BO1_TOC };
+
+/* likely: matched from mp 0x002615C0 */
+#define BO1_ADDR_DB_LoadXAssets 0x001B31B8u
+typedef void (*DB_LoadXAssets_t)(XZoneInfo *zoneInfo, unsigned int zoneCount, int sync);
+static const opd_t bo1_opd_DB_LoadXAssets = { 0x001B31B8u, BO1_TOC };
 
 /* confirmed: references the actor method table 0xA32FA8 */
 #define BO1_ADDR_Actor_GetMethod 0x00236558u
@@ -266,15 +289,30 @@ static const opd_t bo1_opd_Cmd_AddServerCommand = { 0x003957A0u, BO1_TOC };
 typedef void (*Cbuf_AddText_t)(int localClientNum, const char *text);
 static const opd_t bo1_opd_Cbuf_AddText = { 0x00395BA8u, BO1_TOC };
 
+/* likely: matched from mp 0x0039A150 */
+#define BO1_ADDR_Cmd_EndTokenizedString 0x00396F08u
+typedef void (*Cmd_EndTokenizedString_t)(void);
+static const opd_t bo1_opd_Cmd_EndTokenizedString = { 0x00396F08u, BO1_TOC };
+
 /* guess: matched from mp 0x0039B280 (callee). links static cmd_function_t into cmd_functions */
 #define BO1_ADDR_Cmd_AddCommand 0x00397160u
 typedef void (*Cmd_AddCommand_t)(const char *name, void (*function)(void), cmd_function_t *allocedCmd);
 static const opd_t bo1_opd_Cmd_AddCommand = { 0x00397160u, BO1_TOC };
 
+/* likely: matched from mp 0x0039B538 */
+#define BO1_ADDR_Cmd_TokenizeString 0x00397418u
+typedef void (*Cmd_TokenizeString_t)(const char *text);
+static const opd_t bo1_opd_Cmd_TokenizeString = { 0x00397418u, BO1_TOC };
+
 /* guess: matched from mp 0x0039B6C0 (exact). forum list */
 #define BO1_ADDR_SV_Cmd_TokenizeString 0x003975A0u
 typedef void (*SV_Cmd_TokenizeString_t)(const char *text_in);
 static const opd_t bo1_opd_SV_Cmd_TokenizeString = { 0x003975A0u, BO1_TOC };
+
+/* likely: matched from mp 0x0039B828. CL_CGameNeedsServerCommand uses maxTokens 3 for "3" and 2 for d, x, y and z (MP 3) */
+#define BO1_ADDR_Cmd_TokenizeStringWithLimit 0x00397708u
+typedef void (*Cmd_TokenizeStringWithLimit_t)(const char *text, int maxTokens);
+static const opd_t bo1_opd_Cmd_TokenizeStringWithLimit = { 0x00397708u, BO1_TOC };
 
 /* guess: matched from mp 0x0039D640 */
 #define BO1_ADDR_CL_ControllerIndexFromClientNum 0x003995E0u
@@ -522,6 +560,11 @@ static const opd_t bo1_opd_SV_ExecuteClientCommand = { 0x004BE508u, BO1_TOC };
 typedef void (*SV_GetChallenge_t)(netadr_t from);
 static const opd_t bo1_opd_SV_GetChallenge = { 0x004BEEB0u, BO1_TOC };
 
+/* likely: matched from mp 0x003E49D0. userinfo at client_t+0x720 as in MP */
+#define BO1_ADDR_SV_UserinfoChanged 0x004C03D8u
+typedef void (*SV_UserinfoChanged_t)(client_t *cl);
+static const opd_t bo1_opd_SV_UserinfoChanged = { 0x004C03D8u, BO1_TOC };
+
 /* likely: 12/17 MP strings shared */
 #define BO1_ADDR_SV_DirectConnect 0x004C0BC8u
 typedef void (*SV_DirectConnect_t)(netadr_t from);
@@ -541,6 +584,11 @@ static const opd_t bo1_opd_SV_BanClient = { 0x004C2948u, BO1_TOC };
 #define BO1_ADDR_SV_ClientCommand 0x004C4060u
 typedef void (*SV_ClientCommand_t)(client_t *cl, msg_t *msg);
 static const opd_t bo1_opd_SV_ClientCommand = { 0x004C4060u, BO1_TOC };
+
+/* likely: matched from mp 0x003EAB20 */
+#define BO1_ADDR_SV_GetUserinfo 0x004C5060u
+typedef void (*SV_GetUserinfo_t)(int index, char *buffer, int bufferSize);
+static const opd_t bo1_opd_SV_GetUserinfo = { 0x004C5060u, BO1_TOC };
 
 /* confirmed: "SV_SetConfigstring: bad index %i" */
 #define BO1_ADDR_SV_SetConfigstring 0x004C5318u
@@ -577,10 +625,25 @@ static const opd_t bo1_opd_SV_WakeServer = { 0x004CD220u, BO1_TOC };
 typedef void (*SV_SendClientSnapshot_t)(client_t *client);
 static const opd_t bo1_opd_SV_SendClientSnapshot = { 0x004D2928u, BO1_TOC };
 
+/* guess: called for every entry of the server command d and, with an empty text, for 3. The caller doesn't check the length against the end of the command. Name inferred */
+#define BO1_ADDR_CL_SetConfigstring 0x004D46C0u
+typedef void (*CL_SetConfigstring_t)(int localClientNum, int index, const char *text, int length);
+static const opd_t bo1_opd_CL_SetConfigstring = { 0x004D46C0u, BO1_TOC };
+
+/* likely: matched from mp 0x001A6F00. text at clc + 0x10148 + (n & 0x7F) * 0x200; table 0x4D6188: 3, w, x, n, d, B, z, y. "d" is a list of "<hex index> <hex length> <text>", Com_Error above index 0xC4C, length unchecked (journal 77) */
+#define BO1_ADDR_CL_CGameNeedsServerCommand 0x004D6048u
+typedef int (*CL_CGameNeedsServerCommand_t)(int localClientNum, int serverCommandNumber);
+static const opd_t bo1_opd_CL_CGameNeedsServerCommand = { 0x004D6048u, BO1_TOC };
+
 /* likely: 14/15 MP strings shared */
 #define BO1_ADDR_CL_CheckForResend 0x004E3780u
 typedef void (*CL_CheckForResend_t)(int localClientNum);
 static const opd_t bo1_opd_CL_CheckForResend = { 0x004E3780u, BO1_TOC };
+
+/* guess: matched from mp 0x001CB160. relay <n> indexes the party members (4) with strtol(argv1) unchecked as in MP */
+#define BO1_ADDR_CL_RelayPacket 0x004E7540u
+typedef int (*CL_RelayPacket_t)(int localClientNum, msg_t *msg);
+static const opd_t bo1_opd_CL_RelayPacket = { 0x004E7540u, BO1_TOC };
 
 /* likely: 13/17 MP strings shared */
 #define BO1_ADDR_CL_ConnectionlessPacket 0x004EB330u
@@ -643,6 +706,11 @@ static const opd_t bo1_opd_Party_GetStatusText = { 0x005006C0u, BO1_TOC };
 typedef void (*Party_HostUnreachable_t)(PartyData_s *party, int localClientNum, const char *reason);
 static const opd_t bo1_opd_Party_HostUnreachable = { 0x005099C8u, BO1_TOC };
 
+/* likely: matched from mp 0x00204820. 4 members; name +0x18, clan tag +0x38 and +0x5C as in MP */
+#define BO1_ADDR_Party_WriteMembers 0x005128B8u
+typedef void (*Party_WriteMembers_t)(PartyData_s *party, int unknown, int firstMember, int targetMember, msg_t *msg);
+static const opd_t bo1_opd_Party_WriteMembers = { 0x005128B8u, BO1_TOC };
+
 /* likely: host only: clears the bit of the member in the +0xB4 mask of all members and sends partystate (0x512550). Name inferred */
 #define BO1_ADDR_Party_SendMemberState 0x005131C0u
 typedef void (*Party_SendMemberState_t)(PartyData_s *party, int memberIndex);
@@ -703,6 +771,11 @@ static const opd_t bo1_opd_Party_StartHostMigration = { 0x00523D18u, BO1_TOC };
 #define BO1_ADDR_Party_UpdatePlayerCountStrings 0x005257F0u
 typedef void (*Party_UpdatePlayerCountStrings_t)(PartyData_s *party);
 static const opd_t bo1_opd_Party_UpdatePlayerCountStrings = { 0x005257F0u, BO1_TOC };
+
+/* guess: matched from mp 0x00113550. Third parameter is new, 0 in the callers seen */
+#define BO1_ADDR_CG_GameMessage 0x00534C00u
+typedef void (*CG_GameMessage_t)(int localClientNum, const char *msg, int unknown);
+static const opd_t bo1_opd_CG_GameMessage = { 0x00534C00u, BO1_TOC };
 
 /* likely: 25/48 MP strings shared, same size */
 #define BO1_ADDR_CG_RegisterGraphics 0x0053F3B0u
@@ -779,7 +852,7 @@ static const opd_t bo1_opd_MSG_ReadShort = { 0x00558B38u, BO1_TOC };
 typedef int (*MSG_ReadLong_t)(msg_t *msg);
 static const opd_t bo1_opd_MSG_ReadLong = { 0x00558C10u, BO1_TOC };
 
-/* guess: matched from mp 0x3C7C18 (callee), callers 0x4CC168, 0x4EC300, 0x4EC364; fragment path not checked */
+/* guess: matched from mp 0x3C7C18 (callee), callers 0x4CC168, 0x4EC300, 0x4EC364; fragment path has the same unchecked length (journal 77) */
 #define BO1_ADDR_Netchan_Process 0x0056FCA0u
 typedef int (*Netchan_Process_t)(netchan_t *chan, msg_t *msg);
 static const opd_t bo1_opd_Netchan_Process = { 0x0056FCA0u, BO1_TOC };
@@ -959,6 +1032,11 @@ static const opd_t bo1_opd_Material_RegisterHandle = { 0x00685C28u, BO1_TOC };
 #define BO1_ADDR_R_AddCmdDrawStretchPic 0x00692140u
 typedef void (*R_AddCmdDrawStretchPic_t)(float x, float y, float w, float h, float s0, float t0, float s1, float t1, const float *color, Material *material);
 static const opd_t bo1_opd_R_AddCmdDrawStretchPic = { 0x00692140u, BO1_TOC };
+
+/* guess: matched from mp 0x007533C0 */
+#define BO1_ADDR_R_AddCmdDrawConsoleText 0x00693690u
+typedef void (*R_AddCmdDrawConsoleText_t)(const char *textPool, int poolSize, int firstChar, int charCount, Font_s *font, float x, float y, float xScale, float yScale, const float *color, int style);
+static const opd_t bo1_opd_R_AddCmdDrawConsoleText = { 0x00693690u, BO1_TOC };
 
 /* likely: matched from mp 0x007538E8 (exact). shared by R_AddCmdDrawText (w=1.0, cursorPos=-1, cursor=0) and the *WithEffects variants, which fill the returned command; forum lists it as R_AddCmdDrawText with the wrong prototype */
 #define BO1_ADDR_AddBaseDrawTextCmd 0x00693BB8u
