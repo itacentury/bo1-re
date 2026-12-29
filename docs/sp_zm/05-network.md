@@ -35,9 +35,10 @@ differ is not known.
 
 ## Party handler tables
 
-Only two of MP's five tables exist: `0xA3E0A8` (25 entries, lookup `0x4FD958`) and
-`0xA3E178` (18 entries, lookup `0x511EC8`). Missing: `mhead/mstart/mstate/mdata`,
-`findbest/migrateto/nominee` (host migration) and `mack/mhack/mrate/mtoack`.
+Three of MP's five tables exist: `0xA3E0A8` (25 entries, lookup `0x4FD958`), `0xA3E178` (18
+entries, lookup `0x511EC8`) and `0xA3E210` (`findbest/nominee/nomresend`, the vote for a new host,
+lookup `0x522AD0`). `0x4FD958` asks them in this order. Missing: `migrateto` (hands over a running
+match in MP), `mhead/mstart/mstate/mdata` and `mack/mhack/mrate/mtoack`.
 
 ## Party struct
 
@@ -46,11 +47,14 @@ matched with MP (see [functions.csv](../../data/sp_zm/functions.csv)) and are st
 
 | Offset | MP | Field |
 |---|---|---|
+| `+0x8` | `+0x8` | a vote for a new host is running |
+| `+0xC` / `+0x10` | same | migration sequence / start of the vote |
 | `+0x1028` | `+0x11B0` | members, 4 × `0x108` (MP 18 × `0x220`) |
 | `+0x15DC` | `+0x53CC` | ban list, 16 × `0x24`: name `+0x0`, time `+0x20`; only used in `LobbyParty` |
 | `+0x1878` | | host index (likely) |
+| `+0x18FE` | `+0x56EA` | the host wants to look for a better host |
 | `+0x1920` | | the local player hosts it |
-| `+0x1928` / `+0x192C` | | active / also required by `Party_IsHost` (`0x4FA070`) |
+| `+0x1928` / `+0x192C` | `+0x5714` / `+0x5718` | active / running, also required by `Party_IsHost` (`0x4FA070`) |
 | `+0x1939` / `+0x193C` | `+0x5725` / `+0x5728` | own ready state / when it was last sent |
 | `+0x19AC` | | party id |
 | `+0x19D0` | `+0x57DC` | state bits, as in MP |
@@ -88,6 +92,32 @@ string.
 `NetMsg_ready` (`0x5210E0`) stores it in the member (`+0xE0`) and sends partystate if it changed. A
 member compares its own state with its entry in the party and sends it again every 200 ms while they
 differ (`0x50AFB4`), so a host that only writes the byte is overruled.
+
+## Host migration
+
+The lobby's vote for a new host works as in MP (see
+[../mp/05-network.md](../mp/05-network.md#host-migration)). Traced statically (journal 76), names
+inferred, not seen on a console.
+
+| Address | MP | Function |
+|---|---|---|
+| `0x523D18` | `0x2187F8` | `Party_StartHostMigration`, `findbest` to all members |
+| `0x523A40` | `0x2184F8` | `Party_NominateHost`, the own vote |
+| `0x522C30` | `0x2164C8` | `Party_SendNomination` |
+| `0x5249F0` | `0x21A3E8` | `NetMsg_nominee`, same comparison: preferred, NAT type, flag, bandwidth |
+| `0x523EC0` | `0x218AE8` | `Party_MigrationFrame` |
+| `0x5229C8` | `0x216260` | `Party_StayHost` |
+| `0x5099C8` | `0x1FA210` | `Party_HostUnreachable` |
+| `0x60E470` | `0x697B20` | `Live_IsGoodHost` |
+
+`Party_HostFrame` starts the vote instead of the countdown while `+0x18FE` is set (`0x51C3F4`,
+`0x51C60C`). `findbest` (`0x524998`) is accepted from any member, the handler has no host check.
+
+`Live_IsGoodHost` checks the NAT type (`0x60E5CC`), the allow-host byte `0x1C13D88` (`0x60E4C8`),
+Demonware's network and the bandwidth (`0x60E690`), but not the host ratio. The controller comes from
+`*(party + 0) + 0x200` (MP `+0x7B0`), the slots from `+0x48` and `+0x4C` as in MP.
+
+The migration of a running match doesn't exist: there is no `hostmigration_start`.
 
 ## Server clients
 

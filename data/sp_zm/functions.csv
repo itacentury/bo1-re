@@ -57,6 +57,7 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x00397160,,Cmd_AddCommand,"void Cmd_AddCommand(const char *name, void (*function)(void), cmd_function_t *allocedCmd)",cmd,guess,matched from mp 0x0039B280 (callee). links static cmd_function_t into cmd_functions
 0x003975A0,,SV_Cmd_TokenizeString,void SV_Cmd_TokenizeString(const char *text_in),cmd,guess,matched from mp 0x0039B6C0 (exact). forum list
 0x003995E0,,CL_ControllerIndexFromClientNum,int CL_ControllerIndexFromClientNum(int localClientNum),client,guess,matched from mp 0x0039D640
+0x0039AD80,,Com_IsPublicOnlineGame,bool Com_IsPublicOnlineGame(void),party,likely,"onlinegame (0x1210BD0) && !xblive_privatematch (0x1210BD8), like mp 0x0039EC58 without its other modes. Name inferred"
 0x0039CB78,,Com_IsMenuLevel,bool Com_IsMenuLevel(const char *mapname),common,likely,"true for the maps ""frontend"" and menu_*; without an argument it takes the mapname dvar. Name inferred"
 0x0039E6A8,,Com_Error,"void Com_Error(errorParm_t code, const char *fmt, ...)",common,guess,"matched from mp 0x003A2B38 (callee). ""Can't create dvar..."" with code 0; 138 call sites with format strings in r4"
 0x0039F3E0,,Com_Frame,void Com_Frame(void),common,guess,calls SV_WakeServer (0x4CD220) once per frame like in MP
@@ -119,6 +120,7 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x004E3780,,CL_CheckForResend,void CL_CheckForResend(int localClientNum),client,likely,14/15 MP strings shared
 0x004EB330,,CL_ConnectionlessPacket,"bool CL_ConnectionlessPacket(int localClientNum, netadr_t from, msg_t *msg, int time)",client,likely,13/17 MP strings shared
 0x004F18C0,,CL_ParseServerMessage,"void CL_ParseServerMessage(int localClientNum, msg_t *msg)",client,confirmed,"matched from mp 0x001D9640 (strings). ""Compressed msg overflow in CL_ParseServerMessage"""
+0x004F72C8,,Party_SendMessage,,party,likely,"matched from mp 0x001E13C8. (session, localClientNum, memberIndex, memberAddress, text), sends one party message; findbest and nominee go through it. Name inferred"
 0x004F9928,,Party_GetMemberCount,int Party_GetMemberCount(PartyData_s *party),party,likely,"matched from mp 0x001E6748. member status bytes at +0x1028, stride 0x108"
 0x004F9B48,,Party_EnoughReady,"bool Party_EnoughReady(int ready, int notReady)",party,likely,true if party_readyPercentRequired is 0 or ready >= percentage * all members; only caller 0x5155A8. Name inferred
 0x004FA070,,Party_IsHost,int Party_IsHost(PartyData_s *party),party,likely,"needs +0x1928, +0x192C and +0x1920"
@@ -126,13 +128,22 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x004FA6A8,,Party_IsBanned,int Party_IsBanned(const char *name),party,likely,matched from mp 0x001E7830
 0x004FC8C8,,Party_SetLocalReady,"void Party_SetLocalReady(PartyData_s *party, bool ready)",party,likely,"matched from mp 0x001E9C10. body of xpartyready; returns if party_readyPercentRequired is 0, else own state +0x1939, ready byte (+0xE0) of the local members, sends ""%iready %i"" to the host. Name inferred"
 0x004FF4D8,,Party_GetLocalMemberCount,int Party_GetLocalMemberCount(PartyData_s *party),party,likely,"like Party_GetMemberCount, but only members whose xuid passes Live_IsLocalXuid. Name inferred"
+0x00500098,,Party_FindMemberByAddress,,party,likely,"matched from mp 0x001EF198. (party, netadr in 3 registers) -> member index, negative if there is none; NetMsg_nominee finds the sender with it (0x524BD0). Name inferred"
 0x005006C0,,Party_GetStatusText,"const char *Party_GetStatusText(PartyData_s *party, int *seconds)",party,likely,"the lobby status line by the state bits at +0x19D0 (MENU_WAITING_FOR_1_MORE_PLAYER, MENU_MATCH_WILL_BEGIN, ...). Name inferred"
+0x005099C8,,Party_HostUnreachable,"void Party_HostUnreachable(PartyData_s *party, int localClientNum, const char *reason)",party,likely,matched from mp 0x001FA210. LobbyParty of a public online game: starts a vote (0x523A40). Name inferred
 0x005131C0,,Party_SendMemberState,"void Party_SendMemberState(PartyData_s *party, int memberIndex)",party,likely,host only: clears the bit of the member in the +0xB4 mask of all members and sends partystate (0x512550). Name inferred
 0x00515178,,Party_UpdateState,void Party_UpdateState(PartyData_s *party),party,likely,matched from mp 0x00207770. returns unless the local player hosts the party
 0x005155A8,,Party_CheckReady,bool Party_CheckReady(PartyData_s *party),party,likely,counts the ready members (0x4F9AD8) for 0x4F9B48; on the host also false while party_editingsettings is set. Name inferred
 0x005167E8,,Party_RemoveMember,,party,likely,called by Party_KickMember (0x51A958) like in MP
 0x0051A958,,Party_KickMember,"void Party_KickMember(PartyData_s *party, int memberIndex, const char *reason)",party,likely,matched from mp 0x0020DA18. removes the members through 0x5167E8
 0x0051B978,,Party_HostFrame,,party,likely,matched from mp 0x0020E5F0. host side of the lobby; needs a member on another console before the countdown (0x51C3F0). Name inferred
+0x005229C8,,Party_StayHost,void Party_StayHost(PartyData_s *party),party,likely,matched from mp 0x00216260. the old host won the vote; ends the lobby with @MENU_NOGOODHOST if Live_IsGoodHost (0x60E470) is false. Name inferred
+0x00522AD0,,Party_DispatchMigrationMessage,,party,likely,"matched from mp 0x00216368. looks the message up in the table 0xA3E210 (findbest, nominee, nomresend), returns 0 for an unknown one; tail-called by the party dispatcher (0x4FDBF0). Name inferred"
+0x00522C30,,Party_SendNomination,"void Party_SendNomination(PartyData_s *party, int localClientNum, int nominee, bool preferred, int bandwidth, int natType, bool flag)",party,likely,matched from mp 0x002164C8. stores the own nomination and sends it to all members. Name inferred
+0x00523A40,,Party_NominateHost,"void Party_NominateHost(PartyData_s *party, int localClientNum)",party,likely,"matched from mp 0x002184F8. sets +0x8 (migrating), clears the nominations and tail-calls Party_SendNomination. Name inferred"
+0x00523D18,,Party_StartHostMigration,void Party_StartHostMigration(PartyData_s *party),party,likely,"matched from mp 0x002187F8. sends findbest to the members, then tail-calls Party_NominateHost; callers Party_HostFrame (0x51C60C), 0x502250 and Cmd_migrate_f. Name inferred"
+0x00523EC0,,Party_MigrationFrame,,party,likely,"matched from mp 0x00218AE8. counts the nominations, does nothing while +0x192C is 0 (0x523FDC). Name inferred"
+0x005249F0,0x00A4A620,NetMsg_nominee,,party,likely,"matched from mp 0x0021A3E8. handler of nominee (OPD 0xA4A620); takes over a better nominee, preferred first (0x524F88), then NAT type, flag and bandwidth. Name inferred"
 0x005257F0,,Party_UpdatePlayerCountStrings,void Party_UpdatePlayerCountStrings(PartyData_s *party),party,likely,matched from mp 0x0021B278
 0x0053F3B0,,CG_RegisterGraphics,"void CG_RegisterGraphics(int localClientNum, const char *mapname)",cgame,likely,"25/48 MP strings shared, same size"
 0x0054A130,,CScr_GetSPFunctionOrMethod,void *CScr_GetSPFunctionOrMethod(const char **pName),csc,likely,references both SP-only CSC tables 0xA5F69C (functions) and 0xA3E8E8 (player methods)
@@ -179,6 +190,7 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x005C98E8,,Scr_AddEntity,void Scr_AddEntity(gentity_t *ent),gsc,confirmed,matched from mp 0x005DF800 (exact). tail of getent; per element in getentarray
 0x005F3920,,InspectCmd_Dispatch,void InspectCmd_Dispatch(int controller),net,guess,looks up remote_inspect_commands by name; called from the per-controller online frame 0x5F8988 next to the ban check
 0x00603ED0,,Live_IsLocalXuid,int Live_IsLocalXuid(uint64_t xuid),live,likely,"matched from mp 0x0068BFC8. walks the local player table at 0x1C33E88 (stride 0x48, xuid +0x28)"
+0x0060E470,,Live_IsGoodHost,"bool Live_IsGoodHost(int controller, int slots)",live,likely,"matched from mp 0x00697B20. false if the NAT type is 3 (0x60E5CC), the allow-host byte 0x1C13D88 is clear (0x60E4C8), the bdNet object [0x215B628] is not running (state 2) or the bandwidth for the slots exceeds [0x1C35710] (0x60E690, -1 passes). No host ratio check. Name inferred"
 0x006749D8,,R_TextHeight,int R_TextHeight(Font_s *font),render,likely,matched from mp 0x00734340
 0x006749E8,,R_RegisterFont,"Font_s *R_RegisterFont(const char *name, int imageTrack)",render,guess,matched from mp 0x00734350 (exact). forum list
 0x00674C08,,R_TextWidth,"int R_TextWidth(const char *text, int maxChars, Font_s *font)",render,likely,matched from mp 0x00734570

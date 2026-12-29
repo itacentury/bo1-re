@@ -829,6 +829,13 @@ works is described in `docs/mp/05-network.md`.
       (`PLATFORM_MIN_ONE_REMOTE`) and the condition were read in the PC version (`patch.ff`,
       `xboxlive_privatelobby.menu` and `systemlink_lobby.menu` of the mod tools). Only these two start
       buttons use `aloneinlobbyignoresplitscreen` (`0x43B5E8`).
+76. **Zombies has the vote for a new host too.** `docs/sp_zm/05-network.md` said the handler table was
+    missing. It is at `0xA3E210` with three entries (`findbest`, `nominee`, `nomresend`), its lookup
+    `0x522AD0` is only reached by a tail call (`0x4FDBF0`). Found through the format strings
+    `%ifindbest` and `%inominee ...`, then compared with MP instruction by instruction around the
+    arguments and the comparison. Static, not confirmed on a console.
+    - `Live_IsGoodHost` (`0x60E470`) lacks MP's host ratio check.
+    - Only `migrateto` and `hostmigration_start` are missing, so a running match can't move.
 
 ## Open questions
 

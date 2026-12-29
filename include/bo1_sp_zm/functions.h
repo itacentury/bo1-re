@@ -281,6 +281,11 @@ static const opd_t bo1_opd_SV_Cmd_TokenizeString = { 0x003975A0u, BO1_TOC };
 typedef int (*CL_ControllerIndexFromClientNum_t)(int localClientNum);
 static const opd_t bo1_opd_CL_ControllerIndexFromClientNum = { 0x003995E0u, BO1_TOC };
 
+/* likely: onlinegame (0x1210BD0) && !xblive_privatematch (0x1210BD8), like mp 0x0039EC58 without its other modes. Name inferred */
+#define BO1_ADDR_Com_IsPublicOnlineGame 0x0039AD80u
+typedef bool (*Com_IsPublicOnlineGame_t)(void);
+static const opd_t bo1_opd_Com_IsPublicOnlineGame = { 0x0039AD80u, BO1_TOC };
+
 /* likely: true for the maps "frontend" and menu_*; without an argument it takes the mapname dvar. Name inferred */
 #define BO1_ADDR_Com_IsMenuLevel 0x0039CB78u
 typedef bool (*Com_IsMenuLevel_t)(const char *mapname);
@@ -587,6 +592,9 @@ static const opd_t bo1_opd_CL_ConnectionlessPacket = { 0x004EB330u, BO1_TOC };
 typedef void (*CL_ParseServerMessage_t)(int localClientNum, msg_t *msg);
 static const opd_t bo1_opd_CL_ParseServerMessage = { 0x004F18C0u, BO1_TOC };
 
+/* likely: matched from mp 0x001E13C8. (session, localClientNum, memberIndex, memberAddress, text), sends one party message; findbest and nominee go through it. Name inferred */
+#define BO1_ADDR_Party_SendMessage 0x004F72C8u
+
 /* likely: matched from mp 0x001E6748. member status bytes at +0x1028, stride 0x108 */
 #define BO1_ADDR_Party_GetMemberCount 0x004F9928u
 typedef int (*Party_GetMemberCount_t)(PartyData_s *party);
@@ -622,10 +630,18 @@ static const opd_t bo1_opd_Party_SetLocalReady = { 0x004FC8C8u, BO1_TOC };
 typedef int (*Party_GetLocalMemberCount_t)(PartyData_s *party);
 static const opd_t bo1_opd_Party_GetLocalMemberCount = { 0x004FF4D8u, BO1_TOC };
 
+/* likely: matched from mp 0x001EF198. (party, netadr in 3 registers) -> member index, negative if there is none; NetMsg_nominee finds the sender with it (0x524BD0). Name inferred */
+#define BO1_ADDR_Party_FindMemberByAddress 0x00500098u
+
 /* likely: the lobby status line by the state bits at +0x19D0 (MENU_WAITING_FOR_1_MORE_PLAYER, MENU_MATCH_WILL_BEGIN, ...). Name inferred */
 #define BO1_ADDR_Party_GetStatusText 0x005006C0u
 typedef const char * (*Party_GetStatusText_t)(PartyData_s *party, int *seconds);
 static const opd_t bo1_opd_Party_GetStatusText = { 0x005006C0u, BO1_TOC };
+
+/* likely: matched from mp 0x001FA210. LobbyParty of a public online game: starts a vote (0x523A40). Name inferred */
+#define BO1_ADDR_Party_HostUnreachable 0x005099C8u
+typedef void (*Party_HostUnreachable_t)(PartyData_s *party, int localClientNum, const char *reason);
+static const opd_t bo1_opd_Party_HostUnreachable = { 0x005099C8u, BO1_TOC };
 
 /* likely: host only: clears the bit of the member in the +0xB4 mask of all members and sends partystate (0x512550). Name inferred */
 #define BO1_ADDR_Party_SendMemberState 0x005131C0u
@@ -652,6 +668,36 @@ static const opd_t bo1_opd_Party_KickMember = { 0x0051A958u, BO1_TOC };
 
 /* likely: matched from mp 0x0020E5F0. host side of the lobby; needs a member on another console before the countdown (0x51C3F0). Name inferred */
 #define BO1_ADDR_Party_HostFrame 0x0051B978u
+
+/* likely: matched from mp 0x00216260. the old host won the vote; ends the lobby with @MENU_NOGOODHOST if Live_IsGoodHost (0x60E470) is false. Name inferred */
+#define BO1_ADDR_Party_StayHost 0x005229C8u
+typedef void (*Party_StayHost_t)(PartyData_s *party);
+static const opd_t bo1_opd_Party_StayHost = { 0x005229C8u, BO1_TOC };
+
+/* likely: matched from mp 0x00216368. looks the message up in the table 0xA3E210 (findbest, nominee, nomresend), returns 0 for an unknown one; tail-called by the party dispatcher (0x4FDBF0). Name inferred */
+#define BO1_ADDR_Party_DispatchMigrationMessage 0x00522AD0u
+
+/* likely: matched from mp 0x002164C8. stores the own nomination and sends it to all members. Name inferred */
+#define BO1_ADDR_Party_SendNomination 0x00522C30u
+typedef void (*Party_SendNomination_t)(PartyData_s *party, int localClientNum, int nominee, bool preferred, int bandwidth, int natType, bool flag);
+static const opd_t bo1_opd_Party_SendNomination = { 0x00522C30u, BO1_TOC };
+
+/* likely: matched from mp 0x002184F8. sets +0x8 (migrating), clears the nominations and tail-calls Party_SendNomination. Name inferred */
+#define BO1_ADDR_Party_NominateHost 0x00523A40u
+typedef void (*Party_NominateHost_t)(PartyData_s *party, int localClientNum);
+static const opd_t bo1_opd_Party_NominateHost = { 0x00523A40u, BO1_TOC };
+
+/* likely: matched from mp 0x002187F8. sends findbest to the members, then tail-calls Party_NominateHost; callers Party_HostFrame (0x51C60C), 0x502250 and Cmd_migrate_f. Name inferred */
+#define BO1_ADDR_Party_StartHostMigration 0x00523D18u
+typedef void (*Party_StartHostMigration_t)(PartyData_s *party);
+static const opd_t bo1_opd_Party_StartHostMigration = { 0x00523D18u, BO1_TOC };
+
+/* likely: matched from mp 0x00218AE8. counts the nominations, does nothing while +0x192C is 0 (0x523FDC). Name inferred */
+#define BO1_ADDR_Party_MigrationFrame 0x00523EC0u
+
+/* likely: matched from mp 0x0021A3E8. handler of nominee (OPD 0xA4A620); takes over a better nominee, preferred first (0x524F88), then NAT type, flag and bandwidth. Name inferred */
+#define BO1_ADDR_NetMsg_nominee 0x005249F0u
+#define BO1_GAME_OPD_NetMsg_nominee 0x00A4A620u /* the game's own descriptor */
 
 /* likely: matched from mp 0x0021B278 */
 #define BO1_ADDR_Party_UpdatePlayerCountStrings 0x005257F0u
@@ -878,6 +924,11 @@ static const opd_t bo1_opd_InspectCmd_Dispatch = { 0x005F3920u, BO1_TOC };
 #define BO1_ADDR_Live_IsLocalXuid 0x00603ED0u
 typedef int (*Live_IsLocalXuid_t)(uint64_t xuid);
 static const opd_t bo1_opd_Live_IsLocalXuid = { 0x00603ED0u, BO1_TOC };
+
+/* likely: matched from mp 0x00697B20. false if the NAT type is 3 (0x60E5CC), the allow-host byte 0x1C13D88 is clear (0x60E4C8), the bdNet object [0x215B628] is not running (state 2) or the bandwidth for the slots exceeds [0x1C35710] (0x60E690, -1 passes). No host ratio check. Name inferred */
+#define BO1_ADDR_Live_IsGoodHost 0x0060E470u
+typedef bool (*Live_IsGoodHost_t)(int controller, int slots);
+static const opd_t bo1_opd_Live_IsGoodHost = { 0x0060E470u, BO1_TOC };
 
 /* likely: matched from mp 0x00734340 */
 #define BO1_ADDR_R_TextHeight 0x006749D8u
