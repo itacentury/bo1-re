@@ -133,8 +133,17 @@ tags of other members reach every client this way (see journal 42).
 `party_gametype` and sends `partystate`. How a member applies the map depends on the session
 mode (receiver `NetMsg_partystate` `0x2023B0` → `0x200B68` → `0x1FF598`):
 
-- **Private match** (`Com_SessionModeIs(3)` at `0x2003C8`): map and gametype are read as
-  strings (`0x2003F0`, `0x20042C`) and written to `party_*` and `ui_*`.
+- **Private match** (`Com_SessionModeIs(3)` at `0x2003C8`) and **Combat Training**
+  (`Com_SessionModeIs(5)` at `0x2004A8`, branches to the same code): map and gametype are read as
+  strings (`0x2003F0`, `0x20042C`) and written to `party_*` and `ui_*`. The host writes them in
+  both modes at `0x209688` (checks at `0x209678` / `0x209778`).
+- `ui_gametype` gets the internal name, `party_gametype` the display name from `0x42D8F8` (the
+  host sets it through `0x1EAE38`). In Combat Training that searches the Combat Training list
+  (count `0x18782A8`, entries `0x18782AC`), which `UI_AssetCache` (`0x416398`) fills from
+  `mp/gametypesTable.csv`; otherwise a list (count `0x187501C`, entries `0x1875020`) that
+  `0x46B730` fills from `maps/mp/gametypes/_gametypes.txt`. Both have a stride of `0x50`. A
+  gametype missing in the list keeps its internal name. The UI init (`0x430770`) fills both
+  again. Traced statically, not tested on a console.
 - **Public online game** (`0x39EC58`): the strings are ignored. The party holds a ring of 8
   playlist rotation indices at `party + 0x676D`, current slot at `party + 0x6778`.
   `Party_SendPartyState` writes the 8 entries from `cur + 1` on (oldest first, `0x2098FC` ff.).
