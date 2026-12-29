@@ -64,6 +64,14 @@ static const opd_t bo1_opd_CScr_GetMethod = { 0x0010E3B0u, BO1_TOC };
 typedef BuiltinFunction (*CScr_GetFunction_t)(const char **pName, int *type);
 static const opd_t bo1_opd_CScr_GetFunction = { 0x0010E598u, BO1_TOC };
 
+/* guess: counterpart of mp 0x001DC4B0: only caller of 0x68F508 (starts the full screen command list), draws the menus through UI_Refresh (0x3DF030); callers 0x179E78 (2x). Name inferred (re-journal 73) */
+#define BO1_ADDR_SCR_DrawFullScreen 0x00179798u
+
+/* likely: same code as mp 0x00704D70. Sums bit 0 of the 4 local client entries at 0x16F0980 (stride 0x158), see re-journal 73 */
+#define BO1_ADDR_CL_GetLocalClientActiveCount 0x0017E500u
+typedef int (*CL_GetLocalClientActiveCount_t)(void);
+static const opd_t bo1_opd_CL_GetLocalClientActiveCount = { 0x0017E500u, BO1_TOC };
+
 /* confirmed: references the actor method table 0xA32FA8 */
 #define BO1_ADDR_Actor_GetMethod 0x00236558u
 typedef BuiltinMethod (*Actor_GetMethod_t)(const char **pName);

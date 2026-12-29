@@ -788,6 +788,25 @@ works is described in `docs/mp/05-network.md`.
       marker is deleted about 4 seconds later (`fuseTime` 1 and 3 seconds of smoke). The crate drops
       above the marker's position and stays for 90 seconds.
 
+## Split screen and key bindings (SP/ZM)
+
+73. **The full screen pass and the key bindings work as in MP.** Found statically by comparing with
+    the MP code of 68, not confirmed on a console.
+    - **Key bindings**: `unbindall` (`0x1758B8`, MP `0x1C32E0`) indexes `playerKeys` at `0xB4EA4C`
+      (MP `0xD19798`), in both `0x1128` bytes per local client. The key entries start at `+0x120`,
+      `0x10` bytes each, with the pointer to the command text (0 if unbound) at `+0xC`. The table of
+      key names (`0xA58054`, MP `0xB5B51C`) has the same numbers for the sticks: `BUTTON_LSTICK` 16,
+      `BUTTON_RSTICK` 17. `+breath_sprint` is looked up like in MP (`0xFE160`, MP `0x12683C`). Which
+      command the default layout binds to the stick isn't in the EBOOT.
+    - **Local clients**: `CL_GetLocalClientActiveCount` (`0x17E500`) is the same code as in MP. The 4
+      entries are at `0x16F0980` with a stride of `0x158` (MP `0xD1E25C`, `0x1058`). `0x17E4C0` (MP
+      `0x704D30`) checks a single client.
+    - **Full screen pass**: the screen update (`0x179E78`, MP `0x1DC850`) calls `SCR_DrawFullScreen`
+      (`0x179798`, name inferred) after the views of the local clients, at `0x17A11C` or `0x17A27C`. It
+      is the only caller of `0x68F508` (MP `0x74ECE0`), which starts the command list, and draws the
+      menus through `UI_Refresh` (`0x3DF030`). Unlike in MP it has no tail call. The backend should be
+      `0x6D8E20` (MP `0x797B48`), matched only by its call site.
+
 ## Open questions
 
 - Meaning of dvar flags `0x100`, `0x1000`, `0x2000`; field at `dvar_t+0x48`.

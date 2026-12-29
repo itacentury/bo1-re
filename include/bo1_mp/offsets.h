@@ -12,6 +12,7 @@
 #define BO1_bg_weaponDefs 0x00BD877Cu /* WeaponDef *[] (likely) */
 #define BO1_cg_ptr 0x00C3DFB8u /* cg_t * (confirmed) */
 #define BO1_cg_entities 0x00C3DFC0u /* centity_t * (likely) */
+#define BO1_playerKeys 0x00D19798u /*  (likely) */
 #define BO1_clientConnections 0x00D223C8u /* clientConnection_t * (confirmed) */
 #define BO1_debugLineBuffer 0x00D24DE4u /* void * (guess) */
 #define BO1_g_materialPool 0x00DD8C68u /* Material[] (likely) */

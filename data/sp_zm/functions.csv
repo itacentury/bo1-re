@@ -11,6 +11,8 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x000CE720,,Terminal_GetCommand,void *Terminal_GetCommand(const char *name),ui,likely,"references the main-menu terminal command table 0xA56AD8 (dir, cat, zork, doa, 3arc ...)"
 0x0010E3B0,,CScr_GetMethod,"BuiltinMethod CScr_GetMethod(const char **pName, int *type)",csc,guess,matched from mp 0x001448B0 (callee). scans csc_methods (0xB311D8)
 0x0010E598,,CScr_GetFunction,"BuiltinFunction CScr_GetFunction(const char **pName, int *type)",csc,guess,matched from mp 0x00144AC0 (callee). scans csc_functions (0xB5A2F4)
+0x00179798,,SCR_DrawFullScreen,,client,guess,"counterpart of mp 0x001DC4B0: only caller of 0x68F508 (starts the full screen command list), draws the menus through UI_Refresh (0x3DF030); callers 0x179E78 (2x). Name inferred (re-journal 73)"
+0x0017E500,,CL_GetLocalClientActiveCount,int CL_GetLocalClientActiveCount(void),client,likely,"same code as mp 0x00704D70. Sums bit 0 of the 4 local client entries at 0x16F0980 (stride 0x158), see re-journal 73"
 0x00236558,,Actor_GetMethod,BuiltinMethod Actor_GetMethod(const char **pName),gsc,confirmed,references the actor method table 0xA32FA8
 0x0025A8E0,,Player_GetMethod,BuiltinMethod Player_GetMethod(const char **pName),gsc,confirmed,references the player method table 0xA337EC
 0x0026CFF8,,ClientCommand,void ClientCommand(int clientNum),game,likely,SP version also handles god/noclip/ufo/notarget inline
