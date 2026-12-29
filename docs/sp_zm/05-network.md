@@ -17,6 +17,22 @@ connection path and `msg_t` are the same as in [../mp/05-network.md](../mp/05-ne
 | `0x4C0BC8` | `SV_DirectConnect` |
 | `0x78E5C8` | `bdLogMessage` (Demonware) |
 
+## Protocol version and the German region lock
+
+`0xA5BEC8` (name inferred) is the protocol version. The boot function `0x372E68` (called from `main`
+at `0x37A34C`) looks up the title ID in the table at `0xA36808` (stride `0x14`: title ID `+0x0`, two
+content IDs `+0x4` / `+0x8`, language `+0xC`, flag byte `+0x10`). It stores `0x440`, and then `0xC40`
+(`li r8,0xC40` at `0x37313C`) if the flag is set. Only BLES01033 (German) has it. MP has the same flag
+in its table (`0xB3F3B8`), but does not read it there and always stores `0x40` (`0x55E144`).
+
+Read by the session search (`0x611DEC`), the hosted session (`0x613328`, `0x6135E4`),
+`NetMsg_joinParty` (`0x51F35C`, answers `partyJoinFailedWrongNetcode`) and `SV_DirectConnect`
+(`0x4C0CA4`), so the German version only plays zombies with itself. Traced statically.
+
+After the connect the client still compares its server script checksum with the host's
+(`CG_RegisterGraphics`, `0x5406F0` ff., the host's at `0x1709AC0`). Whether the German scripts
+differ is not known.
+
 ## Party handler tables
 
 Only two of MP's five tables exist: `0xA3E0A8` (25 entries, lookup `0x4FD958`) and
