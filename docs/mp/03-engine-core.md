@@ -223,7 +223,8 @@ wrong; read the fields above and test single bits.
 | `0x745440` | `Material_Register(name, imageTrack)` — `DB_FindXAssetHeader(6, name)` |
 | `0x1C5FA0` | `CL_RegisterFont(name, imageTrack)` — fonts: `fonts/normalfont`, `fonts/bigfont`, `fonts/smallfont`, `fonts/boldfont`, `fonts/consolefont`, `fonts/extrabigfont`, `fonts/objectivefont`, `fonts/smallDevFont`, `fonts/bigDevFont` |
 | `0x7458D8` | `Material_RegisterHandle(name, imageTrack)` (e.g. `"white"`) |
-| `0x430770` | `UI_AssetCache` |
+| `0x430770` | `UI_Init` |
+| `0x416398` | `UI_LoadGametypes` (guess) |
 | `0x42E2E8` | `UI_DrawText` (guess) |
 | `0x7533C0` | `R_AddCmdDrawConsoleText(textPool, poolSize, firstChar, charCount, font, x, y, xScale, yScale, color, style)` (guess, from CoD4) — the other builder of render command 16, for the console message windows |
 | `0x79AB78` | render command 16 (draw text) handler, entry 16 of the table at `0xB446B0` (OPD pointers, entry 0 NULL) |

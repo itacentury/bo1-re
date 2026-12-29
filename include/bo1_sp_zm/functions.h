@@ -316,10 +316,10 @@ static const opd_t bo1_opd_SV_GameSendServerCommand = { 0x003C33A8u, BO1_TOC };
 typedef void (*UI_DrawText_t)(const char *text, int maxChars, Font_s *font, float x, float y, int horzAlign, int vertAlign, float scale, const float *color, int style);
 static const opd_t bo1_opd_UI_DrawText = { 0x003D87E8u, BO1_TOC };
 
-/* guess: matched from mp 0x00430770 (callee). registers all UI fonts and "white" */
-#define BO1_ADDR_UI_AssetCache 0x003DAC10u
-typedef void (*UI_AssetCache_t)(void);
-static const opd_t bo1_opd_UI_AssetCache = { 0x003DAC10u, BO1_TOC };
+/* likely: matched from mp 0x00430770 (callee). loads ui/menus.txt, registers the same UI commands and ui_* dvars. Name inferred; was listed as UI_AssetCache */
+#define BO1_ADDR_UI_Init 0x003DAC10u
+typedef void (*UI_Init_t)(void);
+static const opd_t bo1_opd_UI_Init = { 0x003DAC10u, BO1_TOC };
 
 /* likely: calls Menu_PaintAll (0x407150) like in MP */
 #define BO1_ADDR_UI_Refresh 0x003DF030u

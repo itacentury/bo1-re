@@ -85,4 +85,4 @@ methods: `sprintbuttonpressed` `0x40000000`, `reloadbuttonpressed` `0x08000000`,
 | `0x685790` | `Material_Register` |
 | `0x53F3B0` | `CG_RegisterGraphics` |
 | `0x3D87E8` | `UI_DrawText` |
-| `0x3DAC10` | `UI_AssetCache` |
+| `0x3DAC10` | `UI_Init` |

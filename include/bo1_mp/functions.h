@@ -945,15 +945,20 @@ static const opd_t bo1_opd_SV_BuildClientSnapshot = { 0x003F64E8u, BO1_TOC };
 typedef void (*SV_SendClientMessages_t)(void);
 static const opd_t bo1_opd_SV_SendClientMessages = { 0x003F7508u, BO1_TOC };
 
+/* guess: fills the gametype list (0x1877824) and the Combat Training list (0x18782A8) from mp/gametypesTable.csv; called by UI_Init. Name inferred */
+#define BO1_ADDR_UI_LoadGametypes 0x00416398u
+typedef void (*UI_LoadGametypes_t)(void);
+static const opd_t bo1_opd_UI_LoadGametypes = { 0x00416398u, BO1_TOC };
+
 /* guess: maxChars=0x7FFFFFFF at 30 sites */
 #define BO1_ADDR_UI_DrawText 0x0042E2E8u
 typedef void (*UI_DrawText_t)(const char *text, int maxChars, Font_s *font, float x, float y, int horzAlign, int vertAlign, float scale, const float *color, int style);
 static const opd_t bo1_opd_UI_DrawText = { 0x0042E2E8u, BO1_TOC };
 
-/* likely: registers all UI fonts and "white" */
-#define BO1_ADDR_UI_AssetCache 0x00430770u
-typedef void (*UI_AssetCache_t)(void);
-static const opd_t bo1_opd_UI_AssetCache = { 0x00430770u, BO1_TOC };
+/* likely: loads ui_mp/menus.txt, registers the UI commands, ui_* dvars, materials ("white") and fonts, then calls UI_LoadGametypes. Name inferred; was listed as UI_AssetCache */
+#define BO1_ADDR_UI_Init 0x00430770u
+typedef void (*UI_Init_t)(void);
+static const opd_t bo1_opd_UI_Init = { 0x00430770u, BO1_TOC };
 
 /* likely: walks the remaining tickets of the allowed entries until weight is reached; Com_Error if the total is smaller */
 #define BO1_ADDR_Playlist_EntryForWeight 0x0043E878u
