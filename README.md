@@ -36,7 +36,7 @@ build/, analysis/   local outputs (ignored)
 |---|---|---|---|
 | `target.json` | | | anchors the extractors need (register functions, tables) + section names |
 | `functions.csv` | 331 | 219 | address, game OPD (if any), name, C prototype, subsystem, confidence, evidence |
-| `globals.csv` | 44 | 30 | address, name, type, size, confidence, evidence |
+| `globals.csv` | 44 | 31 | address, name, type, size, confidence, evidence |
 | `structs.json` | | | struct layouts with per-field confidence |
 | `dvars.csv` | 2766 | 2582 | every static dvar registration: type, default, min/max, enum values, flags, `dvar_t*` global, register site; descriptions from an Xbox 360 dump (2368 / 1985 matched by name) |
 | `commands.csv` | 628 | 410 | console commands (client + server lists) with handler and `cmd_function_t` |

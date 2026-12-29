@@ -11,6 +11,7 @@ addr,name,type,size,subsystem,confidence,notes
 0x011F9FF4,sv_cmd_args,CmdArgs,,cmd,likely,matched from mp 0x01461F74. same layout
 0x011FC92C,cmd_functions,cmd_function_t *,4,cmd,likely,matched from mp 0x014648AC (9/9 code refs agree). client command list head
 0x01210B08,com_maxclients,dvar_t *,4,common,likely,bound of the client number in the server command ^ (0x53A348)
+0x0139148C,playlistVersion,int,4,party,likely,"stored by the playlist parser (0x3E5AB8), getter 0x3DF7B8; NetMsg_joinParty rejects a mismatch with playlistIsOld / playlistIsNew. Name inferred"
 0x013DF84C,dvar_modifiedFlags,int,4,dvar,likely,matched from mp 0x018F019C (22 matching code refs)
 0x013DF850,g_dvarCount,int,4,dvar,likely,matched from mp 0x018F01A0 (7/7 code refs agree). compared against 0x1000
 0x013DF854,g_dvarReadLock,volatile int,4,dvar,likely,matched from mp 0x018F01A4 (16/16 code refs agree). lwarx/stwcx reader counter

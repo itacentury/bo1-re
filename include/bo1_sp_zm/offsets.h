@@ -16,6 +16,7 @@
 #define BO1_sv_cmd_args 0x011F9FF4u /* CmdArgs (likely) */
 #define BO1_cmd_functions 0x011FC92Cu /* cmd_function_t * (likely) */
 #define BO1_com_maxclients 0x01210B08u /* dvar_t * (likely) */
+#define BO1_playlistVersion 0x0139148Cu /* int (likely) */
 #define BO1_dvar_modifiedFlags 0x013DF84Cu /* int (likely) */
 #define BO1_g_dvarCount 0x013DF850u /* int (likely) */
 #define BO1_g_dvarReadLock 0x013DF854u /* volatile int (likely) */

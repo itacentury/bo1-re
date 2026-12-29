@@ -29,6 +29,11 @@ Read by the session search (`0x611DEC`), the hosted session (`0x613328`, `0x6135
 `NetMsg_joinParty` (`0x51F35C`, answers `partyJoinFailedWrongNetcode`) and `SV_DirectConnect`
 (`0x4C0CA4`), so the German version only plays zombies with itself. Traced statically.
 
+The playlist version (`0x139148C`, name inferred, getter `0x3DF7B8`) is a second check next to it: the
+playlist parser stores it (`0x3E5AB8`), and among others the session search (`0x611DF8`), the hosted
+session (`0x6135F0`) and `NetMsg_joinParty` (`0x51F55C`, `0x51FAE8`; answers `playlistIsOld` or
+`playlistIsNew`) read it. Whether the German playlist file has another version is not known.
+
 After the connect the client still compares its server script checksum with the host's
 (`CG_RegisterGraphics`, `0x5406F0` ff., the host's at `0x1709AC0`). Whether the German scripts
 differ is not known.
