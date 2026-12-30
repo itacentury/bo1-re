@@ -863,6 +863,17 @@ works is described in `docs/mp/05-network.md`.
     - `Sys_GetValue` is `0x3B2C30` in SP/ZM. `data/cross/mp_sp_zm.csv` has `0x533930` (method `callee`),
       which is wrong.
 
+## Ending a game (SP/ZM)
+
+78. **GAME OVER restarts the map without a lobby.** After `level notify("end_game")` the scripts
+    call `ExitLevel(false)` only if `level.onlineGame || level.systemLink`, otherwise
+    `MissionFailed()`. So the notify ends an online match but restarts a solo or local split
+    screen game (the restart was seen on a console). The pause menu quits those with
+    `disconnect` (solo) and the menu response `endround` (split screen), and restarts with
+    `fast_restart`. The earlier note that `endround` does not exist in zombies was wrong:
+    `_ingamemenus.gsc` handles it for any player. Read in the PC scripts and menus, see
+    [sp_zm/07-zombies.md](sp_zm/07-zombies.md#ending-a-game).
+
 ## Open questions
 
 - Meaning of dvar flags `0x100`, `0x1000`, `0x2000`; field at `dvar_t+0x48`.

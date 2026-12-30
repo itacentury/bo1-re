@@ -20,12 +20,31 @@ mostly script mods that call the builtins in [04-gsc-vm.md](04-gsc-vm.md). The s
 
 ### Ending a game
 
-MP's `endround` menu response does not exist here. The scripts end a game with
-`level notify("end_game")`: `_zombiemode.gsc` waits for it, shows GAME OVER and returns to the
-lobby. Dead Ops Arcade uses another name: `_zombietron_main.gsc` waits for
-`level notify("end_the_game")` (read in the PC version's `zombietron.ff` and
-`zombietron_patch.ff`; the PS3 scripts were not compared). How to send a notify from native code
-is in [04-gsc-vm.md](04-gsc-vm.md#notifies).
+When the last player dies, the scripts send `level notify("end_game")`: `_zombiemode.gsc` waits
+for it and shows GAME OVER. Dead Ops Arcade uses another name: `_zombietron_main.gsc` waits for
+`level notify("end_the_game")`. What follows depends on the match, in both scripts:
+
+- `level.onlineGame || level.systemLink`: `ExitLevel(false)` (`0x2B9218`), back to the lobby.
+- otherwise (solo, local split screen): `MissionFailed()` (`0x2AE988`), the map restarts.
+  Silinium's End Game sent the notify and restarted a game this way (seen on a console).
+
+The pause menu takes other ways:
+
+| Entry | Match | Action |
+|---|---|---|
+| Quit | solo | `disconnect` |
+| Quit | host in split screen, system link, online | menu response `endround` |
+| Restart Level | solo, local split screen | `fast_restart` (`0x4BDC78`), then `0x4BC7D0` in the server frame |
+
+`_ingamemenus.gsc` takes `endround` from any player, without checking for the host, and calls
+`_cooplogic::forceEnd()`, which ends with `ExitLevel(false)` after about 4 seconds, without GAME
+OVER. `fast_restart` itself has no check for online matches (not tried there). A client can't
+trigger it: `ClientCommand` (`0x26CFF8`) has no restart and no `callvote`.
+
+All of this was read in the PC version (`common_zombie_patch.ff`, `zombietron_patch.ff`, and the
+mod tools' `raw` folder for `_ingamemenus.gsc`, `_cooplogic.gsc` and the menus); the PS3 scripts
+and menus were not compared. How to send a notify from native code is in
+[04-gsc-vm.md](04-gsc-vm.md#notifies).
 
 ### The main menu is a level
 
