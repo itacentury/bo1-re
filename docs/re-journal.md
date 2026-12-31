@@ -903,8 +903,11 @@ works is described in `docs/mp/05-network.md`.
     - **Download**: `0x6BC820` builds the name from `%s%s.wad` and `online_tu13_mp_` and passes
       `onlineWad` (`0x2141908`, `0x10000` bytes) as the target (`0x6BC8F8`).
     - **Processing**: `0x6BCCF0` waits for the byte `0x21417D0` and runs once, until
-      `onlineWadProcessed` (`0x2151908`) is set. It checks the magic `0x543377AB` (or swaps the
-      header if it is in the other byte order) and sets the flag even if the magic is wrong.
+      `onlineWadProcessed` (`0x2151908`) is set. It checks the magic `0x543377AB` and
+      sets the flag even if the magic is wrong. For `0xAB773354` (the other byte order) it first
+      swaps the four header words in `onlineWad` itself (magic `0x6BCEF8`, `+0x4` `0x6BCF30`, `+0x8`
+      `0x6BCF54`, `+0xC` `0x6BCF78`), so the buffer has the normal magic when the flag is set
+      (`0x6BD114`). The entries are not swapped.
     - **Entries**: `count` at `+0x8`, then `0x2C` bytes per entry from `+0x10`: name, compressed size
       (`+0x20`) and offset from the start of the WAD (`+0x28`). Each is inflated into a zeroed
       `0x40000`-byte temporary buffer and passed on by its name: `contracts.info` to `0x657480`,
