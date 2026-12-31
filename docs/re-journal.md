@@ -183,6 +183,15 @@ what to do about it.
       reset `0x6A7D68` sets bit 2 and then clears bits 0–1; their meaning is unknown.
     - `+9..+0x27`: no access found. `0x6AC440` (the `MPUI_STATSERROR` path) zeroes all
       `0x28` bytes.
+    - **Present byte**: `+0x996B`, behind the `0x9968` bytes of the buffer. `0x6B2278` reads it for
+      kind 0, `0x6B22B0` for any kind. The download callbacks set it (kind 5: `0x6B2810` and
+      `0x6B2428`, the second probably for a failed one; kind 1: `0x6BA498` and `0x6B2530`), a PSN
+      sign-in clears it (`0x6B2780`, called by `0x693E08`).
+    - **When a buffer is uploaded**: `0x6BC150` runs per controller (`uploadStats` calls it for all
+      four). It needs state 2 in the sign-in info (`0x68BF00`), the online state (`0x68CD78`) and the
+      present byte of kinds 1 and 5 (`0x6B3440`). Then `0x6B9B70` (kind 1) and `0x6B9990` (kind 5)
+      check their own present byte and the dirty bit and tail-call `LiveStats_UploadStats`. So an
+      empty buffer that is marked dirty before the download isn't uploaded.
     `STATS_VERSION` is not in the header: it is the DDL field `PlayerStatsList.STATS_VERSION`
     (`0x6A7FD0`, `0x6B2914`, compared with the dvar at `0x2057030`). All static only.
 
@@ -638,7 +647,11 @@ works is described in `docs/mp/05-network.md`.
       with the name of the PS3 user.
     - **Stats of a guest**: `0x6ABCC0` copies the live and the basic training stats buffer of the user
       they belong to (`0x692C58`) into the guest's own, if that user's stats are there (`0x6B2278`).
-      After that the two are separate. Whether a guest's stats are ever uploaded isn't traced.
+      After that the two are separate. A guest's stats are probably never uploaded: `0x6BC150` runs for
+      guests too, but needs the present byte (see 44). The copy leaves it out and no download for a
+      guest was found: `0x6BAF48` runs for controller 0 (`0x696514`) and after a real sign-in
+      (`0x693E08`, which clears the guest flag), `0x6BB010` for controller 0 (`0x1C82CC`). For a
+      guest `0x69F128` checks the present byte of the first user.
     - **Userinfo**: built per local client by `0x3A73C0`. The client frame (`0x1CDC80`) sends it when bit
       1 of `dvar_modifiedFlags` is set. `Com_Frame` calls that for all four clients
       (`0x3A4490`-`0x3A44B4`) and clears the bit after them (`0x3A44B8`), so all of them send it.

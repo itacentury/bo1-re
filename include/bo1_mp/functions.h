@@ -1454,13 +1454,38 @@ static const opd_t bo1_opd_LiveStats_HostRatioOk = { 0x006ABF30u, BO1_TOC };
 typedef char * (*LiveStats_GetStatsBuffer_t)(int controller, int kind, int check);
 static const opd_t bo1_opd_LiveStats_GetStatsBuffer = { 0x006B1E98u, BO1_TOC };
 
+/* likely: byte +0x996B behind the kind 0 buffer, set when the download ended; 0x6B22B0 is the same for any kind. Name inferred (re-journal 44) */
+#define BO1_ADDR_LiveStats_StatsPresent 0x006B2278u
+typedef bool (*LiveStats_StatsPresent_t)(int controller);
+static const opd_t bo1_opd_LiveStats_StatsPresent = { 0x006B2278u, BO1_TOC };
+
 /* guess: thin wrapper of LiveStats_GetStatsBuffer; Cmd_statSetByName_f calls it with (controller, 0, 1) */
 #define BO1_ADDR_LiveStats_GetStatsBufferPtr 0x006B2400u
 typedef char * (*LiveStats_GetStatsBufferPtr_t)(int controller, int kind, int check);
 static const opd_t bo1_opd_LiveStats_GetStatsBufferPtr = { 0x006B2400u, BO1_TOC };
 
-/* guess: name inferred: clears buffer[8] bit 0 (dirty), stores Crc32_Buffer(buffer + 4, 0x9964) at buffer + 0, then creates a task of 0x9968 bytes (0x4BFD20); sets the dirty bit again if that fails. No direct callers (re-journal 44) */
+/* likely: byte +0x996B of kinds 1 and 5 both set. Name inferred (re-journal 44) */
+#define BO1_ADDR_LiveStats_AllStatsPresent 0x006B3440u
+typedef bool (*LiveStats_AllStatsPresent_t)(int controller);
+static const opd_t bo1_opd_LiveStats_AllStatsPresent = { 0x006B3440u, BO1_TOC };
+
+/* guess: name inferred: clears buffer[8] bit 0 (dirty), stores Crc32_Buffer(buffer + 4, 0x9964) at buffer + 0, then creates a task of 0x9968 bytes (0x4BFD20); sets the dirty bit again if that fails. Only reached by the tail calls of 0x6B9990 and 0x6B9B70 (re-journal 44) */
 #define BO1_ADDR_LiveStats_UploadStats 0x006B97D8u
+
+/* likely: kind 5 (mpstatsBasicTraining): needs the present byte and the dirty bit, tail-calls LiveStats_UploadStats. Name inferred (re-journal 44) */
+#define BO1_ADDR_LiveStats_UploadBasicTrainingIfDirty 0x006B9990u
+typedef void (*LiveStats_UploadBasicTrainingIfDirty_t)(int controller);
+static const opd_t bo1_opd_LiveStats_UploadBasicTrainingIfDirty = { 0x006B9990u, BO1_TOC };
+
+/* likely: kind 1, like 0x6B9990. Name inferred (re-journal 44) */
+#define BO1_ADDR_LiveStats_UploadIfDirty 0x006B9B70u
+typedef void (*LiveStats_UploadIfDirty_t)(int controller);
+static const opd_t bo1_opd_LiveStats_UploadIfDirty = { 0x006B9B70u, BO1_TOC };
+
+/* likely: PSN sign-in, online state (0x68CD78) and 0x6B3440, then uploads kinds 1 and 5; Cmd_uploadStats_f calls it for controllers 0 to 3. Name inferred (re-journal 44) */
+#define BO1_ADDR_LiveStats_UploadController 0x006BC150u
+typedef void (*LiveStats_UploadController_t)(int controller);
+static const opd_t bo1_opd_LiveStats_UploadController = { 0x006BC150u, BO1_TOC };
 
 /* guess: onlinegame, demo_enabled, demo_recordBasicTraining, demo_recordPrivateMatch, Com_SessionModeIs; 11 callers incl. G_InitGame (0x2EEE0C) and Demo_ShouldRecordSnapshot. Name inferred */
 #define BO1_ADDR_Demo_IsRecordingEnabled 0x006DEE78u
