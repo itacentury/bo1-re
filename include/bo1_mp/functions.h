@@ -1454,7 +1454,7 @@ static const opd_t bo1_opd_LiveStats_HostRatioOk = { 0x006ABF30u, BO1_TOC };
 typedef char * (*LiveStats_GetStatsBuffer_t)(int controller, int kind, int check);
 static const opd_t bo1_opd_LiveStats_GetStatsBuffer = { 0x006B1E98u, BO1_TOC };
 
-/* likely: byte +0x996B behind the kind 0 buffer, set when the download ended; 0x6B22B0 is the same for any kind. Name inferred (re-journal 44) */
+/* likely: byte +0x996B behind the kind 0 buffer, set when the download ended or the server has no stats; 0x6B22B0 is the same for any kind. Name inferred (re-journal 44) */
 #define BO1_ADDR_LiveStats_StatsPresent 0x006B2278u
 typedef bool (*LiveStats_StatsPresent_t)(int controller);
 static const opd_t bo1_opd_LiveStats_StatsPresent = { 0x006B2278u, BO1_TOC };
@@ -1464,15 +1464,35 @@ static const opd_t bo1_opd_LiveStats_StatsPresent = { 0x006B2278u, BO1_TOC };
 typedef char * (*LiveStats_GetStatsBufferPtr_t)(int controller, int kind, int check);
 static const opd_t bo1_opd_LiveStats_GetStatsBufferPtr = { 0x006B2400u, BO1_TOC };
 
+/* likely: download callback of kind 5 for error 1000 (not on the server): sets the present byte, creates new stats with 0x6A7D68 if fileInfo +0xF2 is set. Name inferred (re-journal 44) */
+#define BO1_ADDR_LiveStats_BasicTrainingNotFound 0x006B2428u
+typedef int (*LiveStats_BasicTrainingNotFound_t)(int controller, void *fileInfo);
+static const opd_t bo1_opd_LiveStats_BasicTrainingNotFound = { 0x006B2428u, BO1_TOC };
+
+/* likely: kind 1, like 0x6B2428, creates new stats with 0x6A9D10. Name inferred (re-journal 44) */
+#define BO1_ADDR_LiveStats_StatsNotFound 0x006B2530u
+typedef int (*LiveStats_StatsNotFound_t)(int controller, void *fileInfo);
+static const opd_t bo1_opd_LiveStats_StatsNotFound = { 0x006B2530u, BO1_TOC };
+
+/* likely: DDL_ValidateBuffer, else converts from ddl_mp/stats.ddl or stats_archive.ddl; sets byte +0x996A (DDL valid) on success. Name inferred (re-journal 44) */
+#define BO1_ADDR_LiveStats_ValidateDDL 0x006B2640u
+typedef int (*LiveStats_ValidateDDL_t)(int controller, int kind);
+static const opd_t bo1_opd_LiveStats_ValidateDDL = { 0x006B2640u, BO1_TOC };
+
 /* likely: byte +0x996B of kinds 1 and 5 both set. Name inferred (re-journal 44) */
 #define BO1_ADDR_LiveStats_AllStatsPresent 0x006B3440u
 typedef bool (*LiveStats_AllStatsPresent_t)(int controller);
 static const opd_t bo1_opd_LiveStats_AllStatsPresent = { 0x006B3440u, BO1_TOC };
 
+/* likely: calls the callback at fileInfo +0x100 for a complete file, the one at +0x104 for error 1000 (not found). Name inferred (re-journal 44) */
+#define BO1_ADDR_LiveStorage_ReadComplete 0x006B4098u
+typedef void (*LiveStorage_ReadComplete_t)(void *task);
+static const opd_t bo1_opd_LiveStorage_ReadComplete = { 0x006B4098u, BO1_TOC };
+
 /* guess: name inferred: clears buffer[8] bit 0 (dirty), stores Crc32_Buffer(buffer + 4, 0x9964) at buffer + 0, then creates a task of 0x9968 bytes (0x4BFD20); sets the dirty bit again if that fails. Only reached by the tail calls of 0x6B9990 and 0x6B9B70 (re-journal 44) */
 #define BO1_ADDR_LiveStats_UploadStats 0x006B97D8u
 
-/* likely: kind 5 (mpstatsBasicTraining): needs the present byte and the dirty bit, tail-calls LiveStats_UploadStats. Name inferred (re-journal 44) */
+/* likely: kind 5 (mpstatsBasicTraining): needs the present, CRC valid (+0x9968) and DDL valid (+0x996A) bytes and the dirty bit, tail-calls LiveStats_UploadStats. Name inferred (re-journal 44) */
 #define BO1_ADDR_LiveStats_UploadBasicTrainingIfDirty 0x006B9990u
 typedef void (*LiveStats_UploadBasicTrainingIfDirty_t)(int controller);
 static const opd_t bo1_opd_LiveStats_UploadBasicTrainingIfDirty = { 0x006B9990u, BO1_TOC };

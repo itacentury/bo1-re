@@ -185,13 +185,23 @@ what to do about it.
       `0x28` bytes.
     - **Present byte**: `+0x996B`, behind the `0x9968` bytes of the buffer. `0x6B2278` reads it for
       kind 0, `0x6B22B0` for any kind. The download callbacks set it (kind 5: `0x6B2810` and
-      `0x6B2428`, the second probably for a failed one; kind 1: `0x6BA498` and `0x6B2530`), a PSN
-      sign-in clears it (`0x6B2780`, called by `0x693E08`).
+      `0x6B2428`; kind 1: `0x6BA498` and `0x6B2530`), a PSN sign-in clears it (`0x6B2780`, called by
+      `0x693E08`).
+    - **Second callback = no stats on the server**: `0x6B4098` calls it (`+0x104` of the file info)
+      only if the error at `+0x10` is 1000 (`0x3E8`). With `+0xF2` set, as `0x6B8B50` and `0x6BADB8`
+      do, it creates new stats (`0x6A7D68`, `0x6A9D10`); `0x6B0F50` opens
+      `stats_notfound_error_popup` on the same byte. No callback was found for other errors, so the
+      present byte stays 0 then. `0x6A7D68` returns early for a guest or a signed out user, which
+      leaves the present byte set on stats that weren't created.
+    - **CRC valid** (`+0x9968`): result of `0x69F900` after a download, a stats reset writes it through
+      `0x6B2390`. **DDL valid** (`+0x996A`): set by `0x6B2640` once `DDL_ValidateBuffer` accepted the
+      buffer, cleared by all four download callbacks, read by `0x6B22E8`.
     - **When a buffer is uploaded**: `0x6BC150` runs per controller (`uploadStats` calls it for all
       four). It needs state 2 in the sign-in info (`0x68BF00`), the online state (`0x68CD78`) and the
       present byte of kinds 1 and 5 (`0x6B3440`). Then `0x6B9B70` (kind 1) and `0x6B9990` (kind 5)
-      check their own present byte and the dirty bit and tail-call `LiveStats_UploadStats`. So an
-      empty buffer that is marked dirty before the download isn't uploaded.
+      check their own present byte, CRC valid, DDL valid and the dirty bit and tail-call
+      `LiveStats_UploadStats`. So an empty buffer that is marked dirty before the download isn't
+      uploaded.
     `STATS_VERSION` is not in the header: it is the DDL field `PlayerStatsList.STATS_VERSION`
     (`0x6A7FD0`, `0x6B2914`, compared with the dvar at `0x2057030`). All static only.
 
