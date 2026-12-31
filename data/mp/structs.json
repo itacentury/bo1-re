@@ -572,5 +572,137 @@
         "confidence": "confirmed"
       }
     ]
+  },
+  "onlineWad_t": {
+    "size": "0x10",
+    "evidence": "LiveWAD_Frame 0x6BCCF0 header reads",
+    "fields": [
+      {
+        "offset": "0x00",
+        "type": "unsigned int",
+        "name": "magic",
+        "confidence": "likely"
+      },
+      {
+        "offset": "0x04",
+        "type": "unsigned int",
+        "name": "unknown04",
+        "confidence": "guess"
+      },
+      {
+        "offset": "0x08",
+        "type": "unsigned int",
+        "name": "entryCount",
+        "confidence": "likely"
+      },
+      {
+        "offset": "0x0C",
+        "type": "int",
+        "name": "version",
+        "confidence": "guess"
+      }
+    ]
+  },
+  "onlineWadEntry_t": {
+    "size": "0x2C",
+    "evidence": "LiveWAD_Frame 0x6BCCF0 entry loop 0x6BD000 (stride 0x2C)",
+    "fields": [
+      {
+        "offset": "0x00",
+        "type": "char[32]",
+        "name": "name",
+        "confidence": "likely"
+      },
+      {
+        "offset": "0x20",
+        "type": "unsigned int",
+        "name": "compressedSize",
+        "confidence": "likely"
+      },
+      {
+        "offset": "0x28",
+        "type": "unsigned int",
+        "name": "offset",
+        "confidence": "likely"
+      }
+    ]
+  },
+  "z_stream": {
+    "size": "0x30",
+    "evidence": "zlib 1.2.3 names; offsets from inflateInit2_ 0x50B630 (size check), inflate 0x508D30 and 0x6BD02C..0x6BD064. adler and reserved are missing",
+    "fields": [
+      {
+        "offset": "0x00",
+        "type": "unsigned char *",
+        "name": "next_in",
+        "confidence": "likely"
+      },
+      {
+        "offset": "0x04",
+        "type": "unsigned int",
+        "name": "avail_in",
+        "confidence": "likely"
+      },
+      {
+        "offset": "0x08",
+        "type": "unsigned int",
+        "name": "total_in",
+        "confidence": "likely"
+      },
+      {
+        "offset": "0x0C",
+        "type": "unsigned char *",
+        "name": "next_out",
+        "confidence": "likely"
+      },
+      {
+        "offset": "0x10",
+        "type": "unsigned int",
+        "name": "avail_out",
+        "confidence": "likely"
+      },
+      {
+        "offset": "0x14",
+        "type": "unsigned int",
+        "name": "total_out",
+        "confidence": "likely"
+      },
+      {
+        "offset": "0x18",
+        "type": "char *",
+        "name": "msg",
+        "confidence": "likely"
+      },
+      {
+        "offset": "0x1C",
+        "type": "void *",
+        "name": "state",
+        "confidence": "likely"
+      },
+      {
+        "offset": "0x20",
+        "type": "void *",
+        "name": "zalloc",
+        "confidence": "likely"
+      },
+      {
+        "offset": "0x24",
+        "type": "void *",
+        "name": "zfree",
+        "confidence": "likely"
+      },
+      {
+        "offset": "0x28",
+        "type": "void *",
+        "name": "opaque",
+        "confidence": "likely"
+      },
+      {
+        "offset": "0x2C",
+        "type": "int",
+        "name": "data_type",
+        "confidence": "likely"
+      }
+    ]
   }
 }

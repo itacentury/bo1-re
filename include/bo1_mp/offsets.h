@@ -48,6 +48,8 @@
 #define BO1_statsDDLDef 0x02028CB4u /* ddlDef_t * (likely) */
 #define BO1_statsDDLRootState 0x02028CB8u /* ddlState_t (likely) */
 #define BO1_statsBuffers 0x0208B600u /* char[0x26694] (confirmed) */
+#define BO1_onlineWad 0x02141908u /* char[0x10000] (likely) */
+#define BO1_onlineWadProcessed 0x02151908u /* bool (likely) */
 
 /* dvar_t * globals filled by the Dvar_Register* call sites (first registration wins). */
 #define BO1_DVAR_acousticSpikeMaxRange 0x00CE4B94u /* float */

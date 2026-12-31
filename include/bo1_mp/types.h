@@ -19,6 +19,9 @@ typedef struct client_t client_t;
 typedef struct XAssetEntry XAssetEntry;
 typedef struct XZoneInfo XZoneInfo;
 typedef union XAssetHeader XAssetHeader;
+typedef struct onlineWad_t onlineWad_t;
+typedef struct onlineWadEntry_t onlineWadEntry_t;
+typedef struct z_stream z_stream;
 typedef struct DObj_s DObj_s; /* opaque */
 typedef struct Font_s Font_s; /* opaque */
 typedef struct GfxCmdDrawText2D GfxCmdDrawText2D; /* opaque */

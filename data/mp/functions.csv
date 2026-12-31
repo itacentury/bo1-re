@@ -243,6 +243,9 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x004DB3D8,,va,"char *va(const char *fmt, ...)",common,likely,"1045 calls with ""%d"" etc. as r3"
 0x004DD0E8,,I_strncat,"void I_strncat(char *dest, int size, const char *src)",common,confirmed,"""I_strncat: already overflowed"""
 0x004DD8C0,,I_stricmp,"int I_stricmp(const char *s0, const char *s1)",common,confirmed,"folds only 'A'..'Z' (+0x20) before comparing, returns early on a NULL argument; ClientCommand matches say/say_team/mr/callvote/... with it"
+0x00508A20,,inflateEnd,int inflateEnd(z_stream *strm),zlib,likely,"called by the users of inflate once they are done. zlib 1.2.3 with a shortened z_stream (re-journal 79)"
+0x00508D30,,inflate,"int inflate(z_stream *strm, int flush)",zlib,likely,"mode switch over strm->state, writes data_type at +0x2C and nothing behind it (re-journal 79)"
+0x0050B630,,inflateInit2_,"int inflateInit2_(z_stream *strm, int windowBits, const char *version, int stream_size)",zlib,likely,"returns -6 unless version starts with '1' and stream_size is 0x30, default zalloc/zfree OPDs 0xB4C500 / 0xB4C4F8; callers pass 15 and ""1.2.3"" (0x940220)"
 0x0053F1A8,,Phys_DebugDangerousRigidBody,,game,guess,"returns unless phys_debugDangerousRigidBodies is set, then adds a debug line (CL_AddDebugLine via 0xF9330). Callers 0x28CEE0 (2x), 0x2FE360, 0x54EE98. Name inferred"
 0x0053F690,,Phys_DebugDangerousRigidBodies,,game,guess,"returns unless phys_debugDangerousRigidBodies is set, then adds debug lines (CL_AddDebugLine via 0xF9330). Only caller 0x5577B8. Name inferred"
 0x00542988,,Phys_ApplyImpulseAt,,game,guess,"name made up from what it does. normalizes the direction and applies an impulse at a position to a physics body; guards against length 0 (0x542A3C), no check for NaN (journal 41)"
@@ -289,6 +292,7 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x005E8CF0,,DDL_MoveToName,"int DDL_MoveToName(const ddlState_t *from, const char *name, ddlState_t *to)",ddl,likely,"called with member names (""CacLoadouts"", ""emblemstats""); used per path component by DDL_MoveToPath"
 0x0060EB80,,Actor_GetMethod,BuiltinMethod Actor_GetMethod(const char **pName),gsc,likely,scans actor methods (0xB40390)
 0x00650DC0,,InspectCmd_Dispatch,void InspectCmd_Dispatch(int controller),net,guess,looks up remote_inspect_commands (peek/checksum/procaddr/section/dvar/dir/upload/mount) by name; per-controller online frame
+0x00657480,,Contracts_ParseFile,void Contracts_ParseFile(const char *text),live,guess,"parses the contracts.info of the online WAD, only caller 0x6BCFE4. Name inferred (re-journal 79)"
 0x00673798,,Friends_RefreshList,,live,guess,"per local client (r3 * 0x6728 + 0x1F60AB0); sorts the friends with qsort 0x41970 (0x673BB0, comparator OPD 0xB4D3B0 = 0x674848, element size 0x108). Called twice from the live update 0x695940 (ps3live_updateFriends). Name inferred"
 0x00673C28,,Friends_FindByXuid,,live,guess,"per local client (r3 * 0x6728 + 0x1F60AB0, count +0x6720); compares the 64-bit id at +0x28 with r4, calls sceNpBasicGetFriendPresenceByNpId (0x8C7C18). 10 callers incl. 0x684600, 0x690D98, 0x691E90. Name inferred"
 0x00674050,,Friends_GetItemXuid,,live,guess,"not a Ghidra start (mfcr after b/nop); per local client like 0x673C28, calls the presence import. Callers only 0x404298 (4x, a UI feeder text function: ping, hostname, mapname). Role from silinium (unverified). Name inferred"
@@ -318,6 +322,9 @@ addr,opd,name,prototype,subsystem,confidence,notes
 0x006B9990,,LiveStats_UploadBasicTrainingIfDirty,void LiveStats_UploadBasicTrainingIfDirty(int controller),live,likely,"kind 5 (mpstatsBasicTraining): needs the present, CRC valid (+0x9968) and DDL valid (+0x996A) bytes and the dirty bit, tail-calls LiveStats_UploadStats. Name inferred (re-journal 44)"
 0x006B9B70,,LiveStats_UploadIfDirty,void LiveStats_UploadIfDirty(int controller),live,likely,"kind 1, like 0x6B9990. Name inferred (re-journal 44)"
 0x006BC150,,LiveStats_UploadController,void LiveStats_UploadController(int controller),live,likely,"PSN sign-in, online state (0x68CD78) and 0x6B3440, then uploads kinds 1 and 5; Cmd_uploadStats_f calls it for controllers 0 to 3. Name inferred (re-journal 44)"
+0x006BC2C0,,LiveWAD_Refetch,void LiveWAD_Refetch(void),live,likely,"handler of refetchWAD: clears onlineWadProcessed and the byte 0x21417D0; also called from 0x26C388 and 0x26D258. Name inferred"
+0x006BC820,,LiveWAD_StartDownload,,live,guess,"formats ""%s%s.wad"" with ""online_tu13_mp_"" and hands onlineWad (size 0x10000) to 0x6B1138 as the target. Name inferred (re-journal 79)"
+0x006BCCF0,,LiveWAD_Frame,void LiveWAD_Frame(void),live,guess,"processes a downloaded onlineWad once: inflates each entry and passes it to the parser for its name. Name inferred (re-journal 79)"
 0x006DEE78,,Demo_IsRecordingEnabled,bool Demo_IsRecordingEnabled(void),game,guess,"onlinegame, demo_enabled, demo_recordBasicTraining, demo_recordPrivateMatch, Com_SessionModeIs; 11 callers incl. G_InitGame (0x2EEE0C) and Demo_ShouldRecordSnapshot. Name inferred"
 0x006FEFD8,,Demo_ShouldRecordSnapshot,,game,guess,"demo_recordingrate, Demo_IsRecordingEnabled; called per snapshot from SV_SendClientMessages (0x3F78E4, 0x3F85B0). Name inferred"
 0x00704D70,,CL_GetLocalClientActiveCount,int CL_GetLocalClientActiveCount(void),client,likely,"name from CoD4. Sums bit 0 of the 4 local client entries at 0xD1E25C (stride 0x1058), the bit 0x704D30 returns for one client (re-journal 68)"

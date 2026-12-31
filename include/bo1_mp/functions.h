@@ -1176,6 +1176,21 @@ static const opd_t bo1_opd_I_strncat = { 0x004DD0E8u, BO1_TOC };
 typedef int (*I_stricmp_t)(const char *s0, const char *s1);
 static const opd_t bo1_opd_I_stricmp = { 0x004DD8C0u, BO1_TOC };
 
+/* likely: called by the users of inflate once they are done. zlib 1.2.3 with a shortened z_stream (re-journal 79) */
+#define BO1_ADDR_inflateEnd 0x00508A20u
+typedef int (*inflateEnd_t)(z_stream *strm);
+static const opd_t bo1_opd_inflateEnd = { 0x00508A20u, BO1_TOC };
+
+/* likely: mode switch over strm->state, writes data_type at +0x2C and nothing behind it (re-journal 79) */
+#define BO1_ADDR_inflate 0x00508D30u
+typedef int (*inflate_t)(z_stream *strm, int flush);
+static const opd_t bo1_opd_inflate = { 0x00508D30u, BO1_TOC };
+
+/* likely: returns -6 unless version starts with '1' and stream_size is 0x30, default zalloc/zfree OPDs 0xB4C500 / 0xB4C4F8; callers pass 15 and "1.2.3" (0x940220) */
+#define BO1_ADDR_inflateInit2_ 0x0050B630u
+typedef int (*inflateInit2__t)(z_stream *strm, int windowBits, const char *version, int stream_size);
+static const opd_t bo1_opd_inflateInit2_ = { 0x0050B630u, BO1_TOC };
+
 /* guess: returns unless phys_debugDangerousRigidBodies is set, then adds a debug line (CL_AddDebugLine via 0xF9330). Callers 0x28CEE0 (2x), 0x2FE360, 0x54EE98. Name inferred */
 #define BO1_ADDR_Phys_DebugDangerousRigidBody 0x0053F1A8u
 
@@ -1379,6 +1394,11 @@ static const opd_t bo1_opd_Actor_GetMethod = { 0x0060EB80u, BO1_TOC };
 typedef void (*InspectCmd_Dispatch_t)(int controller);
 static const opd_t bo1_opd_InspectCmd_Dispatch = { 0x00650DC0u, BO1_TOC };
 
+/* guess: parses the contracts.info of the online WAD, only caller 0x6BCFE4. Name inferred (re-journal 79) */
+#define BO1_ADDR_Contracts_ParseFile 0x00657480u
+typedef void (*Contracts_ParseFile_t)(const char *text);
+static const opd_t bo1_opd_Contracts_ParseFile = { 0x00657480u, BO1_TOC };
+
 /* guess: per local client (r3 * 0x6728 + 0x1F60AB0); sorts the friends with qsort 0x41970 (0x673BB0, comparator OPD 0xB4D3B0 = 0x674848, element size 0x108). Called twice from the live update 0x695940 (ps3live_updateFriends). Name inferred */
 #define BO1_ADDR_Friends_RefreshList 0x00673798u
 
@@ -1506,6 +1526,19 @@ static const opd_t bo1_opd_LiveStats_UploadIfDirty = { 0x006B9B70u, BO1_TOC };
 #define BO1_ADDR_LiveStats_UploadController 0x006BC150u
 typedef void (*LiveStats_UploadController_t)(int controller);
 static const opd_t bo1_opd_LiveStats_UploadController = { 0x006BC150u, BO1_TOC };
+
+/* likely: handler of refetchWAD: clears onlineWadProcessed and the byte 0x21417D0; also called from 0x26C388 and 0x26D258. Name inferred */
+#define BO1_ADDR_LiveWAD_Refetch 0x006BC2C0u
+typedef void (*LiveWAD_Refetch_t)(void);
+static const opd_t bo1_opd_LiveWAD_Refetch = { 0x006BC2C0u, BO1_TOC };
+
+/* guess: formats "%s%s.wad" with "online_tu13_mp_" and hands onlineWad (size 0x10000) to 0x6B1138 as the target. Name inferred (re-journal 79) */
+#define BO1_ADDR_LiveWAD_StartDownload 0x006BC820u
+
+/* guess: processes a downloaded onlineWad once: inflates each entry and passes it to the parser for its name. Name inferred (re-journal 79) */
+#define BO1_ADDR_LiveWAD_Frame 0x006BCCF0u
+typedef void (*LiveWAD_Frame_t)(void);
+static const opd_t bo1_opd_LiveWAD_Frame = { 0x006BCCF0u, BO1_TOC };
 
 /* guess: onlinegame, demo_enabled, demo_recordBasicTraining, demo_recordPrivateMatch, Com_SessionModeIs; 11 callers incl. G_InitGame (0x2EEE0C) and Demo_ShouldRecordSnapshot. Name inferred */
 #define BO1_ADDR_Demo_IsRecordingEnabled 0x006DEE78u

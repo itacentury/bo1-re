@@ -897,6 +897,25 @@ works is described in `docs/mp/05-network.md`.
     `_ingamemenus.gsc` handles it for any player. Read in the PC scripts and menus, see
     [sp_zm/07-zombies.md](sp_zm/07-zombies.md#ending-a-game).
 
+## Online WAD (MP)
+
+79. **The online WAD keeps its files compressed in a static buffer.** All of this is static only.
+    - **Download**: `0x6BC820` builds the name from `%s%s.wad` and `online_tu13_mp_` and passes
+      `onlineWad` (`0x2141908`, `0x10000` bytes) as the target (`0x6BC8F8`).
+    - **Processing**: `0x6BCCF0` waits for the byte `0x21417D0` and runs once, until
+      `onlineWadProcessed` (`0x2151908`) is set. It checks the magic `0x543377AB` (or swaps the
+      header if it is in the other byte order) and sets the flag even if the magic is wrong.
+    - **Entries**: `count` at `+0x8`, then `0x2C` bytes per entry from `+0x10`: name, compressed size
+      (`+0x20`) and offset from the start of the WAD (`+0x28`). Each is inflated into a zeroed
+      `0x40000`-byte temporary buffer and passed on by its name: `contracts.info` to `0x657480`,
+      `playlists_mp.info` to `0x4433A0`, `motd-mp.txt` to `0x43C390`, `liveblurb-mp-%s.txt` to
+      `0x6622E8`.
+    - **Again**: `refetchWAD` (`0x6BC2C0`) clears both flags. The game calls it too, from `0x26C388`
+      and `0x26D258`, so the WAD can be processed more than once per start.
+    - **zlib**: 1.2.3 by its version string, but `inflateInit2_` (`0x50B630`) only accepts a
+      `z_stream` of `0x30` bytes. `adler` and `reserved` are missing, so the struct of a stock
+      `zlib.h` (`0x38` with 32-bit pointers) is refused with `Z_VERSION_ERROR` (-6).
+
 ## Open questions
 
 - Meaning of dvar flags `0x100`, `0x1000`, `0x2000`; field at `dvar_t+0x48`.
@@ -938,3 +957,5 @@ works is described in `docs/mp/05-network.md`.
   under the registration lock).
 - Host migration (59): the state of a lobby that stays without a map vote. What `0x68C278`
   returns, and `0x698C98`, which suppresses the host timeout (`0x1FC3D0`).
+- Online WAD (79): whether the compressed data stays in `onlineWad` after it was processed. The
+  download is the only writer found. Silinium's Dump Contracts relies on it, not tried on a console.

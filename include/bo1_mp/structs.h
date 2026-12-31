@@ -274,3 +274,60 @@ _Static_assert(offsetof(struct XZoneInfo, name) == 0x0, "XZoneInfo.name");
 _Static_assert(offsetof(struct XZoneInfo, allocFlags) == 0x4, "XZoneInfo.allocFlags");
 _Static_assert(offsetof(struct XZoneInfo, freeFlags) == 0x8, "XZoneInfo.freeFlags");
 _Static_assert(sizeof(struct XZoneInfo) == 0xC, "sizeof XZoneInfo");
+
+/* LiveWAD_Frame 0x6BCCF0 header reads */
+struct onlineWad_t
+{
+    unsigned int magic; /* +0x0 likely */
+    unsigned int unknown04; /* +0x4 guess */
+    unsigned int entryCount; /* +0x8 likely */
+    int version; /* +0xC guess */
+};
+_Static_assert(offsetof(struct onlineWad_t, magic) == 0x0, "onlineWad_t.magic");
+_Static_assert(offsetof(struct onlineWad_t, unknown04) == 0x4, "onlineWad_t.unknown04");
+_Static_assert(offsetof(struct onlineWad_t, entryCount) == 0x8, "onlineWad_t.entryCount");
+_Static_assert(offsetof(struct onlineWad_t, version) == 0xC, "onlineWad_t.version");
+_Static_assert(sizeof(struct onlineWad_t) == 0x10, "sizeof onlineWad_t");
+
+/* LiveWAD_Frame 0x6BCCF0 entry loop 0x6BD000 (stride 0x2C) */
+struct onlineWadEntry_t
+{
+    char name[32]; /* +0x0 likely */
+    unsigned int compressedSize; /* +0x20 likely */
+    char _pad0024[0x4];
+    unsigned int offset; /* +0x28 likely */
+};
+_Static_assert(offsetof(struct onlineWadEntry_t, name) == 0x0, "onlineWadEntry_t.name");
+_Static_assert(offsetof(struct onlineWadEntry_t, compressedSize) == 0x20, "onlineWadEntry_t.compressedSize");
+_Static_assert(offsetof(struct onlineWadEntry_t, offset) == 0x28, "onlineWadEntry_t.offset");
+_Static_assert(sizeof(struct onlineWadEntry_t) == 0x2C, "sizeof onlineWadEntry_t");
+
+/* zlib 1.2.3 names; offsets from inflateInit2_ 0x50B630 (size check), inflate 0x508D30 and 0x6BD02C..0x6BD064. adler and reserved are missing */
+struct z_stream
+{
+    unsigned char * next_in; /* +0x0 likely */
+    unsigned int avail_in; /* +0x4 likely */
+    unsigned int total_in; /* +0x8 likely */
+    unsigned char * next_out; /* +0xC likely */
+    unsigned int avail_out; /* +0x10 likely */
+    unsigned int total_out; /* +0x14 likely */
+    char * msg; /* +0x18 likely */
+    void * state; /* +0x1C likely */
+    void * zalloc; /* +0x20 likely */
+    void * zfree; /* +0x24 likely */
+    void * opaque; /* +0x28 likely */
+    int data_type; /* +0x2C likely */
+};
+_Static_assert(offsetof(struct z_stream, next_in) == 0x0, "z_stream.next_in");
+_Static_assert(offsetof(struct z_stream, avail_in) == 0x4, "z_stream.avail_in");
+_Static_assert(offsetof(struct z_stream, total_in) == 0x8, "z_stream.total_in");
+_Static_assert(offsetof(struct z_stream, next_out) == 0xC, "z_stream.next_out");
+_Static_assert(offsetof(struct z_stream, avail_out) == 0x10, "z_stream.avail_out");
+_Static_assert(offsetof(struct z_stream, total_out) == 0x14, "z_stream.total_out");
+_Static_assert(offsetof(struct z_stream, msg) == 0x18, "z_stream.msg");
+_Static_assert(offsetof(struct z_stream, state) == 0x1C, "z_stream.state");
+_Static_assert(offsetof(struct z_stream, zalloc) == 0x20, "z_stream.zalloc");
+_Static_assert(offsetof(struct z_stream, zfree) == 0x24, "z_stream.zfree");
+_Static_assert(offsetof(struct z_stream, opaque) == 0x28, "z_stream.opaque");
+_Static_assert(offsetof(struct z_stream, data_type) == 0x2C, "z_stream.data_type");
+_Static_assert(sizeof(struct z_stream) == 0x30, "sizeof z_stream");
